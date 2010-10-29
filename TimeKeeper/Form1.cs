@@ -12,10 +12,17 @@ namespace TimeKeeper
 {
     public partial class Form1 : Form
     {
+        #region Fields
+        private Dictionary<string, Ticket> _tickets;
+        #endregion
+
         public Form1()
         {
             InitializeComponent();
             textBox1.Text = DateTime.Now.ToString();
+
+            // TODO: Read tickets source from disk.
+            _tickets = new Dictionary<string, Ticket>();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -46,6 +53,24 @@ namespace TimeKeeper
             // New start time becomes old end time.
             textBox1.Text = textBox2.Text;
             textBox3.Text = string.Empty;
+            _tickets[comboBox1.Text] = new Ticket();
+            _tickets[comboBox1.Text].Code = comboBox1.Text;
+            _tickets[comboBox1.Text].Client = comboBox2.Text;
+            _tickets[comboBox1.Text].Chargeable = checkBox1.Checked;
+
+            if (!comboBox1.Items.Contains(comboBox1.Text))
+            {
+                comboBox1.Items.Add(comboBox1.Text);
+            }
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (_tickets.ContainsKey(comboBox1.Text))
+            {
+                comboBox2.Text = _tickets[comboBox1.Text].Client;
+                checkBox1.Checked = _tickets[comboBox1.Text].Chargeable;
+            }
         }
     }
 }
