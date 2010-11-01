@@ -44,10 +44,11 @@ namespace TimeKeeper
             entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
             entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
             entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", comboBox2.Text, comboBox1.Text, textBox3.Text);
-            entry.AppendFormat("{0},", checkBox1.Checked);
-            entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
-            entry.AppendFormat("{0},", WeekNumber(starttime));
-            entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
+            entry.AppendFormat("{0}", checkBox1.Checked);
+            //entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
+            //entry.AppendFormat("{0},", WeekNumber(starttime));
+            //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
+            entry.AppendFormat("{0}", Environment.NewLine);
             File.AppendAllText("timelog.csv", entry.ToString());
 
             // New start time becomes old end time.
@@ -61,6 +62,10 @@ namespace TimeKeeper
             if (!comboBox1.Items.Contains(comboBox1.Text))
             {
                 comboBox1.Items.Add(comboBox1.Text);
+            }
+            if (!comboBox2.Items.Contains(comboBox2.Text))
+            {
+                comboBox2.Items.Add(comboBox2.Text);
             }
         }
 
