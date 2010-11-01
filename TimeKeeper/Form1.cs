@@ -46,7 +46,7 @@ namespace TimeKeeper
             entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", comboBox2.Text, comboBox1.Text, textBox3.Text);
             entry.AppendFormat("{0},", checkBox1.Checked);
             entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
-            entry.AppendFormat("{0},", starttime.DayOfYear / 7 + 1);
+            entry.AppendFormat("{0},", WeekNumber(starttime));
             entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
             File.AppendAllText("timelog.csv", entry.ToString());
 
@@ -62,6 +62,23 @@ namespace TimeKeeper
             {
                 comboBox1.Items.Add(comboBox1.Text);
             }
+        }
+
+        public static int WeekNumber(DateTime starttime)
+        {
+            int weekno = 1;
+            // Count Mondays backwards to 1 January.
+            while (starttime.DayOfWeek != DayOfWeek.Monday)
+            {
+                starttime = starttime.AddDays(-1);
+            }
+            int year = starttime.Year;
+            while (starttime > new DateTime(year, 1, 1))
+            {
+                starttime = starttime.AddDays(-7);
+                weekno++;
+            }
+            return weekno;
         }
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
