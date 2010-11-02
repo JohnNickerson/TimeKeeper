@@ -49,7 +49,7 @@ namespace TimeKeeper
             //entry.AppendFormat("{0},", WeekNumber(starttime));
             //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
             entry.AppendFormat("{0}", Environment.NewLine);
-            File.AppendAllText("timelog.csv", entry.ToString());
+            File.AppendAllText(@"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv", entry.ToString());
 
             // New start time becomes old end time.
             textBox1.Text = textBox2.Text;
@@ -92,6 +92,14 @@ namespace TimeKeeper
             {
                 comboBox2.Text = _tickets[comboBox1.Text].Client;
                 checkBox1.Checked = _tickets[comboBox1.Text].Chargeable;
+            }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if (checkBox2.Checked)
+            {
+                textBox2.Text = DateTime.Now.ToString();
             }
         }
     }
