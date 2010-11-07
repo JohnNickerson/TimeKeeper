@@ -53,7 +53,6 @@ namespace TimeKeeper
 
             // New start time becomes old end time.
             textBox1.Text = textBox2.Text;
-            textBox3.Text = string.Empty;
             _tickets[comboBox1.Text] = new Ticket();
             _tickets[comboBox1.Text].Code = comboBox1.Text;
             _tickets[comboBox1.Text].Client = comboBox2.Text;
@@ -67,6 +66,11 @@ namespace TimeKeeper
             {
                 comboBox2.Items.Add(comboBox2.Text);
             }
+            if (!textBox3.AutoCompleteCustomSource.Contains(textBox3.Text))
+            {
+                textBox3.AutoCompleteCustomSource.Add(textBox3.Text);
+            }
+            textBox3.Text = string.Empty;
         }
 
         public static int WeekNumber(DateTime starttime)
