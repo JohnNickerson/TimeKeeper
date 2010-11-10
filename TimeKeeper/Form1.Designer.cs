@@ -88,7 +88,7 @@
             this.ticketBox.Name = "ticketBox";
             this.ticketBox.Size = new System.Drawing.Size(121, 21);
             this.ticketBox.TabIndex = 2;
-            this.ticketBox.TextChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
+            this.ticketBox.TextChanged += new System.EventHandler(this.ticketBox_SelectedIndexChanged);
             // 
             // label3
             // 
@@ -151,7 +151,7 @@
             this.startNow.TabIndex = 7;
             this.startNow.Text = "Now";
             this.startNow.UseVisualStyleBackColor = true;
-            this.startNow.Click += new System.EventHandler(this.button1_Click);
+            this.startNow.Click += new System.EventHandler(this.startNow_Click);
             // 
             // save
             // 
@@ -161,7 +161,7 @@
             this.save.TabIndex = 6;
             this.save.Text = "Save";
             this.save.UseVisualStyleBackColor = true;
-            this.save.Click += new System.EventHandler(this.button3_Click);
+            this.save.Click += new System.EventHandler(this.save_Click);
             // 
             // chargeable
             // 

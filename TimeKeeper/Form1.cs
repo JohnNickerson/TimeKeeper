@@ -16,6 +16,7 @@ namespace TimeKeeper
         private Dictionary<string, Ticket> _tickets;
         #endregion
 
+        #region Constructors
         public Form1()
         {
             InitializeComponent();
@@ -24,13 +25,15 @@ namespace TimeKeeper
             // TODO: Read tickets source from disk.
             _tickets = new Dictionary<string, Ticket>();
         }
+        #endregion
 
-        private void button1_Click(object sender, EventArgs e)
+        #region Methods
+        private void startNow_Click(object sender, EventArgs e)
         {
             startTimeBox.Text = DateTime.Now.ToString();
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        private void save_Click(object sender, EventArgs e)
         {
             if (endNow.Checked)
             {
@@ -38,18 +41,8 @@ namespace TimeKeeper
             }
             DateTime starttime = DateTime.Parse(startTimeBox.Text);
             DateTime endtime = DateTime.Parse(endTimeBox.Text);
-            TimeSpan duration = endtime-starttime;
             //Save entry
-            StringBuilder entry = new StringBuilder();
-            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
-            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
-            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", clientBox.Text, ticketBox.Text, noteBox.Text);
-            entry.AppendFormat("{0}", chargeable.Checked);
-            //entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
-            //entry.AppendFormat("{0},", WeekNumber(starttime));
-            //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
-            entry.Append(Environment.NewLine);
-            File.AppendAllText(@"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv", entry.ToString());
+            SaveEntry(starttime, endtime, clientBox.Text, ticketBox.Text, noteBox.Text, chargeable.Checked);
 
             // New start time becomes old end time.
             startTimeBox.Text = endTimeBox.Text;
@@ -73,6 +66,20 @@ namespace TimeKeeper
             noteBox.Text = string.Empty;
         }
 
+        private void SaveEntry(DateTime starttime, DateTime endtime, string client, string ticket, string note, bool charge)
+        {
+            StringBuilder entry = new StringBuilder();
+            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
+            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
+            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", client, ticket, note);
+            entry.AppendFormat("{0}", charge);
+            //entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
+            //entry.AppendFormat("{0},", WeekNumber(starttime));
+            //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
+            entry.Append(Environment.NewLine);
+            File.AppendAllText(TimeLogFileName, entry.ToString());
+        }
+
         public static int WeekNumber(DateTime starttime)
         {
             int weekno = 1;
@@ -90,7 +97,7 @@ namespace TimeKeeper
             return weekno;
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void ticketBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_tickets.ContainsKey(ticketBox.Text))
             {
@@ -106,5 +113,19 @@ namespace TimeKeeper
                 endTimeBox.Text = DateTime.Now.ToString();
             }
         }
+        #endregion
+
+        #region Properties
+        /// <summary>
+        /// Gets the full file and path name where the time log is to be written.
+        /// </summary>
+        private static string TimeLogFileName
+        {
+            get
+            {
+                return @"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv";
+            }
+        }
+        #endregion
     }
 }
