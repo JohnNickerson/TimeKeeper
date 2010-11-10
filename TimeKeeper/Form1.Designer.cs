@@ -31,19 +31,19 @@
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.label1 = new System.Windows.Forms.Label();
-            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.startTimeBox = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
+            this.endTimeBox = new System.Windows.Forms.TextBox();
+            this.ticketBox = new System.Windows.Forms.ComboBox();
             this.label3 = new System.Windows.Forms.Label();
-            this.comboBox2 = new System.Windows.Forms.ComboBox();
+            this.clientBox = new System.Windows.Forms.ComboBox();
             this.label4 = new System.Windows.Forms.Label();
-            this.textBox3 = new System.Windows.Forms.TextBox();
+            this.noteBox = new System.Windows.Forms.TextBox();
             this.label5 = new System.Windows.Forms.Label();
-            this.button1 = new System.Windows.Forms.Button();
-            this.button3 = new System.Windows.Forms.Button();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
-            this.checkBox2 = new System.Windows.Forms.CheckBox();
+            this.startNow = new System.Windows.Forms.Button();
+            this.save = new System.Windows.Forms.Button();
+            this.chargeable = new System.Windows.Forms.CheckBox();
+            this.endNow = new System.Windows.Forms.CheckBox();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
             this.SuspendLayout();
             // 
@@ -56,12 +56,12 @@
             this.label1.TabIndex = 0;
             this.label1.Text = "Start Date/Time";
             // 
-            // textBox1
+            // startTimeBox
             // 
-            this.textBox1.Location = new System.Drawing.Point(13, 30);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(100, 20);
-            this.textBox1.TabIndex = 0;
+            this.startTimeBox.Location = new System.Drawing.Point(13, 30);
+            this.startTimeBox.Name = "startTimeBox";
+            this.startTimeBox.Size = new System.Drawing.Size(100, 20);
+            this.startTimeBox.TabIndex = 0;
             // 
             // label2
             // 
@@ -72,23 +72,23 @@
             this.label2.TabIndex = 2;
             this.label2.Text = "End Date/Time";
             // 
-            // textBox2
+            // endTimeBox
             // 
-            this.textBox2.Location = new System.Drawing.Point(120, 29);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(100, 20);
-            this.textBox2.TabIndex = 1;
+            this.endTimeBox.Location = new System.Drawing.Point(120, 29);
+            this.endTimeBox.Name = "endTimeBox";
+            this.endTimeBox.Size = new System.Drawing.Size(100, 20);
+            this.endTimeBox.TabIndex = 1;
             // 
-            // comboBox1
+            // ticketBox
             // 
-            this.comboBox1.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
-            this.comboBox1.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Location = new System.Drawing.Point(227, 29);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(121, 21);
-            this.comboBox1.TabIndex = 2;
-            this.comboBox1.TextChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
+            this.ticketBox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
+            this.ticketBox.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.ticketBox.FormattingEnabled = true;
+            this.ticketBox.Location = new System.Drawing.Point(227, 29);
+            this.ticketBox.Name = "ticketBox";
+            this.ticketBox.Size = new System.Drawing.Size(121, 21);
+            this.ticketBox.TabIndex = 2;
+            this.ticketBox.TextChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
             // 
             // label3
             // 
@@ -99,20 +99,20 @@
             this.label3.TabIndex = 5;
             this.label3.Text = "Ticket/Task";
             // 
-            // comboBox2
+            // clientBox
             // 
-            this.comboBox2.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
-            this.comboBox2.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
-            this.comboBox2.FormattingEnabled = true;
-            this.comboBox2.Items.AddRange(new object[] {
+            this.clientBox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
+            this.clientBox.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.clientBox.FormattingEnabled = true;
+            this.clientBox.Items.AddRange(new object[] {
             "Snowden",
             "BIC",
             "BMA",
             "VALE"});
-            this.comboBox2.Location = new System.Drawing.Point(355, 29);
-            this.comboBox2.Name = "comboBox2";
-            this.comboBox2.Size = new System.Drawing.Size(121, 21);
-            this.comboBox2.TabIndex = 4;
+            this.clientBox.Location = new System.Drawing.Point(355, 29);
+            this.clientBox.Name = "clientBox";
+            this.clientBox.Size = new System.Drawing.Size(121, 21);
+            this.clientBox.TabIndex = 4;
             // 
             // label4
             // 
@@ -123,16 +123,16 @@
             this.label4.TabIndex = 7;
             this.label4.Text = "Client";
             // 
-            // textBox3
+            // noteBox
             // 
-            this.textBox3.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+            this.noteBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
                         | System.Windows.Forms.AnchorStyles.Right)));
-            this.textBox3.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
-            this.textBox3.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
-            this.textBox3.Location = new System.Drawing.Point(483, 29);
-            this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(236, 20);
-            this.textBox3.TabIndex = 5;
+            this.noteBox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
+            this.noteBox.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
+            this.noteBox.Location = new System.Drawing.Point(483, 29);
+            this.noteBox.Name = "noteBox";
+            this.noteBox.Size = new System.Drawing.Size(236, 20);
+            this.noteBox.TabIndex = 5;
             // 
             // label5
             // 
@@ -143,49 +143,49 @@
             this.label5.TabIndex = 9;
             this.label5.Text = "Note";
             // 
-            // button1
+            // startNow
             // 
-            this.button1.Location = new System.Drawing.Point(13, 57);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 7;
-            this.button1.Text = "Now";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.startNow.Location = new System.Drawing.Point(13, 57);
+            this.startNow.Name = "startNow";
+            this.startNow.Size = new System.Drawing.Size(75, 23);
+            this.startNow.TabIndex = 7;
+            this.startNow.Text = "Now";
+            this.startNow.UseVisualStyleBackColor = true;
+            this.startNow.Click += new System.EventHandler(this.button1_Click);
             // 
-            // button3
+            // save
             // 
-            this.button3.Location = new System.Drawing.Point(483, 57);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(75, 23);
-            this.button3.TabIndex = 6;
-            this.button3.Text = "Save";
-            this.button3.UseVisualStyleBackColor = true;
-            this.button3.Click += new System.EventHandler(this.button3_Click);
+            this.save.Location = new System.Drawing.Point(483, 57);
+            this.save.Name = "save";
+            this.save.Size = new System.Drawing.Size(75, 23);
+            this.save.TabIndex = 6;
+            this.save.Text = "Save";
+            this.save.UseVisualStyleBackColor = true;
+            this.save.Click += new System.EventHandler(this.button3_Click);
             // 
-            // checkBox1
+            // chargeable
             // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Checked = true;
-            this.checkBox1.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBox1.Location = new System.Drawing.Point(227, 57);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(80, 17);
-            this.checkBox1.TabIndex = 3;
-            this.checkBox1.Text = "Chargeable";
-            this.checkBox1.UseVisualStyleBackColor = true;
+            this.chargeable.AutoSize = true;
+            this.chargeable.Checked = true;
+            this.chargeable.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chargeable.Location = new System.Drawing.Point(227, 57);
+            this.chargeable.Name = "chargeable";
+            this.chargeable.Size = new System.Drawing.Size(80, 17);
+            this.chargeable.TabIndex = 3;
+            this.chargeable.Text = "Chargeable";
+            this.chargeable.UseVisualStyleBackColor = true;
             // 
-            // checkBox2
+            // endNow
             // 
-            this.checkBox2.AutoSize = true;
-            this.checkBox2.Checked = true;
-            this.checkBox2.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBox2.Location = new System.Drawing.Point(120, 57);
-            this.checkBox2.Name = "checkBox2";
-            this.checkBox2.Size = new System.Drawing.Size(48, 17);
-            this.checkBox2.TabIndex = 8;
-            this.checkBox2.Text = "Now";
-            this.checkBox2.UseVisualStyleBackColor = true;
+            this.endNow.AutoSize = true;
+            this.endNow.Checked = true;
+            this.endNow.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.endNow.Location = new System.Drawing.Point(120, 57);
+            this.endNow.Name = "endNow";
+            this.endNow.Size = new System.Drawing.Size(48, 17);
+            this.endNow.TabIndex = 8;
+            this.endNow.Text = "Now";
+            this.endNow.UseVisualStyleBackColor = true;
             // 
             // timer1
             // 
@@ -198,19 +198,19 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(731, 96);
-            this.Controls.Add(this.checkBox2);
-            this.Controls.Add(this.checkBox1);
-            this.Controls.Add(this.button3);
-            this.Controls.Add(this.button1);
+            this.Controls.Add(this.endNow);
+            this.Controls.Add(this.chargeable);
+            this.Controls.Add(this.save);
+            this.Controls.Add(this.startNow);
             this.Controls.Add(this.label5);
-            this.Controls.Add(this.textBox3);
+            this.Controls.Add(this.noteBox);
             this.Controls.Add(this.label4);
-            this.Controls.Add(this.comboBox2);
+            this.Controls.Add(this.clientBox);
             this.Controls.Add(this.label3);
-            this.Controls.Add(this.comboBox1);
-            this.Controls.Add(this.textBox2);
+            this.Controls.Add(this.ticketBox);
+            this.Controls.Add(this.endTimeBox);
             this.Controls.Add(this.label2);
-            this.Controls.Add(this.textBox1);
+            this.Controls.Add(this.startTimeBox);
             this.Controls.Add(this.label1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Form1";
@@ -223,19 +223,19 @@
         #endregion
 
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.TextBox startTimeBox;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.ComboBox comboBox1;
+        private System.Windows.Forms.TextBox endTimeBox;
+        private System.Windows.Forms.ComboBox ticketBox;
         private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.ComboBox comboBox2;
+        private System.Windows.Forms.ComboBox clientBox;
         private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.TextBox textBox3;
+        private System.Windows.Forms.TextBox noteBox;
         private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button button3;
-        private System.Windows.Forms.CheckBox checkBox1;
-        private System.Windows.Forms.CheckBox checkBox2;
+        private System.Windows.Forms.Button startNow;
+        private System.Windows.Forms.Button save;
+        private System.Windows.Forms.CheckBox chargeable;
+        private System.Windows.Forms.CheckBox endNow;
         private System.Windows.Forms.Timer timer1;
     }
 }

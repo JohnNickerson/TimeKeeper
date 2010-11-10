@@ -19,7 +19,7 @@ namespace TimeKeeper
         public Form1()
         {
             InitializeComponent();
-            textBox1.Text = DateTime.Now.ToString();
+            startTimeBox.Text = DateTime.Now.ToString();
 
             // TODO: Read tickets source from disk.
             _tickets = new Dictionary<string, Ticket>();
@@ -27,50 +27,50 @@ namespace TimeKeeper
 
         private void button1_Click(object sender, EventArgs e)
         {
-            textBox1.Text = DateTime.Now.ToString();
+            startTimeBox.Text = DateTime.Now.ToString();
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-            if (checkBox2.Checked)
+            if (endNow.Checked)
             {
-                textBox2.Text = DateTime.Now.ToString();
+                endTimeBox.Text = DateTime.Now.ToString();
             }
-            DateTime starttime = DateTime.Parse(textBox1.Text);
-            DateTime endtime = DateTime.Parse(textBox2.Text);
+            DateTime starttime = DateTime.Parse(startTimeBox.Text);
+            DateTime endtime = DateTime.Parse(endTimeBox.Text);
             TimeSpan duration = endtime-starttime;
             //Save entry
             StringBuilder entry = new StringBuilder();
             entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
             entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
-            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", comboBox2.Text, comboBox1.Text, textBox3.Text);
-            entry.AppendFormat("{0}", checkBox1.Checked);
+            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", clientBox.Text, ticketBox.Text, noteBox.Text);
+            entry.AppendFormat("{0}", chargeable.Checked);
             //entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
             //entry.AppendFormat("{0},", WeekNumber(starttime));
             //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
-            entry.AppendFormat("{0}", Environment.NewLine);
+            entry.Append(Environment.NewLine);
             File.AppendAllText(@"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv", entry.ToString());
 
             // New start time becomes old end time.
-            textBox1.Text = textBox2.Text;
-            _tickets[comboBox1.Text] = new Ticket();
-            _tickets[comboBox1.Text].Code = comboBox1.Text;
-            _tickets[comboBox1.Text].Client = comboBox2.Text;
-            _tickets[comboBox1.Text].Chargeable = checkBox1.Checked;
+            startTimeBox.Text = endTimeBox.Text;
+            _tickets[ticketBox.Text] = new Ticket();
+            _tickets[ticketBox.Text].Code = ticketBox.Text;
+            _tickets[ticketBox.Text].Client = clientBox.Text;
+            _tickets[ticketBox.Text].Chargeable = chargeable.Checked;
 
-            if (!comboBox1.Items.Contains(comboBox1.Text))
+            if (!ticketBox.Items.Contains(ticketBox.Text))
             {
-                comboBox1.Items.Add(comboBox1.Text);
+                ticketBox.Items.Add(ticketBox.Text);
             }
-            if (!comboBox2.Items.Contains(comboBox2.Text))
+            if (!clientBox.Items.Contains(clientBox.Text))
             {
-                comboBox2.Items.Add(comboBox2.Text);
+                clientBox.Items.Add(clientBox.Text);
             }
-            if (!textBox3.AutoCompleteCustomSource.Contains(textBox3.Text))
+            if (!noteBox.AutoCompleteCustomSource.Contains(noteBox.Text))
             {
-                textBox3.AutoCompleteCustomSource.Add(textBox3.Text);
+                noteBox.AutoCompleteCustomSource.Add(noteBox.Text);
             }
-            textBox3.Text = string.Empty;
+            noteBox.Text = string.Empty;
         }
 
         public static int WeekNumber(DateTime starttime)
@@ -92,18 +92,18 @@ namespace TimeKeeper
 
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_tickets.ContainsKey(comboBox1.Text))
+            if (_tickets.ContainsKey(ticketBox.Text))
             {
-                comboBox2.Text = _tickets[comboBox1.Text].Client;
-                checkBox1.Checked = _tickets[comboBox1.Text].Chargeable;
+                clientBox.Text = _tickets[ticketBox.Text].Client;
+                chargeable.Checked = _tickets[ticketBox.Text].Chargeable;
             }
         }
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            if (checkBox2.Checked)
+            if (endNow.Checked)
             {
-                textBox2.Text = DateTime.Now.ToString();
+                endTimeBox.Text = DateTime.Now.ToString();
             }
         }
     }
