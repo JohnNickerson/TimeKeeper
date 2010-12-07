@@ -1,4 +1,4 @@
-﻿namespace TimeKeeper
+﻿namespace AssimilationSoftware.TimeKeeper
 {
     partial class Form1
     {

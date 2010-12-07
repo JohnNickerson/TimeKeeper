@@ -7,8 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.IO;
+using AssimilationSoftware.TimeKeeper.Properties;
 
-namespace TimeKeeper
+namespace AssimilationSoftware.TimeKeeper
 {
     public partial class Form1 : Form
     {
@@ -20,7 +21,14 @@ namespace TimeKeeper
         public Form1()
         {
             InitializeComponent();
-            startTimeBox.Text = DateTime.Now.ToString();
+            if (Settings.Default.LastStart.DayOfYear == DateTime.Now.DayOfYear)
+            {
+                startTimeBox.Text = Settings.Default.LastStart.ToString();
+            }
+            else
+            {
+                startTimeBox.Text = DateTime.Now.ToString();
+            }
 
             // TODO: Read tickets source from disk.
             _tickets = new Dictionary<string, Ticket>();
@@ -51,9 +59,19 @@ namespace TimeKeeper
             _tickets[ticketBox.Text].Client = clientBox.Text;
             _tickets[ticketBox.Text].Chargeable = chargeable.Checked;
 
+            Settings.Default.LastStart = endtime;
+            Settings.Default.Save();
             if (!ticketBox.Items.Contains(ticketBox.Text))
             {
-                ticketBox.Items.Add(ticketBox.Text);
+                List<string> sortedtickets = new List<string>();
+                foreach (string i in ticketBox.Items)
+                {
+                    sortedtickets.Add(i);
+                }
+                sortedtickets.Add(ticketBox.Text);
+                sortedtickets.Sort();
+                ticketBox.Items.Clear();
+                ticketBox.Items.AddRange(sortedtickets.ToArray());
             }
             if (!clientBox.Items.Contains(clientBox.Text))
             {
