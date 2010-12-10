@@ -14,6 +14,9 @@ namespace AssimilationSoftware.TimeKeeper
     public partial class Form1 : Form
     {
         #region Fields
+        /// <summary>
+        /// Ticket data to remember related clients and charge status.
+        /// </summary>
         private Dictionary<string, Ticket> _tickets;
         #endregion
 
@@ -84,6 +87,15 @@ namespace AssimilationSoftware.TimeKeeper
             noteBox.Text = string.Empty;
         }
 
+        /// <summary>
+        /// Appends an entry to the log file.
+        /// </summary>
+        /// <param name="starttime">The start of the interval.</param>
+        /// <param name="endtime">The end of the interval.</param>
+        /// <param name="client">The client code.</param>
+        /// <param name="ticket">Ticket or project code.</param>
+        /// <param name="note">A description of the task.</param>
+        /// <param name="charge">True to indicate billable time, false for non-billable.</param>
         private void SaveEntry(DateTime starttime, DateTime endtime, string client, string ticket, string note, bool charge)
         {
             StringBuilder entry = new StringBuilder();
@@ -95,6 +107,11 @@ namespace AssimilationSoftware.TimeKeeper
             //entry.AppendFormat("{0},", WeekNumber(starttime));
             //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
             entry.Append(Environment.NewLine);
+            if (!File.Exists(TimeLogFileName))
+            {
+                File.AppendAllText(TimeLogFileName, @"Start Date,Start Time,End Date,End Time,Client,Ticket,Notes,Chargeable
+");
+            }
             File.AppendAllText(TimeLogFileName, entry.ToString());
         }
 
