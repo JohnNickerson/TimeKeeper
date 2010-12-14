@@ -141,11 +141,24 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        /// <summary>
+        /// Responds to the timer elapsed event.
+        /// </summary>
         private void timer1_Tick(object sender, EventArgs e)
         {
             if (endNow.Checked)
             {
                 endTimeBox.Text = DateTime.Now.ToString();
+            }
+            // Regardless of whether we update the end time automatically, show a rounded decimal duration.
+            try
+            {
+                TimeSpan duration = (DateTime.Parse(endTimeBox.Text) - DateTime.Parse(startTimeBox.Text));
+                endNow.Text = string.Format("Now ({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
+            }
+            catch
+            {
+                endNow.Text = "Now";
             }
         }
         #endregion
