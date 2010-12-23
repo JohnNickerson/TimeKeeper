@@ -62,6 +62,7 @@
             this.startTimeBox.Name = "startTimeBox";
             this.startTimeBox.Size = new System.Drawing.Size(100, 20);
             this.startTimeBox.TabIndex = 0;
+            this.startTimeBox.TextChanged += new System.EventHandler(this.timeBox_TextChanged);
             // 
             // label2
             // 
@@ -78,6 +79,7 @@
             this.endTimeBox.Name = "endTimeBox";
             this.endTimeBox.Size = new System.Drawing.Size(100, 20);
             this.endTimeBox.TabIndex = 1;
+            this.endTimeBox.TextChanged += new System.EventHandler(this.timeBox_TextChanged);
             // 
             // ticketBox
             // 
@@ -190,7 +192,7 @@
             // timer1
             // 
             this.timer1.Enabled = true;
-            this.timer1.Interval = 5000;
+            this.timer1.Interval = 1000;
             this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
             // 
             // Form1

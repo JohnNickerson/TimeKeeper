@@ -1,0 +1,17 @@
+﻿<Window x:Class="WpfGui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MainWindow" Width="848" Height="135">
+    <WrapPanel>
+        <Label Content="Start Date/Time:"></Label>
+        <TextBox Name="starttimebox" />
+        <Button Content="Now" Name="button1" Width="70" />
+        <Label>End Date/Time:</Label>
+        <TextBox Name="endtimebox" />
+        <CheckBox Content="Now" Name="endnowbox" />
+        <Label Name="currentinterval" Width="120" Height="25" />
+        <Label Content="Ticket/Task:"  />
+        <CheckBox Name="billable" Content="Chargeable"  />
+        <ComboBox  Name="ticketbox" IsEditable="True" Width="100" />
+    </WrapPanel>
+</Window>

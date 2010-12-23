@@ -39,11 +39,17 @@ namespace AssimilationSoftware.TimeKeeper
         #endregion
 
         #region Methods
+        /// <summary>
+        /// Updates the start time to be the current time.
+        /// </summary>
         private void startNow_Click(object sender, EventArgs e)
         {
             startTimeBox.Text = DateTime.Now.ToString();
         }
 
+        /// <summary>
+        /// Saves an entry with the current values.
+        /// </summary>
         private void save_Click(object sender, EventArgs e)
         {
             if (endNow.Checked)
@@ -115,6 +121,11 @@ namespace AssimilationSoftware.TimeKeeper
             File.AppendAllText(TimeLogFileName, entry.ToString());
         }
 
+        /// <summary>
+        /// Gets the week number during which a given date falls.
+        /// </summary>
+        /// <param name="starttime">The date of interest.</param>
+        /// <returns>A week number somewhere between 0 and 53 inclusive.</returns>
         public static int WeekNumber(DateTime starttime)
         {
             int weekno = 1;
@@ -132,6 +143,9 @@ namespace AssimilationSoftware.TimeKeeper
             return weekno;
         }
 
+        /// <summary>
+        /// Updates the client and Chargeable checkbox when a new ticket is selected.
+        /// </summary>
         private void ticketBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_tickets.ContainsKey(ticketBox.Text))
@@ -150,7 +164,15 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 endTimeBox.Text = DateTime.Now.ToString();
             }
-            // Regardless of whether we update the end time automatically, show a rounded decimal duration.
+            UpdateRoundedTime();
+        }
+
+        /// <summary>
+        /// Rounds off the time difference between the two textboxes and displays it on the form.
+        /// </summary>
+        private void UpdateRoundedTime()
+        {
+            // Show a rounded decimal duration.
             try
             {
                 TimeSpan duration = (DateTime.Parse(endTimeBox.Text) - DateTime.Parse(startTimeBox.Text));
@@ -160,6 +182,14 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 endNow.Text = "Now";
             }
+        }
+
+        /// <summary>
+        /// Responds to text changes in the start and end times entry boxes.
+        /// </summary>
+        private void timeBox_TextChanged(object sender, EventArgs e)
+        {
+            UpdateRoundedTime();
         }
         #endregion
 
