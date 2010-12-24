@@ -109,9 +109,6 @@ namespace AssimilationSoftware.TimeKeeper
             entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
             entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", client, ticket, note);
             entry.AppendFormat("{0}", charge);
-            //entry.AppendFormat("{0},{1},", duration, Math.Round(duration.TotalHours * 4) / 4);
-            //entry.AppendFormat("{0},", WeekNumber(starttime));
-            //entry.AppendFormat("{0:yyyy}{1}", starttime, Environment.NewLine);
             entry.Append(Environment.NewLine);
             if (!File.Exists(TimeLogFileName))
             {
@@ -119,28 +116,6 @@ namespace AssimilationSoftware.TimeKeeper
 ");
             }
             File.AppendAllText(TimeLogFileName, entry.ToString());
-        }
-
-        /// <summary>
-        /// Gets the week number during which a given date falls.
-        /// </summary>
-        /// <param name="starttime">The date of interest.</param>
-        /// <returns>A week number somewhere between 0 and 53 inclusive.</returns>
-        public static int WeekNumber(DateTime starttime)
-        {
-            int weekno = 1;
-            // Count Mondays backwards to 1 January.
-            while (starttime.DayOfWeek != DayOfWeek.Monday)
-            {
-                starttime = starttime.AddDays(-1);
-            }
-            int year = starttime.Year;
-            while (starttime > new DateTime(year, 1, 1))
-            {
-                starttime = starttime.AddDays(-7);
-                weekno++;
-            }
-            return weekno;
         }
 
         /// <summary>
@@ -164,7 +139,6 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 endTimeBox.Text = DateTime.Now.ToString();
             }
-            UpdateRoundedTime();
         }
 
         /// <summary>
@@ -190,6 +164,30 @@ namespace AssimilationSoftware.TimeKeeper
         private void timeBox_TextChanged(object sender, EventArgs e)
         {
             UpdateRoundedTime();
+        }
+
+        /// <summary>
+        /// Disables the auto-save timer when the user focuses on the end time box to prevent overwriting manual edits.
+        /// </summary>
+        private void endTimeBox_Enter(object sender, EventArgs e)
+        {
+            timer1.Enabled = false;
+        }
+
+        /// <summary>
+        /// Updates the timer Enabled status to match the "end now" checkbox.
+        /// </summary>
+        private void UpdateTimerStatus(object sender, EventArgs e)
+        {
+            timer1.Enabled = endNow.Checked;
+        }
+
+        /// <summary>
+        /// Unticks the "end now" checkbox to preserve user edits.
+        /// </summary>
+        private void endTimeBox_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            endNow.Checked = false;
         }
         #endregion
 

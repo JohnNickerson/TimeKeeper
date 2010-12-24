@@ -50,7 +50,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(13, 13);
+            this.label1.Location = new System.Drawing.Point(15, 9);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(83, 13);
             this.label1.TabIndex = 0;
@@ -58,16 +58,16 @@
             // 
             // startTimeBox
             // 
-            this.startTimeBox.Location = new System.Drawing.Point(13, 30);
+            this.startTimeBox.Location = new System.Drawing.Point(15, 26);
             this.startTimeBox.Name = "startTimeBox";
-            this.startTimeBox.Size = new System.Drawing.Size(100, 20);
+            this.startTimeBox.Size = new System.Drawing.Size(130, 20);
             this.startTimeBox.TabIndex = 0;
             this.startTimeBox.TextChanged += new System.EventHandler(this.timeBox_TextChanged);
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(117, 13);
+            this.label2.Location = new System.Drawing.Point(151, 9);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(80, 13);
             this.label2.TabIndex = 2;
@@ -75,27 +75,30 @@
             // 
             // endTimeBox
             // 
-            this.endTimeBox.Location = new System.Drawing.Point(120, 29);
+            this.endTimeBox.Location = new System.Drawing.Point(151, 26);
             this.endTimeBox.Name = "endTimeBox";
-            this.endTimeBox.Size = new System.Drawing.Size(100, 20);
+            this.endTimeBox.Size = new System.Drawing.Size(130, 20);
             this.endTimeBox.TabIndex = 1;
             this.endTimeBox.TextChanged += new System.EventHandler(this.timeBox_TextChanged);
+            this.endTimeBox.Enter += new System.EventHandler(this.endTimeBox_Enter);
+            this.endTimeBox.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.endTimeBox_KeyPress);
+            this.endTimeBox.Leave += new System.EventHandler(this.UpdateTimerStatus);
             // 
             // ticketBox
             // 
             this.ticketBox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
             this.ticketBox.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
             this.ticketBox.FormattingEnabled = true;
-            this.ticketBox.Location = new System.Drawing.Point(227, 29);
+            this.ticketBox.Location = new System.Drawing.Point(287, 26);
             this.ticketBox.Name = "ticketBox";
-            this.ticketBox.Size = new System.Drawing.Size(121, 21);
+            this.ticketBox.Size = new System.Drawing.Size(90, 21);
             this.ticketBox.TabIndex = 2;
             this.ticketBox.TextChanged += new System.EventHandler(this.ticketBox_SelectedIndexChanged);
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(227, 12);
+            this.label3.Location = new System.Drawing.Point(287, 9);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(66, 13);
             this.label3.TabIndex = 5;
@@ -111,15 +114,15 @@
             "BIC",
             "BMA",
             "VALE"});
-            this.clientBox.Location = new System.Drawing.Point(355, 29);
+            this.clientBox.Location = new System.Drawing.Point(383, 26);
             this.clientBox.Name = "clientBox";
-            this.clientBox.Size = new System.Drawing.Size(121, 21);
+            this.clientBox.Size = new System.Drawing.Size(90, 21);
             this.clientBox.TabIndex = 4;
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(355, 11);
+            this.label4.Location = new System.Drawing.Point(383, 9);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(33, 13);
             this.label4.TabIndex = 7;
@@ -131,15 +134,15 @@
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.noteBox.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
             this.noteBox.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.CustomSource;
-            this.noteBox.Location = new System.Drawing.Point(483, 29);
+            this.noteBox.Location = new System.Drawing.Point(479, 26);
             this.noteBox.Name = "noteBox";
-            this.noteBox.Size = new System.Drawing.Size(236, 20);
+            this.noteBox.Size = new System.Drawing.Size(240, 20);
             this.noteBox.TabIndex = 5;
             // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(483, 12);
+            this.label5.Location = new System.Drawing.Point(479, 9);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(30, 13);
             this.label5.TabIndex = 9;
@@ -147,7 +150,7 @@
             // 
             // startNow
             // 
-            this.startNow.Location = new System.Drawing.Point(13, 57);
+            this.startNow.Location = new System.Drawing.Point(15, 53);
             this.startNow.Name = "startNow";
             this.startNow.Size = new System.Drawing.Size(75, 23);
             this.startNow.TabIndex = 7;
@@ -157,7 +160,7 @@
             // 
             // save
             // 
-            this.save.Location = new System.Drawing.Point(483, 57);
+            this.save.Location = new System.Drawing.Point(479, 53);
             this.save.Name = "save";
             this.save.Size = new System.Drawing.Size(75, 23);
             this.save.TabIndex = 6;
@@ -170,7 +173,7 @@
             this.chargeable.AutoSize = true;
             this.chargeable.Checked = true;
             this.chargeable.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chargeable.Location = new System.Drawing.Point(227, 57);
+            this.chargeable.Location = new System.Drawing.Point(287, 56);
             this.chargeable.Name = "chargeable";
             this.chargeable.Size = new System.Drawing.Size(80, 17);
             this.chargeable.TabIndex = 3;
@@ -182,12 +185,13 @@
             this.endNow.AutoSize = true;
             this.endNow.Checked = true;
             this.endNow.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.endNow.Location = new System.Drawing.Point(120, 57);
+            this.endNow.Location = new System.Drawing.Point(151, 56);
             this.endNow.Name = "endNow";
             this.endNow.Size = new System.Drawing.Size(48, 17);
             this.endNow.TabIndex = 8;
             this.endNow.Text = "Now";
             this.endNow.UseVisualStyleBackColor = true;
+            this.endNow.CheckedChanged += new System.EventHandler(this.UpdateTimerStatus);
             // 
             // timer1
             // 
