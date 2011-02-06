@@ -8,6 +8,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.IO;
 using AssimilationSoftware.TimeKeeper.Properties;
+using System.Xml.Serialization;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -34,7 +35,18 @@ namespace AssimilationSoftware.TimeKeeper
             }
 
             // TODO: Read tickets source from disk.
-            _tickets = new Dictionary<string, Ticket>();
+            // This code does not work because IDictionary types are not supported.
+            //if (File.Exists("tickets.xml"))
+            //{
+            //    StreamReader r = new StreamReader("tickets.xml");
+            //    XmlSerializer x = new XmlSerializer(typeof(Dictionary<string, Ticket>));
+            //    _tickets = (Dictionary<string, Ticket>)x.Deserialize(r);
+            //    r.Close();
+            //}
+            //else
+            //{
+                _tickets = new Dictionary<string, Ticket>();
+            //}
         }
         #endregion
 
@@ -116,6 +128,13 @@ namespace AssimilationSoftware.TimeKeeper
 ");
             }
             File.AppendAllText(TimeLogFileName, entry.ToString());
+
+            //// TODO: Serialise tickets for later.
+            //// This code does not work because Dictionary types are not supported.
+            //StreamWriter w = new StreamWriter("tickets.xml");
+            //XmlSerializer x = new XmlSerializer(typeof(Dictionary<string, Ticket>));
+            //x.Serialize(w, _tickets);
+            //w.Close();
         }
 
         /// <summary>
