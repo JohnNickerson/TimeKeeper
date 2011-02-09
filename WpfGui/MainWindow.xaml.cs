@@ -11,6 +11,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using AssimilationSoftware.TimeKeeper;
+using WpfGui.Properties;
+using System.IO;
 
 namespace WpfGui
 {
@@ -19,9 +22,247 @@ namespace WpfGui
     /// </summary>
     public partial class MainWindow : Window
     {
+        #region Fields
+        /// <summary>
+        /// Ticket data to remember related clients and charge status.
+        /// </summary>
+        private Dictionary<string, Ticket> _tickets;
+
+        /// <summary>
+        /// Timer to update start and finish times.
+        /// </summary>
+        private System.Timers.Timer _timer1;
+        #endregion
+
+        #region Constructors
+        /// <summary>
+        /// Constructs a new TimeKeeper window.
+        /// </summary>
         public MainWindow()
         {
             InitializeComponent();
+            if (Settings.Default.LastStart.DayOfYear == DateTime.Now.DayOfYear)
+            {
+                starttimebox.Text = Settings.Default.LastStart.ToString();
+            }
+            else
+            {
+                starttimebox.Text = DateTime.Now.ToString();
+            }
+            //TODO: Read ticket data from disk.
+            _tickets = new Dictionary<string, Ticket>();
+            // For each line in TimeLogFileName
+            foreach (string line in File.ReadAllLines(TimeLogFileName))
+            {
+                string[] tokens = line.Split(',');
+                DateTime startdate;
+                // If the start date is less than two weeks ago
+                if (DateTime.TryParse(tokens[0], out startdate) && DateTime.Today - startdate < new TimeSpan(14, 0, 0, 0))
+                {
+                    // Get the client, ticket and billable values
+                    // Construct a new ticket object.
+                    Ticket ticket = new Ticket();
+                    ticket.Client = tokens[4].Replace("\"", "");
+                    ticket.Code = tokens[5].Replace("\"","");
+                    ticket.Chargeable = tokens[7].ToLower().Equals("true");
+                    // Add the ticket object to _tickets.
+                    _tickets[ticket.Code] = ticket;
+                }
+            }
+            RefreshTicketBox();
+
+            _timer1 = new System.Timers.Timer(1000);
+            _timer1.Enabled = true;
+            _timer1.Elapsed += new System.Timers.ElapsedEventHandler(timer1_Tick);
         }
+        #endregion
+
+        #region Methods
+        /// <summary>
+        /// Updates the start time to be the current time.
+        /// </summary>
+        private void startNow_Click(object sender, RoutedEventArgs e)
+        {
+            starttimebox.Text = DateTime.Now.ToString();
+        }
+
+        /// <summary>
+        /// Saves an entry with the current values.
+        /// </summary>
+        private void save_Click(object sender, RoutedEventArgs e)
+        {
+            if (endnowbox.IsChecked.HasValue && endnowbox.IsChecked.Value)
+            {
+                endtimebox.Text = DateTime.Now.ToString();
+            }
+            DateTime starttime = DateTime.Parse(starttimebox.Text);
+            DateTime endtime = DateTime.Parse(endtimebox.Text);
+            //Save entry
+            SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
+
+            // New start time becomes old end time.
+            starttimebox.Text = endtimebox.Text;
+            _tickets[ticketbox.Text] = new Ticket();
+            _tickets[ticketbox.Text].Code = ticketbox.Text;
+            _tickets[ticketbox.Text].Client = clientbox.Text;
+            _tickets[ticketbox.Text].Chargeable = billable.IsChecked.Value;
+
+            Settings.Default.LastStart = endtime;
+            Settings.Default.Save();
+            RefreshTicketBox();
+            if (!clientbox.Items.Contains(clientbox.Text))
+            {
+                clientbox.Items.Add(clientbox.Text);
+            }
+            //if (!notebox.AutoCompleteCustomSource.Contains(notebox.Text))
+            {
+                //notebox.AutoCompleteCustomSource.Add(notebox.Text);
+            }
+            notebox.Text = string.Empty;
+        }
+
+        /// <summary>
+        /// Clears, sorts and re-adds the ticket selection items from the _tickets collection.
+        /// </summary>
+        private void RefreshTicketBox()
+        {
+            List<string> sortedtickets = new List<string>();
+            foreach (string i in _tickets.Keys)
+            {
+                if (i.Trim().Length > 0)
+                {
+                    sortedtickets.Add(i);
+                }
+            }
+            sortedtickets.Add(ticketbox.Text);
+            sortedtickets.Sort();
+            ticketbox.Items.Clear();
+            foreach (string ticketcode in sortedtickets)
+            {
+                ticketbox.Items.Add(ticketcode);
+            }
+        }
+
+        /// <summary>
+        /// Appends an entry to the log file.
+        /// </summary>
+        /// <param name="starttime">The start of the interval.</param>
+        /// <param name="endtime">The end of the interval.</param>
+        /// <param name="client">The client code.</param>
+        /// <param name="ticket">Ticket or project code.</param>
+        /// <param name="note">A description of the task.</param>
+        /// <param name="charge">True to indicate billable time, false for non-billable.</param>
+        private void SaveEntry(DateTime starttime, DateTime endtime, string client, string ticket, string note, bool charge)
+        {
+            StringBuilder entry = new StringBuilder();
+            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
+            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
+            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", client, ticket, note);
+            entry.AppendFormat("{0}", charge);
+            entry.Append(Environment.NewLine);
+            if (!File.Exists(TimeLogFileName))
+            {
+                File.AppendAllText(TimeLogFileName, @"Start Date,Start Time,End Date,End Time,Client,Ticket,Notes,Billable
+");
+            }
+            File.AppendAllText(TimeLogFileName, entry.ToString());
+        }
+
+        /// <summary>
+        /// Updates the client and billable checkbox when a new ticket is selected.
+        /// </summary>
+        private void ticketbox_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.AddedItems.Count > 0)
+            {
+                string newcode = (string)e.AddedItems[0];
+                if (_tickets.ContainsKey(newcode))
+                {
+                    clientbox.Text = _tickets[newcode].Client;
+                    billable.IsChecked = _tickets[newcode].Chargeable;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Responds to the timer elapsed event.
+        /// </summary>
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if (this.Dispatcher.Thread == System.Threading.Thread.CurrentThread)
+            {
+                if (endnowbox.IsChecked.Value)
+                {
+                    endtimebox.Text = DateTime.Now.ToString();
+                }
+            }
+            else
+            {
+                this.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new EventHandler<EventArgs>(timer1_Tick), sender, new object[] { e });
+            }
+        }
+
+        /// <summary>
+        /// Rounds off the time difference between the two textboxes and displays it on the form.
+        /// </summary>
+        private void UpdateRoundedTime()
+        {
+            // Show a rounded decimal duration.
+            try
+            {
+                TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
+                currentinterval.Content = string.Format("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
+            }
+            catch
+            {
+                currentinterval.Content = string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Responds to text changes in the start and end times entry boxes.
+        /// </summary>
+        private void timeBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            UpdateRoundedTime();
+        }
+
+        /// <summary>
+        /// Disables the auto-save timer when the user focuses on the end time box to prevent overwriting manual edits.
+        /// </summary>
+        private void endtimebox_Enter(object sender, EventArgs e)
+        {
+            _timer1.Enabled = false;
+        }
+
+        /// <summary>
+        /// Updates the timer Enabled status to match the "end now" checkbox.
+        /// </summary>
+        private void UpdateTimerStatus(object sender, EventArgs e)
+        {
+            _timer1.Enabled = endnowbox.IsChecked.Value;
+        }
+
+        /// <summary>
+        /// Unticks the "end now" checkbox to preserve user edits.
+        /// </summary>
+        private void endtimebox_KeyUp(object sender, KeyEventArgs e)
+        {
+            endnowbox.IsChecked = false;
+        }
+        #endregion
+
+        #region Properties
+        /// <summary>
+        /// Gets the full file and path name where the time log is to be written.
+        /// </summary>
+        private static string TimeLogFileName
+        {
+            get
+            {
+                return @"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv";
+            }
+        }
+        #endregion
     }
 }

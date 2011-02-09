@@ -5,7 +5,7 @@ using System.Text;
 
 namespace AssimilationSoftware.TimeKeeper
 {
-    class Ticket
+    public class Ticket
     {
         #region Fields
         public string Code;
