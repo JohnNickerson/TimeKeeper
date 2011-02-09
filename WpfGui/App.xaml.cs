@@ -5,7 +5,7 @@ using System.Data;
 using System.Linq;
 using System.Windows;
 
-namespace WpfGui
+namespace AssimilationSoftware.TimeKeeper
 {
     /// <summary>
     /// Interaction logic for App.xaml

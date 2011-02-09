@@ -8,8 +8,8 @@
     <ProjectGuid>{3BDCB8AC-096C-437A-BF7D-EF4A35596986}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>WpfGui</RootNamespace>
-    <AssemblyName>WpfGui</AssemblyName>
+    <RootNamespace>AssimilationSoftware.TimeKeeper</RootNamespace>
+    <AssemblyName>TimeKeeper</AssemblyName>
     <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
     <TargetFrameworkProfile>Client</TargetFrameworkProfile>
     <FileAlignment>512</FileAlignment>
@@ -37,6 +37,9 @@
     <WarningLevel>4</WarningLevel>
     <UseVSHostingProcess>false</UseVSHostingProcess>
   </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>clock_red.ico</ApplicationIcon>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -57,6 +60,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Ticket.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -99,10 +103,7 @@
     <Resource Include="Images\clock_red.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\TimeKeeper\TimeKeeper.csproj">
-      <Project>{F8CB4E06-98FE-486E-9265-394E9391C6D5}</Project>
-      <Name>TimeKeeper</Name>
-    </ProjectReference>
+    <Resource Include="clock_red.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

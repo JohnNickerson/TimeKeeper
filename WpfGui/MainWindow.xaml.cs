@@ -12,10 +12,10 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using AssimilationSoftware.TimeKeeper;
-using WpfGui.Properties;
+using AssimilationSoftware.TimeKeeper.Properties;
 using System.IO;
 
-namespace WpfGui
+namespace AssimilationSoftware.TimeKeeper
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
@@ -194,6 +194,14 @@ namespace WpfGui
                 if (endnowbox.IsChecked.Value)
                 {
                     endtimebox.Text = DateTime.Now.ToString();
+                }
+                if (pausebutton.IsChecked.Value)
+                {
+                    DateTime starttime;
+                    if (DateTime.TryParse(starttimebox.Text, out starttime))
+                    {
+                        starttimebox.Text = (starttime + new TimeSpan(0, 0, 1)).ToString();
+                    }
                 }
             }
             else
