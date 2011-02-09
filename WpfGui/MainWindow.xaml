@@ -4,10 +4,10 @@
         Title="TimeKeeper" MinWidth="700" SizeToContent="Height" Icon="/TimeKeeper;component/Images/clock_red.ico">
     <Grid Width="Auto" Height="120" Margin="3">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="150" />
-            <ColumnDefinition Width="150" />
-            <ColumnDefinition Width="150" />
-            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="110" />
+            <ColumnDefinition Width="110" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -36,6 +36,6 @@
         <TextBox Name="notebox" Grid.Column="4" Grid.Row="1" Margin="3" />
         <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="4" Grid.Row="3" HorizontalAlignment="Right" Margin="3" Click="save_Click" />
         
-        <CheckBox Content="Pause" Grid.Row="3" Grid.Column="0" Height="23" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center" />
+        <CheckBox Content="Pause" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center" />
     </Grid>
 </Window>

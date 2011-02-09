@@ -109,7 +109,10 @@ namespace AssimilationSoftware.TimeKeeper
 
             Settings.Default.LastStart = endtime;
             Settings.Default.Save();
-            RefreshTicketBox();
+            if (!ticketbox.Items.Contains(ticketbox.Text))
+            {
+                RefreshTicketBox();
+            }
             if (!clientbox.Items.Contains(clientbox.Text))
             {
                 clientbox.Items.Add(clientbox.Text);
@@ -126,6 +129,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void RefreshTicketBox()
         {
+            string currenttext = ticketbox.Text;
             List<string> sortedtickets = new List<string>();
             foreach (string i in _tickets.Keys)
             {
@@ -141,6 +145,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 ticketbox.Items.Add(ticketcode);
             }
+            ticketbox.Text = currenttext;
         }
 
         /// <summary>
