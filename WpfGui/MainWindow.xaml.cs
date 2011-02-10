@@ -117,9 +117,9 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 clientbox.Items.Add(clientbox.Text);
             }
-            //if (!notebox.AutoCompleteCustomSource.Contains(notebox.Text))
+            if (!notebox.Items.Contains(notebox.Text))
             {
-                //notebox.AutoCompleteCustomSource.Add(notebox.Text);
+                notebox.Items.Add(notebox.Text);
             }
             notebox.Text = string.Empty;
         }

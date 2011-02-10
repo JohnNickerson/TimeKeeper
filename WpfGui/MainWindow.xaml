@@ -33,7 +33,7 @@
         <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="3" Grid.Row="1" Margin="3" />
         
         <Label Content="Note:" Grid.Column="4" Grid.Row="0"></Label>
-        <TextBox Name="notebox" Grid.Column="4" Grid.Row="1" Margin="3" />
+        <ComboBox Name="notebox" IsEditable="True"  Grid.Column="4" Grid.Row="1" Margin="3" />
         <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="4" Grid.Row="3" HorizontalAlignment="Right" Margin="3" Click="save_Click" />
         
         <CheckBox Content="Pause" Grid.Row="3" Grid.Column="0" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center" />
