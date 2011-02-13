@@ -49,8 +49,9 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 starttimebox.Text = DateTime.Now.ToString();
             }
-            //TODO: Read ticket data from disk.
+            // Read ticket data from disk.
             _tickets = new Dictionary<string, Ticket>();
+            List<string> notes = new List<string>();
             // For each line in TimeLogFileName
             foreach (string line in File.ReadAllLines(TimeLogFileName))
             {
@@ -67,9 +68,17 @@ namespace AssimilationSoftware.TimeKeeper
                     ticket.Chargeable = tokens[7].ToLower().Equals("true");
                     // Add the ticket object to _tickets.
                     _tickets[ticket.Code] = ticket;
+
+                    // Gather note suggestions too.
+                    if (!notes.Contains(tokens[6].Replace("\"","")))
+                    {
+                        notes.Add(tokens[6].Replace("\"", ""));
+                    }
                 }
             }
             RefreshTicketBox();
+            notes.Sort();
+            notebox.ItemsSource = notes;
 
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
@@ -130,21 +139,8 @@ namespace AssimilationSoftware.TimeKeeper
         private void RefreshTicketBox()
         {
             string currenttext = ticketbox.Text;
-            List<string> sortedtickets = new List<string>();
-            foreach (string i in _tickets.Keys)
-            {
-                if (i.Trim().Length > 0)
-                {
-                    sortedtickets.Add(i);
-                }
-            }
-            sortedtickets.Add(ticketbox.Text);
-            sortedtickets.Sort();
             ticketbox.Items.Clear();
-            foreach (string ticketcode in sortedtickets)
-            {
-                ticketbox.Items.Add(ticketcode);
-            }
+            ticketbox.ItemsSource = from t in _tickets.Keys orderby t select t;
             ticketbox.Text = currenttext;
         }
 
