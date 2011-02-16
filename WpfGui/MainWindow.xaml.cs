@@ -29,6 +29,11 @@ namespace AssimilationSoftware.TimeKeeper
         private Dictionary<string, Ticket> _tickets;
 
         /// <summary>
+        /// A list of all notes used.
+        /// </summary>
+        private List<string> _notes;
+
+        /// <summary>
         /// Timer to update start and finish times.
         /// </summary>
         private System.Timers.Timer _timer1;
@@ -51,7 +56,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             // Read ticket data from disk.
             _tickets = new Dictionary<string, Ticket>();
-            List<string> notes = new List<string>();
+            _notes = new List<string>();
             // For each line in TimeLogFileName
             foreach (string line in File.ReadAllLines(TimeLogFileName))
             {
@@ -70,15 +75,14 @@ namespace AssimilationSoftware.TimeKeeper
                     _tickets[ticket.Code] = ticket;
 
                     // Gather note suggestions too.
-                    if (!notes.Contains(tokens[6].Replace("\"","")))
+                    if (!_notes.Contains(tokens[6].Replace("\"","")))
                     {
-                        notes.Add(tokens[6].Replace("\"", ""));
+                        _notes.Add(tokens[6].Replace("\"", ""));
                     }
                 }
             }
             RefreshTicketBox();
-            notes.Sort();
-            notebox.ItemsSource = notes;
+            RefreshNoteBox();
 
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
@@ -124,13 +128,27 @@ namespace AssimilationSoftware.TimeKeeper
             }
             if (!clientbox.Items.Contains(clientbox.Text))
             {
-                clientbox.Items.Add(clientbox.Text);
+                RefreshClientBox();
             }
             if (!notebox.Items.Contains(notebox.Text))
             {
-                notebox.Items.Add(notebox.Text);
+                RefreshNoteBox();
             }
             notebox.Text = string.Empty;
+        }
+
+        private void RefreshNoteBox()
+        {
+            _notes.Sort();
+            notebox.ItemsSource = _notes;
+        }
+
+        private void RefreshClientBox()
+        {
+            string currentclient = clientbox.Text;
+            clientbox.Items.Clear();
+            clientbox.ItemsSource = (from c in _tickets orderby c.Value.Client select c.Value.Client).Distinct();
+            clientbox.Text = currentclient;
         }
 
         /// <summary>
