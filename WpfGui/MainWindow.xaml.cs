@@ -46,6 +46,7 @@ namespace AssimilationSoftware.TimeKeeper
         public MainWindow()
         {
             InitializeComponent();
+            this.Top = System.Windows.SystemParameters.WorkArea.Height - this.Height - 5;
             if (Settings.Default.LastStart.DayOfYear == DateTime.Now.DayOfYear)
             {
                 starttimebox.Text = Settings.Default.LastStart.ToString();
@@ -137,12 +138,18 @@ namespace AssimilationSoftware.TimeKeeper
             notebox.Text = string.Empty;
         }
 
+        /// <summary>
+        /// Refreshes the note selection list from memory.
+        /// </summary>
         private void RefreshNoteBox()
         {
             _notes.Sort();
             notebox.ItemsSource = _notes;
         }
 
+        /// <summary>
+        /// Refreshes the contents of the client selection box from the ticket list.
+        /// </summary>
         private void RefreshClientBox()
         {
             string currentclient = clientbox.Text;
@@ -238,7 +245,7 @@ namespace AssimilationSoftware.TimeKeeper
             try
             {
                 TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
-                currentinterval.Content = string.Format("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
+                currentinterval.Content = string.Format("{1}min ({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0, Math.Round(duration.TotalMinutes));
             }
             catch
             {
