@@ -153,7 +153,6 @@ namespace AssimilationSoftware.TimeKeeper
         private void RefreshClientBox()
         {
             string currentclient = clientbox.Text;
-            clientbox.Items.Clear();
             clientbox.ItemsSource = (from c in _tickets orderby c.Value.Client select c.Value.Client).Distinct();
             clientbox.Text = currentclient;
         }
@@ -164,7 +163,6 @@ namespace AssimilationSoftware.TimeKeeper
         private void RefreshTicketBox()
         {
             string currenttext = ticketbox.Text;
-            ticketbox.Items.Clear();
             ticketbox.ItemsSource = from t in _tickets.Keys orderby t select t;
             ticketbox.Text = currenttext;
         }
