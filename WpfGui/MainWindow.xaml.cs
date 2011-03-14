@@ -46,15 +46,17 @@ namespace AssimilationSoftware.TimeKeeper
         public MainWindow()
         {
             InitializeComponent();
+            this.UpdateLayout();
             this.Top = System.Windows.SystemParameters.WorkArea.Height - this.Height - 5;
-            if (Settings.Default.LastStart.DayOfYear == DateTime.Now.DayOfYear)
+
+            // Set start time - either default to now or to the last used end time.
+            if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
             {
-                starttimebox.Text = Settings.Default.LastStart.ToString();
+                Settings.Default.LastStart = DateTime.Now;
+                Settings.Default.Save();
             }
-            else
-            {
-                starttimebox.Text = DateTime.Now.ToString();
-            }
+            starttimebox.Text = Settings.Default.LastStart.ToString();
+            
             // Read ticket data from disk.
             _tickets = new Dictionary<string, Ticket>();
             _notes = new List<string>();
@@ -243,7 +245,17 @@ namespace AssimilationSoftware.TimeKeeper
             try
             {
                 TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
-                currentinterval.Content = string.Format("{1}min ({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0, Math.Round(duration.TotalMinutes));
+                StringBuilder summary = new StringBuilder();
+                if (duration.TotalMinutes > 60)
+                {
+                    summary.AppendFormat("{0}hrs {1}min ", Math.Floor(duration.TotalHours), duration.Minutes);
+                }
+                else
+                {
+                    summary.AppendFormat("{0}min ", Math.Round(duration.TotalMinutes));
+                }
+                summary.AppendFormat("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
+                currentinterval.Content = summary.ToString();
             }
             catch
             {
