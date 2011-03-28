@@ -207,6 +207,15 @@ namespace AssimilationSoftware.TimeKeeper
                     clientbox.Text = _tickets[newcode].Client;
                     billable.IsChecked = _tickets[newcode].Chargeable;
                 }
+
+                try
+                {
+                    tagbox.Text = string.Format("#{0} #{1} #{2}", clientbox.Text, newcode.Split(':')[0].Trim(), newcode.Split(':')[1].Replace(" ", "")).ToLower();
+                }
+                catch
+                {
+                    tagbox.Text = string.Empty;
+                }
             }
         }
 

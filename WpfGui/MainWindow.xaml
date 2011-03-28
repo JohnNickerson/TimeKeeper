@@ -28,10 +28,11 @@
         
         <Label Content="Ticket/Task:" Grid.Column="0" Grid.Row="2"  />
         <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="2" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" />
-        <CheckBox Name="billable" Content="Chargeable"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" Margin="3" />
+        <CheckBox Name="billable" Content="Chargeable"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="3" />
         
         <Label Content="Client:" Grid.Column="0" Grid.Row="3"  />
         <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="2" Margin="3" />
+        <TextBox Name="tagbox" Grid.Column="3" Grid.Row="3" VerticalAlignment="Center" HorizontalAlignment="Center" />
         
         <Label Content="Note:" Grid.Column="0" Grid.Row="4"></Label>
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="2" Margin="3" />
