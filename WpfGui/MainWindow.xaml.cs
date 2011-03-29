@@ -47,7 +47,12 @@ namespace AssimilationSoftware.TimeKeeper
         {
             InitializeComponent();
             this.UpdateLayout();
-            this.Top = System.Windows.SystemParameters.WorkArea.Height - this.Height - 5;
+
+            this.Left = Settings.Default.WindowLocation.X;
+            this.Top = Settings.Default.WindowLocation.Y;
+            this.Width = Settings.Default.WindowSize.Width;
+            // Window height is determined by contents.
+            //this.Height = Settings.Default.WindowSize.Height;
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -207,16 +212,31 @@ namespace AssimilationSoftware.TimeKeeper
                     clientbox.Text = _tickets[newcode].Client;
                     billable.IsChecked = _tickets[newcode].Chargeable;
                 }
-
-                try
-                {
-                    tagbox.Text = string.Format("#{0} #{1} #{2}", clientbox.Text, newcode.Split(':')[0].Trim(), newcode.Split(':')[1].Replace(" ", "")).ToLower();
-                }
-                catch
-                {
-                    tagbox.Text = string.Empty;
-                }
+                UpdateTagString(newcode);
             }
+        }
+
+        private void UpdateTagString(string newcode)
+        {
+            try
+            {
+                StringBuilder tagstring = new StringBuilder();
+                tagstring.AppendFormat("#{0} ", clientbox.Text);
+                foreach (string otherpart in newcode.Split(':'))
+                {
+                    tagstring.AppendFormat("#{0} ", otherpart.Replace(" ", string.Empty));
+                }
+                tagbox.Text = tagstring.ToString().ToLower().Trim();
+            }
+            catch
+            {
+                tagbox.Text = string.Empty;
+            }
+        }
+
+        private void ticketbox_KeyUp(object sender, KeyEventArgs e)
+        {
+            UpdateTagString(ticketbox.Text);
         }
 
         /// <summary>
@@ -302,6 +322,21 @@ namespace AssimilationSoftware.TimeKeeper
         private void endtimebox_KeyUp(object sender, KeyEventArgs e)
         {
             endnowbox.IsChecked = false;
+        }
+
+        private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            Settings.Default.WindowSize = new System.Drawing.Size((int)e.NewSize.Width, (int)e.NewSize.Height);
+        }
+
+        private void Window_LocationChanged(object sender, EventArgs e)
+        {
+            Settings.Default.WindowLocation = new System.Drawing.Point((int)this.Left, (int)this.Top);
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            Settings.Default.Save();
         }
         #endregion
 
