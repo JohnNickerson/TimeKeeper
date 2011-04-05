@@ -37,6 +37,8 @@ namespace AssimilationSoftware.TimeKeeper
         /// Timer to update start and finish times.
         /// </summary>
         private System.Timers.Timer _timer1;
+
+        private bool _longIntervalAlert;
         #endregion
 
         #region Constructors
@@ -54,6 +56,7 @@ namespace AssimilationSoftware.TimeKeeper
             // Window height is determined by contents.
             //this.Height = Settings.Default.WindowSize.Height;
 
+            _longIntervalAlert = false;
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
             {
@@ -118,6 +121,8 @@ namespace AssimilationSoftware.TimeKeeper
             }
             DateTime starttime = DateTime.Parse(starttimebox.Text);
             DateTime endtime = DateTime.Parse(endtimebox.Text);
+            _longIntervalAlert = false;
+
             //Save entry
             SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
 
@@ -285,6 +290,12 @@ namespace AssimilationSoftware.TimeKeeper
                 }
                 summary.AppendFormat("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
                 currentinterval.Content = summary.ToString();
+                if (duration.TotalMinutes > 90 && !_longIntervalAlert)
+                {
+                    // This is a bit heavy-handed.
+                    this.Activate();
+                    _longIntervalAlert = true;
+                }
             }
             catch
             {
