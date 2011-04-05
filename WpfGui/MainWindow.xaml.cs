@@ -24,19 +24,16 @@ namespace AssimilationSoftware.TimeKeeper
     {
         #region Fields
         /// <summary>
-        /// Ticket data to remember related clients and charge status.
+        /// Time log data to remember related clients and charge status.
         /// </summary>
-        private Dictionary<string, Ticket> _tickets;
-
-        /// <summary>
-        /// A list of all notes used.
-        /// </summary>
-        private List<string> _notes;
+        private List<TimeLogEntry> _timelog;
 
         /// <summary>
         /// Timer to update start and finish times.
         /// </summary>
         private System.Timers.Timer _timer1;
+
+        private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
 
         private bool _longIntervalAlert;
         #endregion
@@ -66,33 +63,10 @@ namespace AssimilationSoftware.TimeKeeper
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
             // Read ticket data from disk.
-            _tickets = new Dictionary<string, Ticket>();
-            _notes = new List<string>();
-            // For each line in TimeLogFileName
-            foreach (string line in File.ReadAllLines(TimeLogFileName))
-            {
-                string[] tokens = line.Split(',');
-                DateTime startdate;
-                // If the start date is less than two weeks ago
-                if (DateTime.TryParse(tokens[0], out startdate) && DateTime.Today - startdate < new TimeSpan(14, 0, 0, 0))
-                {
-                    // Get the client, ticket and billable values
-                    // Construct a new ticket object.
-                    Ticket ticket = new Ticket();
-                    ticket.Client = tokens[4].Replace("\"", "");
-                    ticket.Code = tokens[5].Replace("\"","");
-                    ticket.Chargeable = tokens[7].ToLower().Equals("true");
-                    // Add the ticket object to _tickets.
-                    _tickets[ticket.Code] = ticket;
+            _timelog = TimeLogEntry.Deserialise(TimeLogFileName);
 
-                    // Gather note suggestions too.
-                    if (!_notes.Contains(tokens[6].Replace("\"","")))
-                    {
-                        _notes.Add(tokens[6].Replace("\"", ""));
-                    }
-                }
-            }
             RefreshTicketBox();
+            RefreshClientBox();
             RefreshNoteBox();
 
             _timer1 = new System.Timers.Timer(1000);
@@ -128,10 +102,9 @@ namespace AssimilationSoftware.TimeKeeper
 
             // New start time becomes old end time.
             starttimebox.Text = endtimebox.Text;
-            _tickets[ticketbox.Text] = new Ticket();
-            _tickets[ticketbox.Text].Code = ticketbox.Text;
-            _tickets[ticketbox.Text].Client = clientbox.Text;
-            _tickets[ticketbox.Text].Chargeable = billable.IsChecked.Value;
+
+            // Refresh the in-memory collection.
+            _timelog = TimeLogEntry.Deserialise(TimeLogFileName);
 
             Settings.Default.LastStart = endtime;
             Settings.Default.Save();
@@ -155,8 +128,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void RefreshNoteBox()
         {
-            _notes.Sort();
-            notebox.ItemsSource = _notes;
+            notebox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct();
         }
 
         /// <summary>
@@ -165,7 +137,7 @@ namespace AssimilationSoftware.TimeKeeper
         private void RefreshClientBox()
         {
             string currentclient = clientbox.Text;
-            clientbox.ItemsSource = (from c in _tickets orderby c.Value.Client select c.Value.Client).Distinct();
+            clientbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct();
             clientbox.Text = currentclient;
         }
 
@@ -175,7 +147,7 @@ namespace AssimilationSoftware.TimeKeeper
         private void RefreshTicketBox()
         {
             string currenttext = ticketbox.Text;
-            ticketbox.ItemsSource = from t in _tickets.Keys orderby t select t;
+            ticketbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct();
             ticketbox.Text = currenttext;
         }
 
@@ -212,10 +184,11 @@ namespace AssimilationSoftware.TimeKeeper
             if (e.AddedItems.Count > 0)
             {
                 string newcode = (string)e.AddedItems[0];
-                if (_tickets.ContainsKey(newcode))
+                TimeLogEntry t = (from entry in _timelog where entry.Ticket.Equals(newcode) select entry).Last();
+                if (t != null)
                 {
-                    clientbox.Text = _tickets[newcode].Client;
-                    billable.IsChecked = _tickets[newcode].Chargeable;
+                    clientbox.Text = t.Client;
+                    billable.IsChecked = t.Billable;
                 }
                 UpdateTagString(newcode);
             }

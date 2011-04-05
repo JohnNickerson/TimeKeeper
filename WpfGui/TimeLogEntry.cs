@@ -50,8 +50,8 @@ namespace AssimilationSoftware.TimeKeeper
                 {
                     // Parse out the details.
                     TimeLogEntry t = new TimeLogEntry();
-                    t.StartTime = DateTime.Parse(string.Format("{0}:{1}", tokens[0], tokens[1]));
-                    t.EndTime = DateTime.Parse(string.Format("{0}:{1}", tokens[2], tokens[3]));
+                    t.StartTime = DateTime.Parse(string.Format("{0} {1}", tokens[0], tokens[1]));
+                    t.EndTime = DateTime.Parse(string.Format("{0} {1}", tokens[2], tokens[3]));
                     t.Client = tokens[4].Replace("\"", "");
                     t.Ticket = tokens[5].Replace("\"", "");
                     t.Note = tokens[6].Replace("\"", "");
