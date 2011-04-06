@@ -1,19 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using AssimilationSoftware.TimeKeeper;
+using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.Properties;
-using System.IO;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -65,9 +59,7 @@ namespace AssimilationSoftware.TimeKeeper
             // Read ticket data from disk.
             _timelog = TimeLogEntry.Deserialise(TimeLogFileName);
 
-            RefreshTicketBox();
-            RefreshClientBox();
-            RefreshNoteBox();
+            RefreshSelectionBoxes();
 
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
@@ -108,46 +100,23 @@ namespace AssimilationSoftware.TimeKeeper
 
             Settings.Default.LastStart = endtime;
             Settings.Default.Save();
-            if (!ticketbox.Items.Contains(ticketbox.Text))
-            {
-                RefreshTicketBox();
-            }
-            if (!clientbox.Items.Contains(clientbox.Text))
-            {
-                RefreshClientBox();
-            }
-            if (!notebox.Items.Contains(notebox.Text))
-            {
-                RefreshNoteBox();
-            }
+            RefreshSelectionBoxes();
             notebox.Text = string.Empty;
         }
 
         /// <summary>
-        /// Refreshes the note selection list from memory.
+        /// Refreshes the ticket, client and note selection lists from memory.
         /// </summary>
-        private void RefreshNoteBox()
-        {
-            notebox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct();
-        }
-
-        /// <summary>
-        /// Refreshes the contents of the client selection box from the ticket list.
-        /// </summary>
-        private void RefreshClientBox()
+        private void RefreshSelectionBoxes()
         {
             string currentclient = clientbox.Text;
-            clientbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct();
-            clientbox.Text = currentclient;
-        }
-
-        /// <summary>
-        /// Clears, sorts and re-adds the ticket selection items from the _tickets collection.
-        /// </summary>
-        private void RefreshTicketBox()
-        {
             string currenttext = ticketbox.Text;
+
+            notebox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct();
+            clientbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct();
             ticketbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct();
+
+            clientbox.Text = currentclient;
             ticketbox.Text = currenttext;
         }
 
