@@ -131,18 +131,15 @@ namespace AssimilationSoftware.TimeKeeper
         /// <param name="charge">True to indicate billable time, false for non-billable.</param>
         private void SaveEntry(DateTime starttime, DateTime endtime, string client, string ticket, string note, bool charge)
         {
-            StringBuilder entry = new StringBuilder();
-            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", starttime);
-            entry.AppendFormat("{0:yyyy-MM-dd},{0:HH:mm:ss},", endtime);
-            entry.AppendFormat("\"{0}\",\"{1}\",\"{2}\",", client, ticket, note);
-            entry.AppendFormat("{0}", charge);
-            entry.Append(Environment.NewLine);
-            if (!File.Exists(TimeLogFileName))
-            {
-                File.AppendAllText(TimeLogFileName, @"Start Date,Start Time,End Date,End Time,Client,Ticket,Notes,Billable
-");
-            }
-            File.AppendAllText(TimeLogFileName, entry.ToString());
+            TimeLogEntry logentry = new TimeLogEntry();
+            logentry.StartTime = starttime;
+            logentry.EndTime = endtime;
+            logentry.Client = client;
+            logentry.Ticket = ticket;
+            logentry.Note = note;
+            logentry.Billable = charge;
+
+            TimeLogEntry.AppendEntry(TimeLogFileName, logentry);
         }
 
         /// <summary>
