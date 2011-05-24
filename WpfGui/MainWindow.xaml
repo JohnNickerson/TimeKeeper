@@ -19,8 +19,8 @@
         </Grid.RowDefinitions>
         <Label Content="Start Date/Time:" Grid.Column="0" Grid.Row="0"></Label>
         <TextBox Name="starttimebox" Grid.Column="1" Grid.Row="0" Margin="3" TextChanged="timeBox_TextChanged" />
-        <Button Content="Now" Name="button1" Width="70"  Grid.Column="3" Grid.Row="0" Click="startNow_Click" />
         <CheckBox Content="Pause" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" Margin="3" Name="pausebutton" VerticalAlignment="Center" />
+        <Button Content="Now" Name="button1" Width="70"  Grid.Column="3" Grid.Row="0" Click="startNow_Click" />
         
         <Label Grid.Column="0" Grid.Row="1">End Date/Time:</Label>
         <TextBox Name="endtimebox" Grid.Column="1" Grid.Row="1" Margin="3" KeyUp="endtimebox_KeyUp" TextChanged="timeBox_TextChanged" />
@@ -36,7 +36,7 @@
         
         <Label Content="Note:" Grid.Column="0" Grid.Row="4"></Label>
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="2" Margin="3" />
-        <TextBox Name="tagbox" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.ColumnSpan="2" Margin="3" />
+        <TextBox Name="tagbox" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.ColumnSpan="2" Margin="3" GotFocus="tagbox_GotFocus" />
         <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="3" Grid.Row="5" HorizontalAlignment="Center" Margin="3" Click="save_Click" />
     </Grid>
 </Window>

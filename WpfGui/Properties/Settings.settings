@@ -11,5 +11,11 @@
     <Setting Name="WindowSize" Type="System.Drawing.Size" Scope="User">
       <Value Profile="(Default)">0, 0</Value>
     </Setting>
+    <Setting Name="TimeLogFileName" Type="System.String" Scope="User">
+      <Value Profile="(Default)">C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv</Value>
+    </Setting>
+    <Setting Name="Configured" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

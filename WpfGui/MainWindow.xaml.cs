@@ -30,6 +30,8 @@ namespace AssimilationSoftware.TimeKeeper
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
 
         private bool _longIntervalAlert;
+
+        private PimData.Mappers.TimeLogEntryDiskMapper mapper = new PimData.Mappers.TimeLogEntryDiskMapper(TimeLogFileName);
         #endregion
 
         #region Constructors
@@ -57,7 +59,7 @@ namespace AssimilationSoftware.TimeKeeper
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
             // Read ticket data from disk.
-            _timelog = TimeLogEntry.Deserialise(TimeLogFileName);
+            _timelog = mapper.Deserialise();
 
             RefreshSelectionBoxes();
 
@@ -95,8 +97,11 @@ namespace AssimilationSoftware.TimeKeeper
             // New start time becomes old end time.
             starttimebox.Text = endtimebox.Text;
 
+            // Re-enable the "Now" checkbox.
+            endnowbox.IsChecked = true;
+
             // Refresh the in-memory collection.
-            _timelog = TimeLogEntry.Deserialise(TimeLogFileName);
+            _timelog = mapper.Deserialise();
 
             Settings.Default.LastStart = endtime;
             Settings.Default.Save();
@@ -139,7 +144,7 @@ namespace AssimilationSoftware.TimeKeeper
             logentry.Note = note;
             logentry.Billable = charge;
 
-            TimeLogEntry.AppendEntry(TimeLogFileName, logentry);
+            mapper.AppendEntry(logentry);
         }
 
         /// <summary>
@@ -160,17 +165,15 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        /// <summary>
+        /// Refreshes the tag string display.
+        /// </summary>
+        /// <param name="newcode">The current ticket code.</param>
         private void UpdateTagString(string newcode)
         {
             try
             {
-                StringBuilder tagstring = new StringBuilder();
-                tagstring.AppendFormat("#{0} ", clientbox.Text);
-                foreach (string otherpart in newcode.Split(':'))
-                {
-                    tagstring.AppendFormat("#{0} ", otherpart.Replace(" ", string.Empty));
-                }
-                tagbox.Text = tagstring.ToString().ToLower().Trim();
+                tagbox.Text = TimeLogEntry.GenerateTags(clientbox.Text, newcode);
             }
             catch
             {
@@ -298,9 +301,33 @@ namespace AssimilationSoftware.TimeKeeper
         {
             get
             {
-                return @"C:\Users\jnickerson.SNOWDEN\Documents\My Dropbox\Work\time.csv";
+                if (!Settings.Default.Configured)
+                {
+                    // Configure.
+                    Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
+                    dlg.FileName = "time"; // Default file name
+                    dlg.DefaultExt = ".csv"; // Default file extension
+                    dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
+                    dlg.Title = "Time log file";
+
+                    // Show open file dialog box
+                    Nullable<bool> result = dlg.ShowDialog();
+                    if (result == true)
+                    {
+                        Settings.Default.TimeLogFileName = dlg.FileName;
+                    }
+                    Settings.Default.Configured = true;
+                    Settings.Default.Save();
+                }
+
+                return Settings.Default.TimeLogFileName;
             }
         }
         #endregion
+
+        private void tagbox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            tagbox.SelectAll();
+        }
     }
 }
