@@ -12,5 +12,9 @@ namespace AssimilationSoftware.TimeKeeper
     /// </summary>
     public partial class App : Application
     {
+        public void OnExit(object sender, ExitEventArgs e)
+        {
+            AssimilationSoftware.TimeKeeper.Properties.Settings.Default.Save();
+        }
     }
 }

@@ -54,7 +54,6 @@ namespace AssimilationSoftware.TimeKeeper
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
             {
                 Settings.Default.LastStart = DateTime.Now;
-                Settings.Default.Save();
             }
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
@@ -104,7 +103,6 @@ namespace AssimilationSoftware.TimeKeeper
             _timelog = mapper.Deserialise();
 
             Settings.Default.LastStart = endtime;
-            Settings.Default.Save();
             RefreshSelectionBoxes();
             notebox.Text = string.Empty;
         }
@@ -241,7 +239,10 @@ namespace AssimilationSoftware.TimeKeeper
             }
             catch
             {
-                currentinterval.Content = string.Empty;
+                if (currentinterval != null)
+                {
+                    currentinterval.Content = string.Empty;
+                }
             }
         }
 
@@ -286,11 +287,6 @@ namespace AssimilationSoftware.TimeKeeper
         {
             Settings.Default.WindowLocation = new System.Drawing.Point((int)this.Left, (int)this.Top);
         }
-
-        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            Settings.Default.Save();
-        }
         #endregion
 
         #region Properties
@@ -317,7 +313,6 @@ namespace AssimilationSoftware.TimeKeeper
                         Settings.Default.TimeLogFileName = dlg.FileName;
                     }
                     Settings.Default.Configured = true;
-                    Settings.Default.Save();
                 }
 
                 return Settings.Default.TimeLogFileName;

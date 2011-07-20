@@ -1,0 +1,26 @@
+@dataentry
+	Limit Note suggestions to those for the selected ticket.
+		- Configurable option.
+	Select all text in the tag box when it gains focus.
+		- Needs work.
+	Clicking the Now button should save the current start time.
+	Figure out how to keep the list of tickets intact when one has no time yet.
+		- Sometimes I add a new ticket because it's a good way of generating tags. Before I add any time, though, I need to record some for a different ticket, so I lose what I've typed.
+@summaryview
+	Whole week pivot table display
+		- Currently done in Excel.
+		- Might be possible to adapt the old program for this by using the PimData library.
+	Automatic warnings when any given ticket tops 8 hours.
+		- Must report approval to spend more time.
+	Last entry display
+	Projected daily finish time
+	Daily/Weekly time remaining
+	Flex time to meet daily targets
+@bugs
+	Tags do not update when client changes.
+@done
+	Fix tab order so the Note box goes straight to the Save button.
+	Split out a whole DAL for the CSV
+		- PimData library.
+	Save action should enable the Now checkbox afterwards
+	Add a label to mark the Tags box.

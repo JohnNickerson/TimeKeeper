@@ -1,7 +1,7 @@
 ﻿<Window x:Class="AssimilationSoftware.TimeKeeper.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TimeKeeper" MinWidth="500" SizeToContent="Height" Icon="/TimeKeeper;component/Images/clock_red.ico" Width="557" Left="5" mc:Ignorable="d" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" d:DesignHeight="259" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged" Closing="Window_Closing">
+        Title="TimeKeeper" MinWidth="500" SizeToContent="Height" Icon="/TimeKeeper;component/Images/clock_red.ico" Width="557" Left="5" mc:Ignorable="d" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" d:DesignHeight="259" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged">
     <Grid Width="Auto" Height="180" Margin="3">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="100" />
@@ -18,8 +18,10 @@
             <RowDefinition Height="30" />
         </Grid.RowDefinitions>
         <Label Content="Start Date/Time:" Grid.Column="0" Grid.Row="0"></Label>
-        <TextBox Name="starttimebox" Grid.Column="1" Grid.Row="0" Margin="3" TextChanged="timeBox_TextChanged" />
-        <CheckBox Content="Pause" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" Margin="3" Name="pausebutton" VerticalAlignment="Center" />
+        <TextBox Name="starttimebox" Grid.Column="1" Grid.Row="0" Margin="3" TextChanged="timeBox_TextChanged" Text="{Binding Source={StaticResource Settings}, Path=Default.LastStart}" />
+        <ToggleButton Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center">
+            <Image Source="/TimeKeeper;component/Images/media_playback_pause.png" />
+        </ToggleButton>
         <Button Content="Now" Name="button1" Width="70"  Grid.Column="3" Grid.Row="0" Click="startNow_Click" Margin="3" />
         
         <Label Grid.Column="0" Grid.Row="1">End Date/Time:</Label>
