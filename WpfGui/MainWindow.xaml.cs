@@ -220,7 +220,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
                 StringBuilder summary = new StringBuilder();
-                if (duration.TotalMinutes > 60)
+                if (duration.TotalMinutes > 59)
                 {
                     summary.AppendFormat("{0}hrs {1}min ", Math.Floor(duration.TotalHours), duration.Minutes);
                 }

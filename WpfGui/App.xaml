@@ -1,8 +1,8 @@
-﻿<Application x:Class="WpfGui.App"
+﻿<Application x:Class="AssimilationSoftware.TimeKeeper.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:properties="clr-namespace:AssimilationSoftware.TimeKeeper.Properties"
-             Exit="OnExit"
+             Exit="OnQuit"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <properties:Settings x:Key="Settings" />

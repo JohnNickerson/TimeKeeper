@@ -29,7 +29,7 @@
         <CheckBox Content="Now" Name="endnowbox" Grid.Column="2" Grid.Row="1" VerticalAlignment="Center" Margin="3" IsChecked="True" />
         <Label Name="currentinterval" Height="25" Grid.Column="3" Grid.Row="1" HorizontalAlignment="Center" />
         
-        <Label Content="Ticket/Task:" Grid.Column="0" Grid.Row="2"  />
+        <Label Content="Project:" Grid.Column="0" Grid.Row="2"  />
         <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="2" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" KeyUp="ticketbox_KeyUp" />
         <CheckBox Name="billable" Content="Chargeable"  Grid.Column="3" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="3" />
         
