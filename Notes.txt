@@ -6,6 +6,8 @@
 	Clicking the Now button should save the current start time.
 	Figure out how to keep the list of tickets intact when one has no time yet.
 		- Sometimes I add a new ticket because it's a good way of generating tags. Before I add any time, though, I need to record some for a different ticket, so I lose what I've typed.
+	Generalise the time verbalisation
+		- Two parts like uTorrent: yrs, wks, days, hrs, mins, sec.
 @summaryview
 	Whole week pivot table display
 		- Currently done in Excel.
@@ -24,3 +26,4 @@
 		- PimData library.
 	Save action should enable the Now checkbox afterwards
 	Add a label to mark the Tags box.
+	Projects can be split for tagging either on square brackets or colons.

@@ -220,13 +220,25 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
                 StringBuilder summary = new StringBuilder();
-                if (duration.TotalMinutes > 59)
+                if (duration.TotalDays > 366)
+                {
+                    // yrs + wks
+                }
+                else if (duration.TotalDays > 7)
+                {
+                    // wks + days
+                }
+                else if (duration.TotalDays > 1)
+                {
+                    // days + hrs
+                }
+                else if (duration.TotalHours > 1)
                 {
                     summary.AppendFormat("{0}hrs {1}min ", Math.Floor(duration.TotalHours), duration.Minutes);
                 }
                 else
                 {
-                    summary.AppendFormat("{0}min ", Math.Round(duration.TotalMinutes));
+                    summary.AppendFormat("{0}min {1}sec", Math.Floor(duration.TotalMinutes), duration.Seconds);
                 }
                 summary.AppendFormat("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
                 currentinterval.Content = summary.ToString();
