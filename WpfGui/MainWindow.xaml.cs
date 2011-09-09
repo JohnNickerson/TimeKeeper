@@ -219,27 +219,7 @@ namespace AssimilationSoftware.TimeKeeper
             try
             {
                 TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
-                StringBuilder summary = new StringBuilder();
-                if (duration.TotalDays > 366)
-                {
-                    // yrs + wks
-                }
-                else if (duration.TotalDays > 7)
-                {
-                    // wks + days
-                }
-                else if (duration.TotalDays > 1)
-                {
-                    // days + hrs
-                }
-                else if (duration.TotalHours > 1)
-                {
-                    summary.AppendFormat("{0}hrs {1}min ", Math.Floor(duration.TotalHours), duration.Minutes);
-                }
-                else
-                {
-                    summary.AppendFormat("{0}min {1}sec", Math.Floor(duration.TotalMinutes), duration.Seconds);
-                }
+                StringBuilder summary = VerbaliseTimeSpan(duration);
                 summary.AppendFormat("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
                 currentinterval.Content = summary.ToString();
                 if (duration.TotalMinutes > 90 && !_longIntervalAlert)
@@ -256,6 +236,41 @@ namespace AssimilationSoftware.TimeKeeper
                     currentinterval.Content = string.Empty;
                 }
             }
+        }
+
+        /// <summary>
+        /// Verbalises a TimeSpan to a human-friendly two-part approximation.
+        /// </summary>
+        /// <param name="duration">The TimeSpan to verbalise.</param>
+        /// <returns>The timespan represented as the two most significant non-zero values of weeks, days, hours, minutes and seconds (eg "6d 3h").</returns>
+        private static StringBuilder VerbaliseTimeSpan(TimeSpan duration)
+        {
+            StringBuilder summary = new StringBuilder();
+            if (duration.TotalDays >= 7)
+            {
+                // wks + days
+                summary.AppendFormat("{0}w {1}d ", Math.Floor(duration.TotalDays / 7), duration.Days % 7);
+            }
+            else if (duration.TotalDays >= 1)
+            {
+                // days + hrs
+                summary.AppendFormat("{0}d {1}h ", Math.Floor(duration.TotalDays), duration.Hours);
+            }
+            else if (duration.TotalHours >= 1)
+            {
+                // hours + mins
+                summary.AppendFormat("{0}h {1}m ", Math.Floor(duration.TotalHours), duration.Minutes);
+            }
+            else if (duration.TotalMinutes >= 1)
+            {
+                // mins + secs
+                summary.AppendFormat("{0}m {1}s ", Math.Floor(duration.TotalMinutes), duration.Seconds);
+            }
+            else
+            {
+                summary.AppendFormat("{0}s ", Math.Floor(duration.TotalSeconds));
+            }
+            return summary;
         }
 
         /// <summary>
