@@ -1,4 +1,9 @@
 @dataentry
+	Use a portable ViewModel persistence file
+		- Keep the last used end time, current project names etc.
+	Load most recent end time instead of saved settings.
+		- Also load it when the data file changes to keep two copies in sync across computers.
+		- With a button.
 	Limit Note suggestions to those for the selected ticket.
 		- Configurable option.
 	Select all text in the tag box when it gains focus.
@@ -8,16 +13,33 @@
 		- Sometimes I add a new ticket because it's a good way of generating tags.
 		- Before I add any time, though, I need to record some for a different ticket, so I lose what I've typed.
 	Date and time pickers instead of textboxes.
+		- Calendar control to select dates at minimum.
 	Disable manual selection for End time when Now checkbox is ticked.
+	Fix case on suggestions
+		- If the user types a capital letter, but the suggestion is lower case, the lower case one will be used.
+		- Might be beyond my help, if it's part of WPF.
+	Full text search on suggestions?
+		- Rather than suggestions only from the beginning, allow typed characters to match anywhere in the string.
+	Categorise tickets in selection list by client?
+		- eg "BMA \n\t [XYZ-123456] Something Something".
+	Get time summary to match Excel's rounding method
+		- <8min = 0h; 8m-22m = 0.25h; 23m-37m = 0.5h etc.
+		- At the moment, mine registers 0.25h from 7m30s onwards.
+		- Truncate to whole minutes before rounding.
+	Public holidays automatic entry
+	Full search of past project codes
+		- Checkbox option or menu command?
+@datastorage
+	Sort file automatically
 @summaryview
+	Projected daily finish time
+	Daily/Weekly time remaining
 	Whole week pivot table display
 		- Currently done in Excel.
 		- Might be possible to adapt the old program for this by using the PimData library.
 	Automatic warnings when any given ticket tops 8 hours.
 		- Must report approval to spend more time.
 	Last entry display
-	Projected daily finish time
-	Daily/Weekly time remaining
 	Flex time to meet daily targets
 @bugs
 	Tags do not update when client changes.

@@ -58,7 +58,14 @@ namespace AssimilationSoftware.TimeKeeper
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
             // Read ticket data from disk.
-            _timelog = mapper.Deserialise();
+            if (File.Exists(mapper.FileName))
+            {
+                _timelog = mapper.Deserialise();
+            }
+            else
+            {
+                _timelog = new List<TimeLogEntry>();
+            }
 
             RefreshSelectionBoxes();
 
@@ -332,6 +339,7 @@ namespace AssimilationSoftware.TimeKeeper
                     dlg.DefaultExt = ".csv"; // Default file extension
                     dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
                     dlg.Title = "Time log file";
+                    dlg.CheckFileExists = false;
 
                     // Show open file dialog box
                     Nullable<bool> result = dlg.ShowDialog();

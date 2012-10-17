@@ -5,7 +5,7 @@
     <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
     <ProductVersion>8.0.30703</ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{3BDCB8AC-096C-437A-BF7D-EF4A35596986}</ProjectGuid>
+    <ProjectGuid>{384CEB21-11C7-4166-8ACA-7024952C6FAA}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>AssimilationSoftware.TimeKeeper</RootNamespace>
@@ -61,6 +61,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="ViewModel.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -105,13 +106,13 @@
     <Resource Include="Images\clock_red.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\PimData\PimData.csproj">
+    <Resource Include="Images\media_playback_pause.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\PimData\PimData.csproj">
       <Project>{03BB5D18-A00A-41C6-AF6F-A7A6A24B75EA}</Project>
       <Name>PimData</Name>
     </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Images\media_playback_pause.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

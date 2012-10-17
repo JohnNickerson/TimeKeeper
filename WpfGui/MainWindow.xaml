@@ -19,7 +19,7 @@
             <RowDefinition Height="30" />
         </Grid.RowDefinitions>
         <Label Content="Start Date/Time:" Grid.Column="0" Grid.Row="0"></Label>
-        <TextBox Name="starttimebox" Grid.Column="1" Grid.Row="0" Margin="3" TextChanged="timeBox_TextChanged" Text="{Binding Source={StaticResource Settings}, Path=Default.LastStart}" />
+        <TextBox Name="starttimebox" Grid.Column="1" Grid.Row="0" Margin="3" TextChanged="timeBox_TextChanged" />
         <ToggleButton Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center">
             <Image Source="/TimeKeeper;component/Images/media_playback_pause.png" />
         </ToggleButton>
