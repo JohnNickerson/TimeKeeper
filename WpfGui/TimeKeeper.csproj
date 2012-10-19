@@ -41,6 +41,9 @@
     <ApplicationIcon>Images\clock_red.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="PimData">
+      <HintPath>..\PimData.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
@@ -61,7 +64,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="ViewModel.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -107,12 +109,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\media_playback_pause.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\PimData\PimData.csproj">
-      <Project>{03BB5D18-A00A-41C6-AF6F-A7A6A24B75EA}</Project>
-      <Name>PimData</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
