@@ -58,14 +58,7 @@ namespace AssimilationSoftware.TimeKeeper
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
             // Read ticket data from disk.
-            if (File.Exists(mapper.FileName))
-            {
-                _timelog = mapper.Deserialise();
-            }
-            else
-            {
-                _timelog = new List<TimeLogEntry>();
-            }
+            RefreshTimeLogCache();
 
             RefreshSelectionBoxes();
 
@@ -76,6 +69,18 @@ namespace AssimilationSoftware.TimeKeeper
         #endregion
 
         #region Methods
+        private void RefreshTimeLogCache()
+        {
+            if (File.Exists(mapper.FileName))
+            {
+                _timelog = mapper.Deserialise();
+            }
+            else
+            {
+                _timelog = new List<TimeLogEntry>();
+            }
+        }
+
         /// <summary>
         /// Updates the start time to be the current time.
         /// </summary>
@@ -107,7 +112,7 @@ namespace AssimilationSoftware.TimeKeeper
             endnowbox.IsChecked = true;
 
             // Refresh the in-memory collection.
-            _timelog = mapper.Deserialise();
+            RefreshTimeLogCache();
 
             Settings.Default.LastStart = endtime;
             RefreshSelectionBoxes();
@@ -321,6 +326,17 @@ namespace AssimilationSoftware.TimeKeeper
         {
             Settings.Default.WindowLocation = new System.Drawing.Point((int)this.Left, (int)this.Top);
         }
+
+        private void lastButton_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshTimeLogCache();
+            starttimebox.Text = (from t in _timelog orderby t.EndTime select t.EndTime).Last().ToString();
+        }
+
+        private void tagbox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            tagbox.SelectAll();
+        }
         #endregion
 
         #region Properties
@@ -354,10 +370,5 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
         #endregion
-
-        private void tagbox_GotFocus(object sender, RoutedEventArgs e)
-        {
-            tagbox.SelectAll();
-        }
     }
 }

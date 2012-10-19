@@ -43,5 +43,6 @@
         <Label Content="Tags:" Grid.Column="0" Grid.Row="5" />
         <TextBox Name="tagbox" Grid.Column="1" Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Grid.ColumnSpan="2" Margin="3" GotFocus="tagbox_GotFocus" />
         <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="3" Grid.Row="5" HorizontalAlignment="Center" Margin="3" Click="save_Click" />
+        <Button Content="Latest" Grid.Column="3" Height="23" HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Width="75" Grid.Row="3" Click="lastButton_Click" />
     </Grid>
 </Window>
