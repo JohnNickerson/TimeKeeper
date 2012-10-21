@@ -22,28 +22,30 @@
             <RowDefinition Height="30" />
         </Grid.RowDefinitions>
         <TextBox Name="starttimebox" Margin="3" TextChanged="timeBox_TextChanged" Grid.ColumnSpan="2" />
+        <Label Content="to" Grid.Column="2" Height="28" HorizontalAlignment="Center" Margin="3" Name="label1" VerticalAlignment="Center" />
+        <TextBox Name="endtimebox" Grid.Column="3" Margin="3" KeyUp="endtimebox_KeyUp" TextChanged="timeBox_TextChanged" Grid.ColumnSpan="2" />
+        <Label Name="currentinterval" Height="25" Grid.Column="5" HorizontalAlignment="Center" />
+
+        <Button Content="Latest" Height="23" HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Width="75" Grid.Row="1" Click="lastButton_Click" />
+        <Button Content="Now" Name="button1" Width="70"  Grid.Column="1" Grid.Row="1" Click="startNow_Click" Margin="3" />
+        <CheckBox Content="Now" Name="endnowbox" Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" Margin="3" IsChecked="True" />
         <ToggleButton Grid.Row="1" Grid.Column="5" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center">
             <Image Source="/TimeKeeper;component/Images/media_playback_pause.png" />
         </ToggleButton>
-        <Button Content="Now" Name="button1" Width="70"  Grid.Column="1" Grid.Row="1" Click="startNow_Click" Margin="3" />
-        <TextBox Name="endtimebox" Grid.Column="3" Margin="3" KeyUp="endtimebox_KeyUp" TextChanged="timeBox_TextChanged" Grid.ColumnSpan="2" />
-        <CheckBox Content="Now" Name="endnowbox" Grid.Column="4" Grid.Row="1" VerticalAlignment="Center" Margin="3" IsChecked="True" />
-        <Label Name="currentinterval" Height="25" Grid.Column="5" HorizontalAlignment="Center" />
         
         <Label Content="Project:" Grid.Row="2" Grid.ColumnSpan="2" />
         <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="4" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" KeyUp="ticketbox_KeyUp" />
-        <CheckBox Name="billable" Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" />
         
         <Label Content="Client:" Grid.Row="3" Grid.ColumnSpan="2" />
         <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" KeyUp="ticketbox_KeyUp" />
         
         <Label Content="Note:" Grid.Row="4" Grid.ColumnSpan="2"></Label>
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" />
+
+        <CheckBox Name="billable" Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" />
         
         <Label Content="Tags:" Grid.Row="6" Grid.ColumnSpan="2" />
-        <TextBox Name="tagbox" Grid.Column="1" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" GotFocus="tagbox_GotFocus" />
+        <TextBox Name="tagbox" Grid.Column="1" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" GotFocus="tagbox_GotFocus" Grid.ColumnSpan="4" />
         <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="5" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Click="save_Click" />
-        <Button Content="Latest" Height="23" HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Width="75" Grid.Row="1" Click="lastButton_Click" />
-        <Label Content="to" Grid.Column="2" Height="28" HorizontalAlignment="Center" Margin="3" Name="label1" VerticalAlignment="Center" />
     </Grid>
 </Window>
