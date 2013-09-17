@@ -391,4 +391,9 @@ namespace AssimilationSoftware.TimeKeeper
         }
         #endregion
     }
+
+    public static class Command
+    {
+        public static readonly RoutedUICommand Preferences = new RoutedUICommand("Preferences", "Preferences", typeof(MainWindow));
+    }
 }
