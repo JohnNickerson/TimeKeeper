@@ -43,7 +43,16 @@ namespace AssimilationSoftware.TimeKeeper
             InitializeComponent();
             this.UpdateLayout();
 
-            mapper = new PimData.Mappers.TimeLogEntryDiskMapper(TimeLogFileName);
+            if (!Settings.Default.Configured)
+            {
+                EditPrefsCommandHandler(null, null);
+            }
+            else
+            {
+                mapper = new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+                RefreshTimeLogCache();
+                RefreshSelectionBoxes();
+            }
 
             this.Left = Settings.Default.WindowLocation.X;
             this.Top = Settings.Default.WindowLocation.Y;
@@ -59,11 +68,6 @@ namespace AssimilationSoftware.TimeKeeper
             }
             starttimebox.Text = Settings.Default.LastStart.ToString();
             
-            // Read ticket data from disk.
-            RefreshTimeLogCache();
-
-            RefreshSelectionBoxes();
-
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
             _timer1.Elapsed += new System.Timers.ElapsedEventHandler(timer1_Tick);
@@ -357,6 +361,10 @@ namespace AssimilationSoftware.TimeKeeper
                 Settings.Default.TimeLogFileName = dlg.FileName;
             }
             Settings.Default.Configured = true;
+
+            mapper = new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+            RefreshTimeLogCache();
+            RefreshSelectionBoxes();
         }
 
         private void ExitCommandHandler(object sender, EventArgs e)
