@@ -31,7 +31,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private bool _longIntervalAlert;
 
-        private PimData.Mappers.TimeLogEntryDiskMapper mapper = new PimData.Mappers.TimeLogEntryDiskMapper(TimeLogFileName);
+        private PimData.Mappers.TimeLogEntryDiskMapper mapper;
         #endregion
 
         #region Constructors
@@ -42,6 +42,8 @@ namespace AssimilationSoftware.TimeKeeper
         {
             InitializeComponent();
             this.UpdateLayout();
+
+            mapper = new PimData.Mappers.TimeLogEntryDiskMapper(TimeLogFileName);
 
             this.Left = Settings.Default.WindowLocation.X;
             this.Top = Settings.Default.WindowLocation.Y;
@@ -92,7 +94,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// <summary>
         /// Saves an entry with the current values.
         /// </summary>
-        private void save_Click(object sender, RoutedEventArgs e)
+        private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
             if (endnowbox.IsChecked.HasValue && endnowbox.IsChecked.Value)
             {
@@ -337,33 +339,43 @@ namespace AssimilationSoftware.TimeKeeper
         {
             tagbox.SelectAll();
         }
+
+        private void EditPrefsCommandHandler(object sender, RoutedEventArgs e)
+        {
+            // Configure.
+            Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
+            dlg.FileName = "time"; // Default file name
+            dlg.DefaultExt = ".csv"; // Default file extension
+            dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
+            dlg.Title = "Time log file";
+            dlg.CheckFileExists = false;
+
+            // Show open file dialog box
+            Nullable<bool> result = dlg.ShowDialog();
+            if (result == true)
+            {
+                Settings.Default.TimeLogFileName = dlg.FileName;
+            }
+            Settings.Default.Configured = true;
+        }
+
+        private void ExitCommandHandler(object sender, EventArgs e)
+        {
+            Close();
+        }
         #endregion
 
         #region Properties
         /// <summary>
         /// Gets the full file and path name where the time log is to be written.
         /// </summary>
-        private static string TimeLogFileName
+        private string TimeLogFileName
         {
             get
             {
                 if (!Settings.Default.Configured)
                 {
-                    // Configure.
-                    Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
-                    dlg.FileName = "time"; // Default file name
-                    dlg.DefaultExt = ".csv"; // Default file extension
-                    dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
-                    dlg.Title = "Time log file";
-                    dlg.CheckFileExists = false;
-
-                    // Show open file dialog box
-                    Nullable<bool> result = dlg.ShowDialog();
-                    if (result == true)
-                    {
-                        Settings.Default.TimeLogFileName = dlg.FileName;
-                    }
-                    Settings.Default.Configured = true;
+                    EditPrefsCommandHandler(null, null);
                 }
 
                 return Settings.Default.TimeLogFileName;
