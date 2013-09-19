@@ -333,10 +333,16 @@ namespace AssimilationSoftware.TimeKeeper
             Settings.Default.WindowLocation = new System.Drawing.Point((int)this.Left, (int)this.Top);
         }
 
+        /// <summary>
+        /// Gets the last recorded time from the log.
+        /// </summary>
         private void lastButton_Click(object sender, RoutedEventArgs e)
         {
             RefreshTimeLogCache();
-            starttimebox.Text = (from t in _timelog orderby t.EndTime select t.EndTime).Last().ToString();
+            if (_timelog.Count > 0)
+            {
+                starttimebox.Text = (from t in _timelog orderby t.EndTime select t.EndTime).Last().ToString();
+            }
         }
 
         private void tagbox_GotFocus(object sender, RoutedEventArgs e)
