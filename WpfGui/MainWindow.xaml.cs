@@ -66,7 +66,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 Settings.Default.LastStart = DateTime.Now;
             }
-            starttimebox.Text = Settings.Default.LastStart.ToString();
+            ((ViewModel)this.DataContext).StartTime = Settings.Default.LastStart;
             
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
@@ -92,7 +92,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void startNow_Click(object sender, RoutedEventArgs e)
         {
-            starttimebox.Text = DateTime.Now.ToString();
+            ((ViewModel)this.DataContext).StartTime = DateTime.Now;
         }
 
         /// <summary>
@@ -100,22 +100,22 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
-            if (endnowbox.IsChecked.HasValue && endnowbox.IsChecked.Value)
+            if (endNowButton.IsChecked.HasValue && endNowButton.IsChecked.Value)
             {
-                endtimebox.Text = DateTime.Now.ToString();
+                ((ViewModel)this.DataContext).EndTime = DateTime.Now;
             }
-            DateTime starttime = DateTime.Parse(starttimebox.Text);
-            DateTime endtime = DateTime.Parse(endtimebox.Text);
+            DateTime starttime = ((ViewModel)this.DataContext).StartTime;
+            DateTime endtime = ((ViewModel)this.DataContext).EndTime;
             _longIntervalAlert = false;
 
             //Save entry
             SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
 
             // New start time becomes old end time.
-            starttimebox.Text = endtimebox.Text;
+            ((ViewModel)this.DataContext).StartTime = ((ViewModel)this.DataContext).EndTime;
 
             // Re-enable the "Now" checkbox.
-            endnowbox.IsChecked = true;
+            endNowButton.IsChecked = true;
 
             // Refresh the in-memory collection.
             RefreshTimeLogCache();
@@ -177,29 +177,7 @@ namespace AssimilationSoftware.TimeKeeper
                     clientbox.Text = t.Client;
                     billable.IsChecked = t.Billable;
                 }
-                UpdateTagString(newcode);
             }
-        }
-
-        /// <summary>
-        /// Refreshes the tag string display.
-        /// </summary>
-        /// <param name="newcode">The current ticket code.</param>
-        private void UpdateTagString(string newcode)
-        {
-            try
-            {
-                tagbox.Text = TimeLogEntry.GenerateTags(clientbox.Text, newcode);
-            }
-            catch
-            {
-                tagbox.Text = string.Empty;
-            }
-        }
-
-        private void ticketbox_KeyUp(object sender, KeyEventArgs e)
-        {
-            UpdateTagString(ticketbox.Text);
         }
 
         /// <summary>
@@ -209,17 +187,13 @@ namespace AssimilationSoftware.TimeKeeper
         {
             if (this.Dispatcher.Thread == System.Threading.Thread.CurrentThread)
             {
-                if (endnowbox.IsChecked.Value)
+                if (endNowButton.IsChecked.Value)
                 {
-                    endtimebox.Text = DateTime.Now.ToString();
+                    ((ViewModel)this.DataContext).EndTime = DateTime.Now;
                 }
                 if (pausebutton.IsChecked.Value)
                 {
-                    DateTime starttime;
-                    if (DateTime.TryParse(starttimebox.Text, out starttime))
-                    {
-                        starttimebox.Text = (starttime + new TimeSpan(0, 0, 1)).ToString();
-                    }
+                    ((ViewModel)this.DataContext).StartTime = ((ViewModel)this.DataContext).StartTime + new TimeSpan(0, 0, 1);
                 }
             }
             else
@@ -236,9 +210,10 @@ namespace AssimilationSoftware.TimeKeeper
             // Show a rounded decimal duration.
             try
             {
-                TimeSpan duration = (DateTime.Parse(endtimebox.Text) - DateTime.Parse(starttimebox.Text));
+                TimeSpan duration = (((ViewModel)this.DataContext).EndTime - ((ViewModel)this.DataContext).StartTime);
                 StringBuilder summary = VerbaliseTimeSpan(duration);
-                summary.AppendFormat("({0:0.00})", Math.Round(duration.TotalMinutes / 15) / 4.0);
+                // Round down to whole minutes before rounding off, just to match Excel's rounding behaviour.
+                summary.AppendFormat("({0:0.00})", Math.Round(Math.Floor(duration.TotalMinutes) / 15) / 4.0);
                 currentinterval.Content = summary.ToString();
                 if (duration.TotalMinutes > 90 && !_longIntervalAlert)
                 {
@@ -312,7 +287,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void UpdateTimerStatus(object sender, EventArgs e)
         {
-            _timer1.Enabled = endnowbox.IsChecked.Value;
+            _timer1.Enabled = endNowButton.IsChecked.Value;
         }
 
         /// <summary>
@@ -320,7 +295,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void endtimebox_KeyUp(object sender, KeyEventArgs e)
         {
-            endnowbox.IsChecked = false;
+            endNowButton.IsChecked = false;
         }
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -341,13 +316,8 @@ namespace AssimilationSoftware.TimeKeeper
             RefreshTimeLogCache();
             if (_timelog.Count > 0)
             {
-                starttimebox.Text = (from t in _timelog orderby t.EndTime select t.EndTime).Last().ToString();
+                ((ViewModel)this.DataContext).StartTime = (from t in _timelog orderby t.EndTime select t.EndTime).Last();
             }
-        }
-
-        private void tagbox_GotFocus(object sender, RoutedEventArgs e)
-        {
-            tagbox.SelectAll();
         }
 
         private void EditPrefsCommandHandler(object sender, RoutedEventArgs e)
@@ -377,6 +347,11 @@ namespace AssimilationSoftware.TimeKeeper
         {
             Close();
         }
+
+        private void CopyTagsCommandHandler(object sender, ExecutedRoutedEventArgs e)
+        {
+            System.Windows.Clipboard.SetText(TimeLogEntry.GenerateTags(clientbox.Text, ticketbox.Text));
+        }
         #endregion
 
         #region Properties
@@ -401,5 +376,7 @@ namespace AssimilationSoftware.TimeKeeper
     public static class Command
     {
         public static readonly RoutedUICommand Preferences = new RoutedUICommand("Preferences", "Preferences", typeof(MainWindow));
+
+        public static readonly RoutedUICommand CopyTags = new RoutedUICommand("Copy Tags", "Copy Tags", typeof(MainWindow));
     }
 }

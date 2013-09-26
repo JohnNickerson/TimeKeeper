@@ -3,12 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:w="clr-namespace:AssimilationSoftware.TimeKeeper"
         xml:lang="en-AU"
-        Title="TimeKeeper" MinWidth="550" SizeToContent="Height" Icon="/TimeKeeper;component/Images/clock_red.ico" Width="557" Left="5" mc:Ignorable="d" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" d:DesignHeight="292" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged">
+        Title="TimeKeeper" MinWidth="550" SizeToContent="Height" Icon="/TimeKeeper;component/Images/clock_red.ico" Width="620" Left="5" mc:Ignorable="d" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" d:DesignHeight="268" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged">
+    <Window.DataContext>
+        <w:ViewModel />
+    </Window.DataContext>
     <Window.CommandBindings>
         <CommandBinding Command="Save" Executed="SaveCommandHandler" />
         <CommandBinding Command="w:Command.Preferences" Executed="EditPrefsCommandHandler" />
         <CommandBinding Command="Close" Executed="ExitCommandHandler" />
+        <CommandBinding Command="w:Command.CopyTags" Executed="CopyTagsCommandHandler" />
     </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Command="w:Command.CopyTags" Key="T" Modifiers="Ctrl" />
+    </Window.InputBindings>
     <Grid Width="Auto" Height="Auto" Margin="3">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="80" />
@@ -26,44 +33,52 @@
             <RowDefinition Height="30" />
             <RowDefinition Height="30" />
             <RowDefinition Height="29" />
-            <RowDefinition Height="30" />
         </Grid.RowDefinitions>
-        <Menu Grid.ColumnSpan="6" Width="Auto">
-            <MenuItem Header="_File" IsEnabled="False">
+        <Menu Grid.ColumnSpan="6" Width="Auto" Background="Transparent">
+            <MenuItem Header="_File">
                 <MenuItem Header="_Save" Name="saveCommand" Command="Save" />
                 <Separator />
                 <MenuItem Header="E_xit" Name="exitCommand" Command="Close" />
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Preferences" Name="editPrefsCommand" Command="w:Command.Preferences" />
+                <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="w:Command.CopyTags" />
             </MenuItem>
         </Menu>
         
-        <TextBox Name="starttimebox" Margin="3" TextChanged="timeBox_TextChanged" Grid.ColumnSpan="2" Grid.Row="1" />
-        <Label Content="to" Grid.Column="2" Height="28" HorizontalAlignment="Center" Margin="3" Name="label1" VerticalAlignment="Center" Grid.Row="1" />
-        <TextBox Name="endtimebox" Grid.Column="3" Margin="3" KeyUp="endtimebox_KeyUp" TextChanged="timeBox_TextChanged" Grid.ColumnSpan="2" Grid.Row="1" />
-        <Label Name="currentinterval" Height="25" Grid.Column="5" HorizontalAlignment="Center" Grid.Row="1" />
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="6" HorizontalAlignment="Left" Orientation="Horizontal">
+            <DatePicker Grid.Row="1" Width="150" SelectedDate="{Binding Path=StartTime}" Margin="3" />
+            <TextBox Name="starttimebox" Margin="3" TextChanged="timeBox_TextChanged" Width="80" Text="{Binding Path=StartTime, StringFormat={}{0:hh:mm:ss tt}}" />
+            <Image Source="/TimeKeeper;component/Images/arrow-right-3.png" HorizontalAlignment="Center" Margin="3" VerticalAlignment="Center" />
+            <TextBox Name="endtimebox" Margin="3" KeyUp="endtimebox_KeyUp" TextChanged="timeBox_TextChanged" Width="80" Text="{Binding Path=EndTime, StringFormat={}{0:hh:mm:ss tt}}" />
+        </StackPanel>
 
-        <Button Content="Latest" Height="23" HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Width="75" Grid.Row="2" Click="lastButton_Click" />
-        <Button Content="Now" Name="button1" Width="70"  Grid.Column="1" Grid.Row="2" Click="startNow_Click" Margin="3" />
-        <CheckBox Content="Now" Name="endnowbox" Grid.Column="4" Grid.Row="2" VerticalAlignment="Center" Margin="3" IsChecked="True" />
-        <ToggleButton Grid.Row="2" Grid.Column="5" HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center">
-            <Image Source="/TimeKeeper;component/Images/media_playback_pause.png" />
-        </ToggleButton>
+        <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="5" Orientation="Horizontal">
+            <Button HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Click="lastButton_Click" ToolTip="Most Recent" Margin="3">
+                <Image Source="/TimeKeeper;component/Images/media-seek-backward-8.png" />
+            </Button>
+            <Button Name="button1" Click="startNow_Click" Margin="3" ToolTip="Now">
+                <Image Source="/TimeKeeper;component/Images/media-playback-start-8.png" />
+            </Button>
+            <ToggleButton HorizontalAlignment="Center" Margin="3" Name="endNowButton" VerticalAlignment="Center" IsChecked="True">
+                <Image Source="/TimeKeeper;component/Images/media-record-6.png" />
+            </ToggleButton>
+            <ToggleButton HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center">
+                <Image Source="/TimeKeeper;component/Images/media-playback-pause-8.png" />
+            </ToggleButton>
+            <Label Name="currentinterval" Height="25" HorizontalAlignment="Center" Width="150" />
+        </StackPanel>
         
         <Label Content="Project:" Grid.Row="3" Grid.ColumnSpan="2" />
-        <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" KeyUp="ticketbox_KeyUp" />
+        <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" />
         
         <Label Content="Client:" Grid.Row="4" Grid.ColumnSpan="2" />
-        <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" KeyUp="ticketbox_KeyUp" />
+        <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" />
         
         <Label Content="Note:" Grid.Row="5" Grid.ColumnSpan="2"></Label>
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" />
 
         <CheckBox Name="billable" Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" />
-        
-        <Label Content="Tags:" Grid.Row="7" Grid.ColumnSpan="2" />
-        <TextBox Name="tagbox" Grid.Column="1" Grid.Row="7" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" GotFocus="tagbox_GotFocus" Grid.ColumnSpan="4" />
-        <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="5" Grid.Row="7" HorizontalAlignment="Center" Margin="3" Click="SaveCommandHandler" />
+        <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="5" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="Save" />
     </Grid>
 </Window>
