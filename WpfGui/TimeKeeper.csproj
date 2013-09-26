@@ -38,7 +38,7 @@
     <UseVSHostingProcess>false</UseVSHostingProcess>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>Images\clock_red.ico</ApplicationIcon>
+    <ApplicationIcon>Images\player-time-2.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="PimData">
@@ -106,9 +106,6 @@
     <AppDesigner Include="Properties\" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\clock_red.ico" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="Images\media_playback_pause.png" />
   </ItemGroup>
   <ItemGroup>
@@ -117,10 +114,15 @@
     <Resource Include="Images\media-record-6.png" />
     <Resource Include="Images\media-seek-backward-8.png" />
     <Resource Include="Images\media-skip-backward-8.png" />
-    <Resource Include="Images\player-time-2.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\arrow-right-3.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="player-time-2.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\player-time-2.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
