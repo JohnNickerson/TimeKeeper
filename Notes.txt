@@ -1,20 +1,12 @@
 @dataentry
 	Use a portable ViewModel persistence file
 		- Keep the last used end time, current project names etc.
-	Load most recent end time instead of saved settings.
-		- Also load it when the data file changes to keep two copies in sync across computers.
-		- With a button.
 	Limit Note suggestions to those for the selected ticket.
 		- Configurable option.
-	Select all text in the tag box when it gains focus.
-		- Needs work.
 	Clicking the Now button should save the current start time.
 	Figure out how to keep the list of tickets intact when one has no time yet.
 		- Sometimes I add a new ticket because it's a good way of generating tags.
 		- Before I add any time, though, I need to record some for a different ticket, so I lose what I've typed.
-	Date and time pickers instead of textboxes.
-		- Calendar control to select dates at minimum.
-	Disable manual selection for End time when Now checkbox is ticked.
 	Fix case on suggestions
 		- If the user types a capital letter, but the suggestion is lower case, the lower case one will be used.
 		- Might be beyond my help, if it's part of WPF.
@@ -22,10 +14,6 @@
 		- Rather than suggestions only from the beginning, allow typed characters to match anywhere in the string.
 	Categorise tickets in selection list by client?
 		- eg "BMA \n\t [XYZ-123456] Something Something".
-	Get time summary to match Excel's rounding method
-		- <8min = 0h; 8m-22m = 0.25h; 23m-37m = 0.5h etc.
-		- At the moment, mine registers 0.25h from 7m30s onwards.
-		- Truncate to whole minutes before rounding.
 	Public holidays automatic entry
 	Full search of past project codes
 		- Checkbox option or menu command?
@@ -42,7 +30,6 @@
 	Last entry display
 	Flex time to meet daily targets
 @bugs
-	Tags do not update when client changes.
 @done
 	Fix tab order so the Note box goes straight to the Save button.
 	Split out a whole DAL for the CSV
@@ -52,3 +39,13 @@
 	Projects can be split for tagging either on square brackets or colons.
 	Generalise the time verbalisation
 		- Two parts like uTorrent: yrs, wks, days, hrs, mins, sec.
+	Date and time pickers instead of textboxes.
+	Fixed: Tags do not update when client changes.
+	Get time summary to match Excel's rounding method
+		- <8min = 0h; 8m-22m = 0.25h; 23m-37m = 0.5h etc.
+		- At the moment, mine registers 0.25h from 7m30s onwards.
+		- Truncate to whole minutes before rounding.
+	Disable manual selection for End time when Now checkbox is ticked.
+	Load most recent end time instead of saved settings.
+		- Also load it when the data file changes to keep two copies in sync across computers.
+		- With a button.
