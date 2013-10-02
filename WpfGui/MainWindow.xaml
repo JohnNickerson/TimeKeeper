@@ -6,6 +6,7 @@
         Title="TimeKeeper" MinWidth="400" SizeToContent="Height" Icon="/TimeKeeper;component/Images/player-time-2.ico" Width="475" Left="5" mc:Ignorable="d" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" d:DesignHeight="268" SizeChanged="Window_SizeChanged" LocationChanged="Window_LocationChanged">
     <Window.Resources>
         <w:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <w:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
     <Window.DataContext>
         <w:ViewModel />
@@ -68,7 +69,7 @@
             <ToggleButton HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center" ToolTip="Pause here">
                 <Image Source="/TimeKeeper;component/Images/media-playback-pause-8.png" />
             </ToggleButton>
-            <Label Name="currentinterval" Height="25" HorizontalAlignment="Center" Width="150" Content="{Binding Path=TimeVerbalised, Mode=OneWay}" />
+            <Label Name="currentinterval" Height="25" HorizontalAlignment="Center" Width="150" Content="{Binding Path=Interval, Mode=OneWay, Converter={StaticResource TimeSpanVerbaliseConverter}}" />
         </StackPanel>
         
         <Label Content="Project:" Grid.Row="3" Grid.ColumnSpan="2" />

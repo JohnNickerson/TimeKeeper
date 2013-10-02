@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.Properties;
+using System.Diagnostics;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -274,7 +275,16 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void CopyTagsCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
-            System.Windows.Clipboard.SetText(TimeLogEntry.GenerateTags(clientbox.Text, ticketbox.Text));
+            string tags = TimeLogEntry.GenerateTags(clientbox.Text, ticketbox.Text);
+            try
+            {
+                System.Windows.Clipboard.SetText(tags, TextDataFormat.Text);
+            }
+            catch (Exception x)
+            {
+                Trace.TraceError(x.Message);
+                MessageBox.Show(tags, "Could not access clipboard");
+            }
         }
         #endregion
 

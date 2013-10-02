@@ -17,6 +17,8 @@
 	Public holidays automatic entry
 	Full search of past project codes
 		- Checkbox option or menu command?
+	Show version number in window title
+		- Or an About window.
 @datastorage
 	Sort file automatically
 @summaryview
