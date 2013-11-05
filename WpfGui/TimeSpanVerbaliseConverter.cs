@@ -31,6 +31,11 @@ namespace AssimilationSoftware.TimeKeeper
         private static StringBuilder VerbaliseTimeSpan(TimeSpan duration)
         {
             StringBuilder summary = new StringBuilder();
+            if (duration.Ticks < 0)
+            {
+                duration = new TimeSpan(Math.Abs(duration.Ticks));
+                summary.Append("-");
+            }
             if (duration.TotalDays >= 7)
             {
                 // wks + days

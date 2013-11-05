@@ -51,6 +51,20 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        public DateTime Date
+        {
+            get
+            {
+                return _model.StartTime.Date;
+            }
+            set
+            {
+                _model.StartTime = new DateTime(value.Year, value.Month, value.Day, _model.StartTime.Hour, _model.StartTime.Minute, _model.StartTime.Second);
+                _model.EndTime = new DateTime(value.Year, value.Month, value.Day, _model.EndTime.Hour, _model.EndTime.Minute, _model.EndTime.Second);
+                OnPropertyChanged(new PropertyChangedEventArgs("Date"));
+            }
+        }
+
         public DateTime StartTime
         {
             get
@@ -59,7 +73,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             set
             {
-                _model.StartTime = value;
+                _model.StartTime = new DateTime(Date.Year, Date.Month, Date.Day, value.Hour, value.Minute, value.Second);
                 OnPropertyChanged(new PropertyChangedEventArgs("StartTime"));
                 OnPropertyChanged(new PropertyChangedEventArgs("Interval"));
             }
@@ -73,7 +87,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             set
             {
-                _model.EndTime = value;
+                _model.EndTime = new DateTime(Date.Year, Date.Month, Date.Day, value.Hour, value.Minute, value.Second);
                 OnPropertyChanged(new PropertyChangedEventArgs("EndTime"));
                 OnPropertyChanged(new PropertyChangedEventArgs("Interval"));
             }

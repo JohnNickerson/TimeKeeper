@@ -1,4 +1,6 @@
 @dataentry
+	Show version number in window title
+		- Or an About window.
 	Use a portable ViewModel persistence file
 		- Keep the last used end time, current project names etc.
 	Limit Note suggestions to those for the selected ticket.
@@ -17,8 +19,6 @@
 	Public holidays automatic entry
 	Full search of past project codes
 		- Checkbox option or menu command?
-	Show version number in window title
-		- Or an About window.
 @datastorage
 	Sort file automatically
 @summaryview
