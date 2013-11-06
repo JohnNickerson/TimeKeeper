@@ -128,6 +128,12 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        public string Note
+        {
+            get;
+            set;
+        }
+
         public IEnumerable<ProjectTime> ThisWeekSummary
         {
             get

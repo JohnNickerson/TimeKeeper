@@ -73,7 +73,7 @@
         </StackPanel>
         
         <Label Content="Project:" Grid.Row="3" Grid.ColumnSpan="2" />
-        <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" SelectionChanged="ticketbox_SelectedIndexChanged" />
+        <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Project}" SelectionChanged="ticketbox_SelectedIndexChanged" />
         
         <Label Content="Client:" Grid.Row="4" Grid.ColumnSpan="2" />
         <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" />

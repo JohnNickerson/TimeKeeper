@@ -91,6 +91,7 @@ namespace AssimilationSoftware.TimeKeeper
         private void startNow_Click(object sender, RoutedEventArgs e)
         {
             ((ViewModel)this.DataContext).StartTime = DateTime.Now;
+            ((ViewModel)this.DataContext).Date = DateTime.Now;
         }
 
         /// <summary>
@@ -98,10 +99,6 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
-            if (endNowButton.IsChecked.HasValue && endNowButton.IsChecked.Value)
-            {
-                ((ViewModel)this.DataContext).EndTime = DateTime.Now;
-            }
             DateTime starttime = ((ViewModel)this.DataContext).StartTime;
             DateTime endtime = ((ViewModel)this.DataContext).EndTime;
 
@@ -158,6 +155,12 @@ namespace AssimilationSoftware.TimeKeeper
             logentry.Billable = charge;
 
             mapper.AppendEntry(logentry);
+        }
+
+        private void SaveEntry()
+        {
+            var dc = (ViewModel)this.DataContext;
+            this.SaveEntry(dc.StartTime, dc.EndTime, dc.Client, dc.Project, dc.Note, dc.Billable);
         }
 
         /// <summary>
