@@ -244,7 +244,7 @@ namespace AssimilationSoftware.TimeKeeper
             RefreshTimeLogCache();
             if (_timelog.Count > 0)
             {
-                ((ViewModel)this.DataContext).StartTime = (from t in _timelog orderby t.EndTime select t.EndTime).Last();
+                ((ViewModel)this.DataContext).StartDateTime = (from t in _timelog orderby t.EndTime select t.EndTime).Last();
             }
         }
 

@@ -22,6 +22,14 @@ namespace AssimilationSoftware.TimeKeeper
             { PropertyChanged(this, e); }
         }
 
+        private void OnPropertiesChanged(params string[] props)
+        {
+            foreach (string prop in props)
+            {
+                OnPropertyChanged(new PropertyChangedEventArgs(prop));
+            }
+        }
+
         public ViewModel()
         {
             _model = new TimeLogEntry();
@@ -61,7 +69,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 _model.StartTime = new DateTime(value.Year, value.Month, value.Day, _model.StartTime.Hour, _model.StartTime.Minute, _model.StartTime.Second);
                 _model.EndTime = new DateTime(value.Year, value.Month, value.Day, _model.EndTime.Hour, _model.EndTime.Minute, _model.EndTime.Second);
-                OnPropertyChanged(new PropertyChangedEventArgs("Date"));
+                OnPropertiesChanged("Date", "StartDateTime");
             }
         }
 
@@ -74,8 +82,20 @@ namespace AssimilationSoftware.TimeKeeper
             set
             {
                 _model.StartTime = new DateTime(Date.Year, Date.Month, Date.Day, value.Hour, value.Minute, value.Second);
-                OnPropertyChanged(new PropertyChangedEventArgs("StartTime"));
-                OnPropertyChanged(new PropertyChangedEventArgs("Interval"));
+                OnPropertiesChanged("StartTime", "Interval", "StartDateTime");
+            }
+        }
+
+        public DateTime StartDateTime
+        {
+            get
+            {
+                return _model.StartTime;
+            }
+            set
+            {
+                _model.StartTime = value;
+                OnPropertiesChanged("Date", "StartTime", "StartDateTime", "Interval");
             }
         }
 
@@ -88,8 +108,7 @@ namespace AssimilationSoftware.TimeKeeper
             set
             {
                 _model.EndTime = new DateTime(Date.Year, Date.Month, Date.Day, value.Hour, value.Minute, value.Second);
-                OnPropertyChanged(new PropertyChangedEventArgs("EndTime"));
-                OnPropertyChanged(new PropertyChangedEventArgs("Interval"));
+                OnPropertiesChanged("EndTime", "Interval");
             }
         }
 
