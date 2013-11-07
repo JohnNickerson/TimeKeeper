@@ -14,6 +14,7 @@ namespace AssimilationSoftware.TimeKeeper
         private TimeLogEntry _model;
         private List<TimeLogEntry> _pastEntries;
         private TimeLogEntryDiskMapper _mapper;
+        private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
 
         public event PropertyChangedEventHandler PropertyChanged;
         public void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -59,6 +60,31 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        #region Methods
+        /// <summary>
+        /// Reloads in-memory cache and raises property change events.
+        /// </summary>
+        public void Refresh()
+        {
+            _pastEntries = _mapper.Deserialise();
+            OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory");
+        }
+
+        internal void SaveEntry()
+        {
+            TimeLogEntry logentry = new TimeLogEntry();
+            logentry.StartTime = this.StartDateTime;
+            logentry.EndTime = EndTime;
+            logentry.Client = Client;
+            logentry.Ticket = Project;
+            logentry.Note = Note;
+            logentry.Billable = Billable;
+
+            _mapper.AppendEntry(logentry);
+        }
+        #endregion
+
+        #region Properties
         public DateTime Date
         {
             get
@@ -123,20 +149,48 @@ namespace AssimilationSoftware.TimeKeeper
 
         public string Project
         {
-            get;
-            set;
+            get
+            {
+                return _model.Ticket;
+            }
+            set
+            {
+                _model.Ticket = value;
+                var entrylist = (from entry in _pastEntries where entry.Ticket.Equals(value) select entry);
+                if (entrylist.Count() > 0)
+                {
+                    TimeLogEntry t = entrylist.Last();
+                    Client = t.Client;
+                    Billable = t.Billable;
+                }
+                OnPropertiesChanged("Project", "Client", "Billable");
+            }
         }
 
         public bool Billable
         {
-            get;
-            set;
+            get
+            {
+                return _model.Billable;
+            }
+            set
+            {
+                _model.Billable = value;
+                OnPropertiesChanged("Billable");
+            }
         }
 
         public string Client
         {
-            get;
-            set;
+            get
+            {
+                return _model.Client;
+            }
+            set
+            {
+                _model.Client = value;
+                OnPropertiesChanged("Client");
+            }
         }
 
         public string Tags
@@ -149,8 +203,15 @@ namespace AssimilationSoftware.TimeKeeper
 
         public string Note
         {
-            get;
-            set;
+            get
+            {
+                return _model.Note;
+            }
+            set
+            {
+                _model.Note = value;
+                OnPropertiesChanged("Note");
+            }
         }
 
         public IEnumerable<ProjectTime> ThisWeekSummary
@@ -194,6 +255,45 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
+        public DateTime LastEntryTime
+        {
+            get
+            {
+                if (_pastEntries.Count > 0)
+                {
+                    return (from t in _pastEntries orderby t.EndTime select t.EndTime).Last();
+                }
+                else
+                {
+                    return DateTime.Now;
+                }
+            }
+        }
+
+        public List<string> NoteHistory
+        {
+            get
+            {
+                return (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct().ToList();
+            }
+        }
+
+        public List<string> ClientHistory
+        {
+            get
+            {
+                return (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct().ToList();
+            }
+        }
+
+        public List<string> ProjectHistory
+        {
+            get
+            {
+                return (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct().ToList();
+            }
+        }
+
         public int WindowSizeWidth
         {
             get
@@ -229,6 +329,7 @@ namespace AssimilationSoftware.TimeKeeper
                 Settings.Default.WindowLocation = new System.Drawing.Point(Settings.Default.WindowLocation.X, value);
             }
         }
+        #endregion
     }
 
     public struct ProjectTime

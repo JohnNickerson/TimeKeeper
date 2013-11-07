@@ -19,18 +19,11 @@ namespace AssimilationSoftware.TimeKeeper
     {
         #region Fields
         /// <summary>
-        /// Time log data to remember related clients and charge status.
-        /// </summary>
-        private List<TimeLogEntry> _timelog;
-
-        /// <summary>
         /// Timer to update start and finish times.
         /// </summary>
         private System.Timers.Timer _timer1;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
-
-        private PimData.Mappers.TimeLogEntryDiskMapper mapper;
         #endregion
 
         #region Constructors
@@ -48,9 +41,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             else
             {
-                mapper = new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
-                RefreshTimeLogCache();
-                RefreshSelectionBoxes();
+                DataModel.Refresh();
             }
 
             this.Left = Settings.Default.WindowLocation.X;
@@ -64,7 +55,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 Settings.Default.LastStart = DateTime.Now;
             }
-            ((ViewModel)this.DataContext).StartTime = Settings.Default.LastStart;
+            DataModel.StartTime = Settings.Default.LastStart;
             
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
@@ -73,25 +64,12 @@ namespace AssimilationSoftware.TimeKeeper
         #endregion
 
         #region Methods
-        private void RefreshTimeLogCache()
-        {
-            if (File.Exists(mapper.FileName))
-            {
-                _timelog = mapper.Deserialise();
-            }
-            else
-            {
-                _timelog = new List<TimeLogEntry>();
-            }
-        }
-
         /// <summary>
         /// Updates the start time to be the current time.
         /// </summary>
         private void startNow_Click(object sender, RoutedEventArgs e)
         {
-            ((ViewModel)this.DataContext).StartTime = DateTime.Now;
-            ((ViewModel)this.DataContext).Date = DateTime.Now;
+            DataModel.StartDateTime = DateTime.Now;
         }
 
         /// <summary>
@@ -99,85 +77,25 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
-            DateTime starttime = ((ViewModel)this.DataContext).StartTime;
-            DateTime endtime = ((ViewModel)this.DataContext).EndTime;
+            DateTime starttime = DataModel.StartTime;
+            DateTime endtime = DataModel.EndTime;
 
             //Save entry
-            SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
+            //SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
+            DataModel.SaveEntry();
 
             // New start time becomes old end time.
-            ((ViewModel)this.DataContext).StartTime = ((ViewModel)this.DataContext).EndTime;
+            DataModel.StartTime = DataModel.EndTime;
 
-            // Re-enable the "Now" checkbox.
+            // Re-enable the "Now" button.
             endNowButton.IsChecked = true;
 
             // Refresh the in-memory collection.
-            RefreshTimeLogCache();
+            DataModel.Refresh();
 
             Settings.Default.LastStart = endtime;
-            RefreshSelectionBoxes();
-            notebox.Text = string.Empty;
-        }
 
-        /// <summary>
-        /// Refreshes the ticket, client and note selection lists from memory.
-        /// </summary>
-        private void RefreshSelectionBoxes()
-        {
-            string currentclient = clientbox.Text;
-            string currenttext = ticketbox.Text;
-
-            notebox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct();
-            clientbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct();
-            ticketbox.ItemsSource = (from t in _timelog where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct();
-
-            clientbox.Text = currentclient;
-            ticketbox.Text = currenttext;
-        }
-
-        /// <summary>
-        /// Appends an entry to the log file.
-        /// </summary>
-        /// <param name="starttime">The start of the interval.</param>
-        /// <param name="endtime">The end of the interval.</param>
-        /// <param name="client">The client code.</param>
-        /// <param name="ticket">Ticket or project code.</param>
-        /// <param name="note">A description of the task.</param>
-        /// <param name="charge">True to indicate billable time, false for non-billable.</param>
-        private void SaveEntry(DateTime starttime, DateTime endtime, string client, string ticket, string note, bool charge)
-        {
-            TimeLogEntry logentry = new TimeLogEntry();
-            logentry.StartTime = starttime;
-            logentry.EndTime = endtime;
-            logentry.Client = client;
-            logentry.Ticket = ticket;
-            logentry.Note = note;
-            logentry.Billable = charge;
-
-            mapper.AppendEntry(logentry);
-        }
-
-        private void SaveEntry()
-        {
-            var dc = (ViewModel)this.DataContext;
-            this.SaveEntry(dc.StartTime, dc.EndTime, dc.Client, dc.Project, dc.Note, dc.Billable);
-        }
-
-        /// <summary>
-        /// Updates the client and billable checkbox when a new ticket is selected.
-        /// </summary>
-        private void ticketbox_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (e.AddedItems.Count > 0)
-            {
-                string newcode = (string)e.AddedItems[0];
-                TimeLogEntry t = (from entry in _timelog where entry.Ticket.Equals(newcode) select entry).Last();
-                if (t != null)
-                {
-                    clientbox.Text = t.Client;
-                    billable.IsChecked = t.Billable;
-                }
-            }
+            DataModel.Note = string.Empty;
         }
 
         /// <summary>
@@ -203,27 +121,11 @@ namespace AssimilationSoftware.TimeKeeper
         }
 
         /// <summary>
-        /// Disables the auto-save timer when the user focuses on the end time box to prevent overwriting manual edits.
-        /// </summary>
-        private void endtimebox_Enter(object sender, EventArgs e)
-        {
-            _timer1.Enabled = false;
-        }
-
-        /// <summary>
         /// Updates the timer Enabled status to match the "end now" checkbox.
         /// </summary>
         private void UpdateTimerStatus(object sender, EventArgs e)
         {
             _timer1.Enabled = endNowButton.IsChecked.Value;
-        }
-
-        /// <summary>
-        /// Unticks the "end now" checkbox to preserve user edits.
-        /// </summary>
-        private void endtimebox_KeyUp(object sender, KeyEventArgs e)
-        {
-            endNowButton.IsChecked = false;
         }
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -241,11 +143,8 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void lastButton_Click(object sender, RoutedEventArgs e)
         {
-            RefreshTimeLogCache();
-            if (_timelog.Count > 0)
-            {
-                ((ViewModel)this.DataContext).StartDateTime = (from t in _timelog orderby t.EndTime select t.EndTime).Last();
-            }
+            DataModel.Refresh();
+            DataModel.StartDateTime = DataModel.LastEntryTime;
         }
 
         private void EditPrefsCommandHandler(object sender, RoutedEventArgs e)
@@ -266,9 +165,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             Settings.Default.Configured = true;
 
-            mapper = new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
-            RefreshTimeLogCache();
-            RefreshSelectionBoxes();
+            DataModel.Refresh();
         }
 
         private void ExitCommandHandler(object sender, EventArgs e)
@@ -305,6 +202,14 @@ namespace AssimilationSoftware.TimeKeeper
                 }
 
                 return Settings.Default.TimeLogFileName;
+            }
+        }
+
+        private ViewModel DataModel
+        {
+            get
+            {
+                return (ViewModel)this.DataContext;
             }
         }
         #endregion
