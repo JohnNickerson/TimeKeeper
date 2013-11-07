@@ -6,6 +6,7 @@ using System.ComponentModel;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.Properties;
 using AssimilationSoftware.PimData.Mappers;
+using System.IO;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -35,11 +36,8 @@ namespace AssimilationSoftware.TimeKeeper
         {
             _model = new TimeLogEntry();
             _mapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
-            try
-            {
-                _pastEntries = _mapper.Deserialise();
-            }
-            catch { }
+            Refresh();
+
             TimeLogEntry lastentry;
             if (_pastEntries != null && _pastEntries.Count > 0)
             {
@@ -66,7 +64,14 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         public void Refresh()
         {
-            _pastEntries = _mapper.Deserialise();
+            if (File.Exists(Settings.Default.TimeLogFileName))
+            {
+                _pastEntries = _mapper.Deserialise();
+            }
+            else
+            {
+                _pastEntries = new List<TimeLogEntry>();
+            }
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory");
         }
 
