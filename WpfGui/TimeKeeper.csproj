@@ -42,7 +42,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="PimData">
-      <HintPath>..\PimData.dll</HintPath>
+      <HintPath>..\Library\PimData.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
