@@ -1,12 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual Studio 2010
+# Visual C# Express 2010
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeKeeper", "WpfGui\TimeKeeper.csproj", "{384CEB21-11C7-4166-8ACA-7024952C6FAA}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Library", "Library", "{15C2762C-ABB9-43D2-AA96-FECC8D0F264C}"
-	ProjectSection(SolutionItems) = preProject
-		Library\PimData.dll = Library\PimData.dll
-	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

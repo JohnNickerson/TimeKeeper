@@ -32,10 +32,10 @@ namespace AssimilationSoftware.TimeKeeper
             }
         }
 
-        public ViewModel()
+        public ViewModel(string filename)
         {
             _model = new TimeLogEntry();
-            _mapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+            _mapper = new TimeLogEntryDiskMapper(filename);
             Refresh();
 
             TimeLogEntry lastentry;

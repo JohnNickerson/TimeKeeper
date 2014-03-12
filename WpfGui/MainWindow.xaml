@@ -8,9 +8,6 @@
         <w:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <w:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
-    <Window.DataContext>
-        <w:ViewModel />
-    </Window.DataContext>
     <Window.CommandBindings>
         <CommandBinding Command="Save" Executed="SaveCommandHandler" />
         <CommandBinding Command="w:Command.Preferences" Executed="EditPrefsCommandHandler" />

@@ -41,7 +41,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             else
             {
-                DataModel.Refresh();
+                DataContext = new ViewModel(Settings.Default.TimeLogFileName);
             }
 
             this.Left = Settings.Default.WindowLocation.X;
@@ -164,7 +164,9 @@ namespace AssimilationSoftware.TimeKeeper
                 Settings.Default.TimeLogFileName = dlg.FileName;
             }
             Settings.Default.Configured = true;
+            Settings.Default.Save();
 
+            this.DataContext = new ViewModel(Settings.Default.TimeLogFileName);
             DataModel.Refresh();
         }
 
