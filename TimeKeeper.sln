@@ -1,7 +1,11 @@
 ﻿
-Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual C# Express 2010
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Express 2012 for Windows Desktop
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeKeeper", "WpfGui\TimeKeeper.csproj", "{384CEB21-11C7-4166-8ACA-7024952C6FAA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{C76D937B-D84B-4679-BB67-746F25F071A6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLI", "CLI\CLI.csproj", "{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,6 +27,26 @@ Global
 		{384CEB21-11C7-4166-8ACA-7024952C6FAA}.Release|Mixed Platforms.Build.0 = Release|x86
 		{384CEB21-11C7-4166-8ACA-7024952C6FAA}.Release|x86.ActiveCfg = Release|x86
 		{384CEB21-11C7-4166-8ACA-7024952C6FAA}.Release|x86.Build.0 = Release|x86
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{C76D937B-D84B-4679-BB67-746F25F071A6}.Release|x86.ActiveCfg = Release|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|x86.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

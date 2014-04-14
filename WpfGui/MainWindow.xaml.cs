@@ -9,6 +9,9 @@ using System.Windows.Input;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.Properties;
 using System.Diagnostics;
+using System.Reflection;
+using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.PimData.Model;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -49,6 +52,7 @@ namespace AssimilationSoftware.TimeKeeper
             this.Width = Settings.Default.WindowSize.Width;
             // Window height is determined by contents.
             //this.Height = Settings.Default.WindowSize.Height;
+            this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -172,6 +176,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void ExitCommandHandler(object sender, EventArgs e)
         {
+            Settings.Default.Save();
             Close();
         }
 
