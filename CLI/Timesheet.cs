@@ -5,7 +5,7 @@ using System.Text;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.PimData.Model;
 
-namespace TimesheetSum
+namespace AssimilationSoftware.TimeKeeper.CLI
 {
     /// <summary>
     /// Stores, sums and manages timesheet data for one week.

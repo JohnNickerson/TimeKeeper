@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.IO;
-using Nini.Config;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using AssimilationSoftware.PimData.Model;
 using System.Reflection;
 
-namespace TimesheetSum
+namespace AssimilationSoftware.TimeKeeper.CLI
 {
     class Program
     {
@@ -17,32 +16,12 @@ namespace TimesheetSum
 
         static void Main(string[] args)
         {
-            ArgvConfigSource options = new ArgvConfigSource(args);
-            // Parsing options.
-            // Number of weeks to look back, eg "1" for last week.
-            options.AddSwitch("Options", "weeksago", "w");
-            // An option to force reconfiguration.
-            options.AddSwitch("Options", "configure", "c");
-
-            // Display options.
-            // Use decimal hours rather than hours and minutes.
-            options.AddSwitch("Options", "decimal", "d");
-            // Show start, end and breaks.
-            options.AddSwitch("Options", "startend", "se");
-
-            // Processing options.
-            // Assumed end time to use.
-            options.AddSwitch("Options", "endat", "e");
-            // Carry overtime to following days, moving it in and out of the given project.
-            options.AddSwitch("Options", "overtime", "o");
-            // Number of minutes to assume for a lunch break.
-            options.AddSwitch("Options", "lunch");
-            // Get help
-            options.AddSwitch("Options", "help", "?");
-
-            if (options.Configs["Options"].GetBoolean("help", false))
+            var options = new Options();
+            if (CommandLine.Parser.Default.ParseArguments(args, options))
             {
-                PrintHelp();
+            }
+            else
+            {
                 return;
             }
 
@@ -50,13 +29,13 @@ namespace TimesheetSum
             // Read an argument from the command line and go back that number of weeks.
             try
             {
-                targetday = targetday.AddDays(-7 * options.Configs["Options"].GetInt("weeksago", 0));
+                targetday = targetday.AddDays(-7 * options.WeeksAgo);
             }
             catch (Exception)
             {
-                Console.WriteLine("Parse error: can't go back {0} weeks.", options.Configs["Options"].Get("weeksago"));
+                Console.WriteLine("Parse error: can't go back {0} weeks.", options.WeeksAgo);
             }
-            fraction = options.Configs["Options"].GetBoolean("decimal", false);
+            fraction = options.Decimal;
 
             Dictionary<String, TimeSpan> weektotals = new Dictionary<string, TimeSpan>();
             string[] hourstrings = System.Configuration.ConfigurationManager.AppSettings["hours"].Split(';', ',');
@@ -70,9 +49,9 @@ namespace TimesheetSum
             // Add (optional) lunch duration.
             // Not marked with ignore stars ("Lunch**") because that would have no effect.
             // Number is negated or else it counts as productive time.
-            alltimes.AddTime(targetday, "Lunch", new TimeSpan(0, -options.Configs["Options"].GetInt("lunch", 0), 0));
+            alltimes.AddTime(targetday, "Lunch", new TimeSpan(0, -options.LunchMinutes, 0));
 
-            if (!Settings.Default.Configured || options.Configs["Options"].GetBoolean("configure", false))
+            if (!Settings.Default.Configured || options.Configure)
             {
                 Settings.Default.LocalFile = ConfigurePath(Settings.Default.LocalFile, "Configure path to time log file", false);
 
@@ -107,28 +86,28 @@ namespace TimesheetSum
             }
 
             DateTime endat = DateTime.Now;
-            if (options.Configs["Options"].Contains("endat"))
+            if (options.EndAt != 0)
             {
-                int changetime = options.Configs["Options"].GetInt("endat");
+                int changetime = options.EndAt;
                 int minutes;
                 int hours = Math.DivRem(changetime, 100, out minutes);
                 endat = endat.AddHours(hours - endat.Hour);
                 endat = endat.AddMinutes(minutes - endat.Minute);
                 Console.WriteLine("Calculating end of day at {0}", endat);
             }
-            if (options.Configs["Options"].Contains("lunch"))
+            if (options.LunchMinutes != 0)
             {
-                Console.WriteLine("Including {0} minute lunch break.", options.Configs["Options"].GetInt("lunch"));
+                Console.WriteLine("Including {0} minute lunch break.", options.LunchMinutes);
             }
             if (last_time.Date.Equals(DateTime.Today) && last_time.AddMinutes(5) < endat)
             {
                 // Add an "unknown" project for the remaining time.
-                string surplus_proj = (options.Configs["Options"].Contains("overtime") ? options.Configs["Options"].Get("overtime") : "???");
+                string surplus_proj = (options.FlexOvertime == null ? "???" : options.FlexOvertime);
                 alltimes.AddTime(last_time, surplus_proj, endat.Subtract(last_time));
             }
-            if (options.Configs["Options"].Contains("overtime"))
+            if (options.FlexOvertime != null)
             {
-                alltimes.DistributeOvertime(options.Configs["Options"].Get("overtime"));
+                alltimes.DistributeOvertime(options.FlexOvertime);
             }
 
             // Print the results.
@@ -154,7 +133,7 @@ namespace TimesheetSum
             }
             Console.WriteLine("\tTotal");
             // Start times.
-            if (options.Configs["Options"].GetBoolean("startend", false))
+            if (options.ShowStartAndEnd)
             {
                 Console.Write("Start:\t");
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
@@ -178,7 +157,7 @@ namespace TimesheetSum
             }
             foreach (string project in alltimes.Projects)
             {
-                if (alltimes.GetTotal(project).Ticks > 0 && !project.EndsWith("**") || project.Equals(options.Configs["Options"].Get("overtime")))
+                if (alltimes.GetTotal(project).Ticks > 0 && !project.EndsWith("**") || project.Equals(options.FlexOvertime))
                 {
                     if (project.Length >= 8)
                     {
@@ -241,7 +220,7 @@ namespace TimesheetSum
             }
             Console.WriteLine("{0}", FormatLongTime(remain, true));
 
-            if (!options.Configs[0].Contains("endat") && !options.Configs[0].Contains("weeksago"))
+            if (options.EndAt == 0 && options.WeeksAgo == 0)
             {
                 // Calculate end of day - final time plus remaining for the day.
                 if (alltimes.GetOvertime(DateTime.Today.DayOfWeek).Ticks > 0)

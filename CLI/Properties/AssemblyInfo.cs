@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("TimesheetSum")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Connell Wagner")]
+[assembly: AssemblyCompany("AssimilationSoftware")]
 [assembly: AssemblyProduct("TimesheetSum")]
-[assembly: AssemblyCopyright("Copyright © Connell Wagner 2008")]
+[assembly: AssemblyCopyright("AssimilationSoftware 2014")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
