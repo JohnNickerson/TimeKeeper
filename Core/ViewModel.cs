@@ -261,9 +261,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                if (_pastEntries.Count > 0)
+                var recent = (from t in _pastEntries where t.EndTime < DateTime.Today.AddDays(1) orderby t.EndTime select t.EndTime);
+                if (recent.Count() > 0)
                 {
-                    return (from t in _pastEntries orderby t.EndTime select t.EndTime).Last();
+                    return recent.Last();
                 }
                 else
                 {

@@ -14,46 +14,30 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     {
         #region Variables
         /// <summary>
-        /// The start date of the week of interest.
-        /// </summary>
-        private DateTime min_date;
-
-        /// <summary>
-        /// The end date of the week of interest.
-        /// </summary>
-        private DateTime max_date;
-
-        /// <summary>
         /// The day around which the week is centred.
         /// </summary>
         private DateTime _midweek;
 
-        /// <summary>
-        /// A nested dictionary to store time for days and projects.
-        /// </summary>
-        private Dictionary<String, Dictionary<DayOfWeek, TimeSpan>> _times;
-
-        /// <summary>
-        /// Minimum (start) times found by day of week.
-        /// </summary>
-        private Dictionary<DayOfWeek, DateTime> _mintimes;
-
-        /// <summary>
-        /// Maximum (end) times found for days of the week.
-        /// </summary>
-        private Dictionary<DayOfWeek, DateTime> _maxtimes;
+        private DateTime min_date;
+        private DateTime max_date;
 
         /// <summary>
         /// The total time expected to work for each day.
         /// </summary>
         private Dictionary<DayOfWeek, TimeSpan> _work_hours;
+
+        /// <summary>
+        /// A raw record of all time in the log.
+        /// </summary>
+        private List<TimeLogEntry> _rawtime;
         #endregion
 
         #region Constructors
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public Timesheet() : this(DateTime.Today)
+        public Timesheet()
+            : this(DateTime.Today)
         {
         }
 
@@ -61,7 +45,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// Creates a new timesheet for a week surrounding a given day.
         /// </summary>
         /// <param name="midweek">A date representing the target week.</param>
-        public Timesheet(DateTime midweek) : this(midweek, new float[]{ 0, 8, 8, 8, 8, 8, 0 })
+        public Timesheet(DateTime midweek)
+            : this(midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
         {
         }
 
@@ -79,9 +64,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
             min_date = midweek;
             max_date = midweek.AddDays(6);
-            _times = new Dictionary<string, Dictionary<DayOfWeek, TimeSpan>>();
-            _mintimes = new Dictionary<DayOfWeek, DateTime>();
-            _maxtimes = new Dictionary<DayOfWeek, DateTime>();
             _work_hours = new Dictionary<DayOfWeek, TimeSpan>();
             DayOfWeek[] days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
             for (int i = 0; i < days.Length; i++)
@@ -95,64 +77,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     _work_hours[days[i]] = new TimeSpan(0, 0, 0);
                 }
             }
+            _rawtime = new List<TimeLogEntry>();
         }
         #endregion
 
         #region Methods
-        /// <summary>
-        /// Records time on a given day for a given project.
-        /// </summary>
-        /// <param name="day">The date on which to record the time.</param>
-        /// <param name="project">The project to which the time relates.</param>
-        /// <param name="time">The amount of time to record.</param>
-        public void AddTime(DateTime day, String project, TimeSpan time)
+        public void AddTime(string project, DateTime start, TimeSpan duration)
         {
-            if (min_date <= day && day <= max_date)
-            {
-                // Within range.
-                if (!_times.ContainsKey(project))
-                {
-                    _times.Add(project, new Dictionary<DayOfWeek, TimeSpan>());
-                }
-                if (!_times[project].ContainsKey(day.DayOfWeek))
-                {
-                    _times[project].Add(day.DayOfWeek, new TimeSpan(0));
-                }
-                _times[project][day.DayOfWeek] += time;
-
-                // Start times.
-                if (!_mintimes.ContainsKey(day.DayOfWeek))
-                {
-                    _mintimes[day.DayOfWeek] = DateTime.MaxValue;
-                }
-                if (_mintimes[day.DayOfWeek] > day && day > day.Date) // Exclude midnight.
-                {
-                    _mintimes[day.DayOfWeek] = day;
-                }
-
-                if (time.Ticks > 0)
-                {
-                    // End times (dun dun DUN!)
-                    if (!_maxtimes.ContainsKey(day.DayOfWeek))
-                    {
-                        _maxtimes[day.DayOfWeek] = DateTime.MinValue;
-                    }
-                    if (_maxtimes[day.DayOfWeek] < day)
-                    {
-                        _maxtimes[day.DayOfWeek] = day;
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Records a tagged moment and time span.
-        /// </summary>
-        /// <param name="tag">The date/time and project tag to record.</param>
-        /// <param name="time">The time interval to record.</param>
-        public void AddTime(TimeLogEntry tag, TimeSpan time)
-        {
-            AddTime(tag.EndTime, tag.Ticket, time);
+            _rawtime.Add(new TimeLogEntry { StartTime = start, EndTime = start + duration, Ticket = project });
         }
 
         /// <summary>
@@ -177,12 +109,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
         internal TimeSpan GetTime(DayOfWeek day, string project)
         {
-            TimeSpan result = new TimeSpan(0);
-            if (_times.ContainsKey(project) && _times[project].ContainsKey(day))
-            {
-                result = _times[project][day];
-            }
-            return result;
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Ticket == project select t.Duration;
+
+            // TODO: IEnumerable<TimeSpan>.Sum() extension method.
+            return Sum(daytime);
         }
 
         /// <summary>
@@ -192,15 +122,24 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The total amount of time worked on the given project.</returns>
         internal TimeSpan GetTotal(string project)
         {
-            TimeSpan total = new TimeSpan(0);
-            if (_times.ContainsKey(project))
+            var projtime = from t in WeekTime where t.Ticket == project select t.Duration;
+
+            return Sum(projtime);
+        }
+
+        /// <summary>
+        /// Adds up a list of TimeSpans.
+        /// </summary>
+        /// <param name="timelist">The list of TimeSpan values to add.</param>
+        /// <returns>The sum of all TimeSpans in the list.</returns>
+        private TimeSpan Sum(IEnumerable<TimeSpan> timelist)
+        {
+            TimeSpan result = new TimeSpan(0);
+            foreach (TimeSpan n in timelist)
             {
-                foreach (DayOfWeek day in _times[project].Keys)
-                {
-                    total += _times[project][day];
-                }
+                result = result.Add(n);
             }
-            return total;
+            return result;
         }
 
         /// <summary>
@@ -210,15 +149,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The total of productive hours for the given day.</returns>
         internal TimeSpan GetTotal(DayOfWeek day)
         {
-            TimeSpan total = new TimeSpan(0);
-            foreach (string project in _times.Keys)
-            {
-                if (!project.EndsWith("**") && _times[project].ContainsKey(day))
-                {
-                    total += _times[project][day];
-                }
-            }
-            return total;
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration;
+            return Sum(daytime);
         }
 
         /// <summary>
@@ -227,18 +159,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The total of all productive time for the week.</returns>
         internal TimeSpan GetTotal()
         {
-            TimeSpan total = new TimeSpan(0);
-            foreach (string project in _times.Keys)
-            {
-                if (!project.EndsWith("**"))
-                {
-                    foreach (DayOfWeek day in _times[project].Keys)
-                    {
-                        total += _times[project][day];
-                    }
-                }
-            }
-            return total;
+            return Sum(from t in WeekTime select t.Duration);
         }
 
         /// <summary>
@@ -273,16 +194,21 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             while (from < _midweek)
             {
                 // Gather overtime and negate it.
-                overtime = overtime.Add(GetOvertime(from.DayOfWeek));
-                AddTime(from, project, GetOvertime(from.DayOfWeek));
+                var daily = GetOvertime(from.DayOfWeek);
+                overtime = overtime.Add(daily);
+                var endtime = GetEndTime(from.DayOfWeek).Value;
+                // NOTE: Messing with the raw data like this is ugly and I don't like it, but it seems the most functional way.
+                AddTime(project, endtime, daily);
                 from = from.AddDays(1);
             }
             overtime = overtime.Negate();
             int daysleft = (max_date - from).Days - 1;
+            var flextime = new TimeSpan(overtime.Ticks / daysleft);
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.
-                AddTime(from, project, new TimeSpan(overtime.Ticks / daysleft));
+                var start = GetEndTime(from.DayOfWeek) ?? from;
+                AddTime(project, start, flextime);
                 from = from.AddDays(1);
             }
         }
@@ -304,9 +230,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The recorded start time for the given day.</returns>
         internal DateTime? GetStartTime(DayOfWeek day)
         {
-            if (_mintimes.ContainsKey(day))
+            var start = from t in _rawtime
+                        where t.StartTime >= min_date
+                        && t.EndTime <= max_date
+                        && t.StartTime.DayOfWeek == day
+                        select t.StartTime;
+            if (start.Count() > 0)
             {
-                return _mintimes[day];
+                return start.Min();
             }
             else
             {
@@ -321,9 +252,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The recorded end time for the given day, if any.</returns>
         internal DateTime? GetEndTime(DayOfWeek day)
         {
-            if (_maxtimes.ContainsKey(day))
+            var result = from t in _rawtime
+                         where t.StartTime >= min_date
+                         && t.EndTime <= max_date
+                         && t.EndTime.DayOfWeek == day
+                         select t.EndTime;
+            if (result.Count() > 0)
             {
-                return _maxtimes[day];
+                return result.Max();
             }
             else
             {
@@ -339,14 +275,29 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         internal TimeSpan GetBreakTotal(DayOfWeek day)
         {
             TimeSpan total = new TimeSpan(0);
-            foreach (string project in _times.Keys)
+
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day orderby t.StartTime select t;
+            for (int i = 0; i < daytime.Count() - 1; i++)
             {
-                if (project.EndsWith("**") && _times[project].ContainsKey(day))
-                {
-                    total += _times[project][day];
-                }
+                // If adjacent interval start and end times line up, this will just be zero. 
+                // If not, it's unrecorded break time and the difference is added.
+                total = total.Add(daytime.ElementAt(i + 1).StartTime - daytime.ElementAt(i).EndTime);
             }
+
+            if (_midweek.DayOfWeek == day)
+            {
+                total = total.Add(new TimeSpan(0, Lunch, 0));
+            }
+
             return total;
+        }
+
+        /// <summary>
+        /// Load all time from the mapper.
+        /// </summary>
+        internal void LoadTime()
+        {
+            _rawtime = Mapper.LoadAll();
         }
         #endregion
 
@@ -358,14 +309,22 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             get
             {
-                List<String> result = new List<string>();
-                foreach (string project in _times.Keys)
-                {
-                    result.Add(project);
-                }
-                return result;
+                var proj = (from t in WeekTime select t.Ticket).Distinct();
+                return proj.ToList();
             }
         }
+
+        public TimeLogEntry[] WeekTime
+        {
+            get
+            {
+                return (from t in _rawtime where t.StartTime >= min_date && t.EndTime <= max_date select t).ToArray();
+            }
+        }
+
+        public PimData.Mappers.TimeLogEntryDiskMapper Mapper { get; set; }
+
+        public int Lunch { get; set; }
         #endregion
     }
 }
