@@ -31,8 +31,15 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (!Settings.Default.Configured || argverb == "configure")
             {
-                var configOptions = (ConfigureSubOptions)argsubs;
-                Settings.Default.LocalFile = ConfigurePath(configOptions.FileName, "Configure path to time log file", false);
+                if (argsubs is ConfigureSubOptions)
+                {
+                    var configOptions = (ConfigureSubOptions)argsubs;
+                    Settings.Default.LocalFile = ConfigurePath(configOptions.FileName, "Configure path to time log file", false);
+                }
+                else
+                {
+                    Settings.Default.LocalFile = ConfigurePath(Settings.Default.LocalFile, "Configure path to tile log file", false);
+                }
 
                 Console.WriteLine();
                 Settings.Default.Configured = true;
@@ -65,7 +72,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         dayhours.Add(float.Parse(hour));
                     }
-                    Timesheet alltimes = new Timesheet(targetday, dayhours.ToArray());
+                    ViewModel alltimes = new ViewModel(targetday, dayhours.ToArray());
 
                     // Add (optional) lunch duration.
                     alltimes.Lunch = weeklyOptions.LunchMinutes;
@@ -77,25 +84,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
                     DateTime last_time = alltimes.GetEndTime(targetday.DayOfWeek).Value;
 
-                    DateTime endat = DateTime.Now;
                     if (weeklyOptions.EndAt != 0)
                     {
                         int changetime = weeklyOptions.EndAt;
                         int minutes;
                         int hours = Math.DivRem(changetime, 100, out minutes);
-                        endat = endat.AddHours(hours - endat.Hour);
-                        endat = endat.AddMinutes(minutes - endat.Minute);
-                        Console.WriteLine("Calculating end of day at {0}", endat);
+                        alltimes.SetTodayEndTime(hours, minutes);
+                        Console.WriteLine("Calculating end of day at {0}", alltimes.GetEndTime(DateTime.Today.DayOfWeek));
                     }
                     if (weeklyOptions.LunchMinutes != 0)
                     {
                         Console.WriteLine("Including {0} minute lunch break.", weeklyOptions.LunchMinutes);
                     }
-                    if (last_time.Date.Equals(DateTime.Today) && last_time.AddMinutes(5) < endat)
+                    if (last_time.Date.Equals(DateTime.Today))
                     {
                         // Add an "unknown" project for the remaining time.
                         string surplus_proj = (weeklyOptions.FlexOvertime == null ? "???" : weeklyOptions.FlexOvertime);
-                        alltimes.AddTime(surplus_proj, last_time, endat.Subtract(last_time));
+                        alltimes.SetCurrentWorkProject(surplus_proj);
                     }
                     if (weeklyOptions.FlexOvertime != null)
                     {
@@ -114,9 +119,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     }
 
 
-                    // TODO: Encapsulate into the Timesheet file?
+                    // TODO: Encapsulate into the Timesheet file.
+                    // This is, really, just the formatted output of an 8 x N array of time values.
                     // Better to encapsulate the LINQ from the Windows version.
-                    TimeSpan overall = new TimeSpan(0);
+
                     // Use two tabs to start the line.
                     Console.Write("\t");
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
@@ -192,7 +198,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     }
                     TimeSpan weektotal = alltimes.GetTotal();
                     Console.WriteLine(FormatLongTime(weektotal, true));
-                    TimeSpan remain = alltimes.GetOvertime();
+                    TimeSpan remain = alltimes.GetRemainingTime();
                     Console.Write("Remaining\t");
                     DateTime friday = DateTime.Today;
                     while (friday.DayOfWeek != DayOfWeek.Friday) friday = friday.AddDays(1);
@@ -207,7 +213,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         else
                         {
-                            Console.Write("{0}\t", FormatLongTime(alltimes.GetOvertime(day), false));
+                            Console.Write("{0}\t", FormatLongTime(alltimes.GetRemainingTime(day), false));
                         }
                     }
                     Console.WriteLine("{0}", FormatLongTime(remain, true));
@@ -215,10 +221,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
                     {
                         // Calculate end of day - final time plus remaining for the day.
-                        if (alltimes.GetOvertime(DateTime.Today.DayOfWeek).Ticks > 0)
+                        if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0)
                         {
                             // Last time + time remaining + lunch (if applicable) + flex time debt (if applicable).
-                            DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + alltimes.GetOvertime(DateTime.Today.DayOfWeek) + new TimeSpan(0, weeklyOptions.LunchMinutes, 0);
+                            // TODO: Only count flex time if specified.
+                            // Omitting the .GetOvertime() call only tells the current time.
+                            DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, weeklyOptions.LunchMinutes, 0) + alltimes.GetRemainingTime(DateTime.Today.DayOfWeek);
                             Console.WriteLine("\nToday can finish at: {0}", endtoday);
                         }
                     }

@@ -60,7 +60,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         [Option('e', "endat", Required = false, HelpText = "Desired end time.")]
         public int EndAt { get; set; }
 
-        [Option('o', "overtime", Required = false, DefaultValue = "???", HelpText = "The project to use for carrying overtime to the next day.")]
+        [Option('o', "overtime", Required = false, HelpText = "The project to use for carrying overtime to the next day.")]
         public string FlexOvertime { get; set; }
 
         [Option('l', "lunch", Required = false, DefaultValue = 0, HelpText = "Number of minutes to assume for lunch.")]

@@ -10,7 +10,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     /// <summary>
     /// Stores, sums and manages timesheet data for one week.
     /// </summary>
-    public class Timesheet
+    public class ViewModel
     {
         #region Variables
         /// <summary>
@@ -30,13 +30,15 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// A raw record of all time in the log.
         /// </summary>
         private List<TimeLogEntry> _rawtime;
+
+        private DateTime? _end_today;
         #endregion
 
         #region Constructors
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public Timesheet()
+        public ViewModel()
             : this(DateTime.Today)
         {
         }
@@ -45,7 +47,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// Creates a new timesheet for a week surrounding a given day.
         /// </summary>
         /// <param name="midweek">A date representing the target week.</param>
-        public Timesheet(DateTime midweek)
+        public ViewModel(DateTime midweek)
             : this(midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
         {
         }
@@ -55,7 +57,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
         /// <param name="dailyhours">Daily expected working times in decimal hours.</param>
-        public Timesheet(DateTime midweek, params float[] dailyhours)
+        public ViewModel(DateTime midweek, params float[] dailyhours)
         {
             _midweek = midweek;
             while (midweek.DayOfWeek != DayOfWeek.Monday)
@@ -82,7 +84,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         #endregion
 
         #region Methods
-        public void AddTime(string project, DateTime start, TimeSpan duration)
+        private void AddTime(string project, DateTime start, TimeSpan duration)
         {
             _rawtime.Add(new TimeLogEntry { StartTime = start, EndTime = start + duration, Ticket = project });
         }
@@ -111,8 +113,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Ticket == project select t.Duration;
 
-            // TODO: IEnumerable<TimeSpan>.Sum() extension method.
-            return Sum(daytime);
+            return daytime.Sum();
         }
 
         /// <summary>
@@ -124,22 +125,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             var projtime = from t in WeekTime where t.Ticket == project select t.Duration;
 
-            return Sum(projtime);
-        }
-
-        /// <summary>
-        /// Adds up a list of TimeSpans.
-        /// </summary>
-        /// <param name="timelist">The list of TimeSpan values to add.</param>
-        /// <returns>The sum of all TimeSpans in the list.</returns>
-        private TimeSpan Sum(IEnumerable<TimeSpan> timelist)
-        {
-            TimeSpan result = new TimeSpan(0);
-            foreach (TimeSpan n in timelist)
-            {
-                result = result.Add(n);
-            }
-            return result;
+            return projtime.Sum();
         }
 
         /// <summary>
@@ -150,7 +136,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         internal TimeSpan GetTotal(DayOfWeek day)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration;
-            return Sum(daytime);
+            return daytime.Sum();
         }
 
         /// <summary>
@@ -159,7 +145,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The total of all productive time for the week.</returns>
         internal TimeSpan GetTotal()
         {
-            return Sum(from t in WeekTime select t.Duration);
+            return (from t in WeekTime select t.Duration).Sum();
         }
 
         /// <summary>
@@ -167,7 +153,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// </summary>
         /// <param name="day">The day of the week to calculate overtime.</param>
         /// <returns>Total work week / 5 - day total.</returns>
-        internal TimeSpan GetOvertime(DayOfWeek day)
+        internal TimeSpan GetRemainingTime(DayOfWeek day)
         {
             // Expected working time per day minus time worked.
             return _work_hours[day] - GetTotal(day);
@@ -177,7 +163,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
-        internal TimeSpan GetOvertime()
+        internal TimeSpan GetRemainingTime()
         {
             // Expected weekly total minus time worked.
             return ExpectedTotal() - GetTotal();
@@ -194,7 +180,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             while (from < _midweek)
             {
                 // Gather overtime and negate it.
-                var daily = GetOvertime(from.DayOfWeek);
+                var daily = GetRemainingTime(from.DayOfWeek);
                 overtime = overtime.Add(daily);
                 var endtime = GetEndTime(from.DayOfWeek).Value;
                 // NOTE: Messing with the raw data like this is ugly and I don't like it, but it seems the most functional way.
@@ -252,18 +238,25 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The recorded end time for the given day, if any.</returns>
         internal DateTime? GetEndTime(DayOfWeek day)
         {
-            var result = from t in _rawtime
-                         where t.StartTime >= min_date
-                         && t.EndTime <= max_date
-                         && t.EndTime.DayOfWeek == day
-                         select t.EndTime;
-            if (result.Count() > 0)
+            if (_end_today.HasValue && _end_today.Value.DayOfWeek == day)
             {
-                return result.Max();
+                return _end_today;
             }
             else
             {
-                return null;
+                var result = from t in _rawtime
+                             where t.StartTime >= min_date
+                             && t.EndTime <= max_date
+                             && t.EndTime.DayOfWeek == day
+                             select t.EndTime;
+                if (result.Count() > 0)
+                {
+                    return result.Max();
+                }
+                else
+                {
+                    return null;
+                }
             }
         }
 
@@ -280,7 +273,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             for (int i = 0; i < daytime.Count() - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
-                // If not, it's unrecorded break time and the difference is added.
+                // If not, it's unrecorded time - a break - and the difference is added.
                 total = total.Add(daytime.ElementAt(i + 1).StartTime - daytime.ElementAt(i).EndTime);
             }
 
@@ -298,6 +291,30 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         internal void LoadTime()
         {
             _rawtime = Mapper.LoadAll();
+        }
+
+        /// <summary>
+        /// Records time for today from the last recorded time today up to now.
+        /// </summary>
+        /// <param name="surplus_proj">The project against which to record the time.</param>
+        internal void SetCurrentWorkProject(string surplus_proj)
+        {
+            var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value;
+            // Only add time if it's more than 5 minutes.
+            if (DateTime.Now - endtime > new TimeSpan(0, 5, 0))
+            {
+                AddTime(surplus_proj, endtime, DateTime.Now - endtime);
+            }
+        }
+
+        /// <summary>
+        /// Specifies the intended end of today's workday.
+        /// </summary>
+        /// <param name="hours"></param>
+        /// <param name="minutes"></param>
+        internal void SetTodayEndTime(int hours, int minutes)
+        {
+            _end_today = DateTime.Today.AddHours(hours).AddMinutes(minutes);
         }
         #endregion
 
