@@ -82,7 +82,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     alltimes.Mapper = mapper;
                     alltimes.LoadTime();
 
-                    DateTime last_time = alltimes.GetEndTime(targetday.DayOfWeek).Value;
+                    DateTime? last_time = alltimes.GetEndTime(targetday.DayOfWeek);
 
                     if (weeklyOptions.EndAt != 0)
                     {
@@ -96,7 +96,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         Console.WriteLine("Including {0} minute lunch break.", weeklyOptions.LunchMinutes);
                     }
-                    if (last_time.Date.Equals(DateTime.Today))
+                    if (last_time.HasValue && last_time.Value.Date.Equals(DateTime.Today))
                     {
                         // Add an "unknown" project for the remaining time.
                         string surplus_proj = (weeklyOptions.FlexOvertime == null ? "???" : weeklyOptions.FlexOvertime);
