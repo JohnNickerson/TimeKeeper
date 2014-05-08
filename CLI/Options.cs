@@ -20,13 +20,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
 
 
-        //[HelpOption('?',"help")]
-        //public string GetUsage()
-        //{
-        //    return HelpText.AutoBuild(this,
-        //      (HelpText current) => HelpText.DefaultParsingErrorsHandler(this, current));
-        //}
-
         [HelpVerbOption()]
         public string GetUsage(string verb)
         {

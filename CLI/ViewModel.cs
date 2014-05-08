@@ -27,6 +27,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         private Dictionary<DayOfWeek, TimeSpan> _work_hours;
 
         /// <summary>
+        /// Flex hours to add to totals after queries.
+        /// </summary>
+        private Dictionary<DayOfWeek, TimeSpan> _flex_time;
+
+        private string _flex_project;
+
+        /// <summary>
         /// A raw record of all time in the log.
         /// </summary>
         private List<TimeLogEntry> _rawtime;
@@ -67,6 +74,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             min_date = midweek;
             max_date = midweek.AddDays(6);
             _work_hours = new Dictionary<DayOfWeek, TimeSpan>();
+            _flex_time = new Dictionary<DayOfWeek, TimeSpan>();
             DayOfWeek[] days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
             for (int i = 0; i < days.Length; i++)
             {
@@ -78,17 +86,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 {
                     _work_hours[days[i]] = new TimeSpan(0, 0, 0);
                 }
+                _flex_time[days[i]] = new TimeSpan(0);
             }
             _rawtime = new List<TimeLogEntry>();
         }
         #endregion
 
         #region Methods
-        private void AddTime(string project, DateTime start, TimeSpan duration)
-        {
-            _rawtime.Add(new TimeLogEntry { StartTime = start, EndTime = start + duration, Ticket = project });
-        }
-
         /// <summary>
         /// Gets the total expected work hours for the week.
         /// </summary>
@@ -112,8 +116,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         internal TimeSpan GetTime(DayOfWeek day, string project)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Ticket == project select t.Duration;
-
-            return daytime.Sum();
+            if (project == _flex_project)
+            {
+                return daytime.Sum() + _flex_time[day];
+            }
+            else
+            {
+                return daytime.Sum();
+            }
         }
 
         /// <summary>
@@ -136,7 +146,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         internal TimeSpan GetTotal(DayOfWeek day)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration;
-            return daytime.Sum();
+            return daytime.Sum() + _flex_time[day];
         }
 
         /// <summary>
@@ -175,6 +185,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <param name="project">The project code to receive overtime distributions.</param>
         public void DistributeOvertime(string project)
         {
+            _flex_project = project;
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
             while (from < _midweek)
@@ -183,8 +194,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 var daily = GetRemainingTime(from.DayOfWeek);
                 overtime = overtime.Add(daily);
                 var endtime = GetEndTime(from.DayOfWeek).Value;
-                // NOTE: Messing with the raw data like this is ugly and I don't like it, but it seems the most functional way.
-                AddTime(project, endtime, daily);
+                _flex_time[from.DayOfWeek] = daily;
                 from = from.AddDays(1);
             }
             overtime = overtime.Negate();
@@ -194,7 +204,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 // Distribute overtime.
                 var start = GetEndTime(from.DayOfWeek) ?? from;
-                AddTime(project, start, flextime);
+                _flex_time[from.DayOfWeek] = flextime;
                 from = from.AddDays(1);
             }
         }
@@ -303,7 +313,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Only add time if it's more than 5 minutes.
             if (DateTime.Now - endtime > new TimeSpan(0, 5, 0))
             {
-                AddTime(surplus_proj, endtime, DateTime.Now - endtime);
+                // Unpleasant to mess with the raw records this way, but that's what it means.
+                _rawtime.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
             }
         }
 

@@ -224,8 +224,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                         {
                             // Last time + time remaining + lunch (if applicable) + flex time debt (if applicable).
-                            // TODO: Only count flex time if specified.
-                            // Omitting the .GetOvertime() call only tells the current time.
                             DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, weeklyOptions.LunchMinutes, 0) + alltimes.GetRemainingTime(DateTime.Today.DayOfWeek);
                             Console.WriteLine("\nToday can finish at: {0}", endtoday);
                         }
