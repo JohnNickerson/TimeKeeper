@@ -27,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         //      (HelpText current) => HelpText.DefaultParsingErrorsHandler(this, current));
         //}
 
-        [HelpVerbOption("help")]
+        [HelpVerbOption()]
         public string GetUsage(string verb)
         {
             return HelpText.AutoBuild(this, verb);
@@ -36,9 +36,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
     public class GeneralOptions
     {
-        [Option('d', "decimal", Required = false, DefaultValue = false, HelpText = "Display decimal hours instead of hours and minutes")]
-        public bool Decimal { get; set; }
-
         [Option('p', "pause", Required = false, DefaultValue = false, HelpText = "Pause when finished.")]
         public bool PauseAtEnd { get; set; }
     }
@@ -51,11 +48,25 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
     public class WeeklySubOptions : GeneralOptions
     {
+        [Option('d', "decimal", Required = false, DefaultValue = false, HelpText = "Display decimal hours instead of hours and minutes")]
+        public bool Decimal { get; set; }
+
         [Option('w', "weeksago", Required = false, HelpText = "The number of weeks to look back in time", DefaultValue = 0)]
         public int WeeksAgo { get; set; }
 
+        private bool _startend;
         [Option('s', "startend", Required = false, DefaultValue = false, HelpText = "Show start, end and breaks.")]
-        public bool ShowStartAndEnd { get; set; }
+        public bool ShowStartAndEnd
+        {
+            get
+            {
+                return _startend || EndAt > 0 || LunchMinutes > 0;
+            }
+            set
+            {
+                _startend = value;
+            }
+        }
 
         [Option('e', "endat", Required = false, HelpText = "Desired end time.")]
         public int EndAt { get; set; }

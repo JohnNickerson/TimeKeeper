@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("TimesheetSum")]
+[assembly: AssemblyTitle("TimeKeeper CLI")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("AssimilationSoftware")]
-[assembly: AssemblyProduct("TimesheetSum")]
+[assembly: AssemblyProduct("TimeKeeper")]
 [assembly: AssemblyCopyright("AssimilationSoftware 2014")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

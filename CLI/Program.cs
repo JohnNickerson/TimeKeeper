@@ -221,7 +221,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
                     {
                         // Calculate end of day - final time plus remaining for the day.
-                        if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0)
+                        if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                         {
                             // Last time + time remaining + lunch (if applicable) + flex time debt (if applicable).
                             // TODO: Only count flex time if specified.
