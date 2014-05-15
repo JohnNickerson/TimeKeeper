@@ -90,11 +90,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         int minutes;
                         int hours = Math.DivRem(changetime, 100, out minutes);
                         alltimes.SetTodayEndTime(hours, minutes);
-                        Console.WriteLine("Calculating end of day at {0}", alltimes.GetEndTime(DateTime.Today.DayOfWeek));
-                    }
-                    if (weeklyOptions.LunchMinutes != 0)
-                    {
-                        Console.WriteLine("Including {0} minute lunch break.", weeklyOptions.LunchMinutes);
                     }
                     if (last_time.HasValue && last_time.Value.Date.Equals(DateTime.Today))
                     {
@@ -223,8 +218,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Calculate end of day - final time plus remaining for the day.
                         if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                         {
-                            // Last time + time remaining + lunch (if applicable) + flex time debt (if applicable).
-                            DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, weeklyOptions.LunchMinutes, 0) + alltimes.GetRemainingTime(DateTime.Today.DayOfWeek);
+                            // Last time + time remaining + flex time debt (if applicable).
+                            DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + alltimes.GetRemainingTime(DateTime.Today.DayOfWeek);
                             Console.WriteLine("\nToday can finish at: {0}", endtoday);
                         }
                     }

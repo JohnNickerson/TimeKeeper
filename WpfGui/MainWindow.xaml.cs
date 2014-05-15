@@ -193,6 +193,13 @@ namespace AssimilationSoftware.TimeKeeper
                 MessageBox.Show(tags, "Could not access clipboard");
             }
         }
+
+        private void RemainingTimeCommandHandler(object sender, ExecutedRoutedEventArgs e)
+        {
+            // Load the CLI ViewModel.
+            // Set parameters (eg daily time required, current date, start time of current entry)
+            // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
+        }
         #endregion
 
         #region Properties
@@ -227,5 +234,7 @@ namespace AssimilationSoftware.TimeKeeper
         public static readonly RoutedUICommand Preferences = new RoutedUICommand("Preferences", "Preferences", typeof(MainWindow));
 
         public static readonly RoutedUICommand CopyTags = new RoutedUICommand("Copy Tags", "Copy Tags", typeof(MainWindow));
+
+        public static readonly RoutedUICommand RemainingTime = new RoutedUICommand("Remaining Time", "Remaining Time", typeof(MainWindow));
     }
 }

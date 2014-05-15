@@ -13,6 +13,7 @@
         <CommandBinding Command="w:Command.Preferences" Executed="EditPrefsCommandHandler" />
         <CommandBinding Command="Close" Executed="ExitCommandHandler" />
         <CommandBinding Command="w:Command.CopyTags" Executed="CopyTagsCommandHandler" />
+        <CommandBinding Command="w:Command.RemainingTime" Executed="RemainingTimeCommandHandler" />
     </Window.CommandBindings>
     <Window.InputBindings>
         <KeyBinding Command="w:Command.CopyTags" Key="T" Modifiers="Ctrl" />
@@ -43,6 +44,9 @@
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Set file location" Name="editPrefsCommand" Command="w:Command.Preferences" />
                 <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="w:Command.CopyTags" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Remaining time summary" Name="remainingTimeCommand" Command="w:Command.RemainingTime" />
             </MenuItem>
         </Menu>
         

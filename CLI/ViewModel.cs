@@ -193,7 +193,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 // Gather overtime and negate it.
                 var daily = GetRemainingTime(from.DayOfWeek);
                 overtime = overtime.Add(daily);
-                var endtime = GetEndTime(from.DayOfWeek).Value;
                 _flex_time[from.DayOfWeek] = daily;
                 from = from.AddDays(1);
             }
@@ -287,11 +286,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 total = total.Add(daytime.ElementAt(i + 1).StartTime - daytime.ElementAt(i).EndTime);
             }
 
-            if (_midweek.DayOfWeek == day)
-            {
-                total = total.Add(new TimeSpan(0, Lunch, 0));
-            }
-
             return total;
         }
 
@@ -309,13 +303,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <param name="surplus_proj">The project against which to record the time.</param>
         internal void SetCurrentWorkProject(string surplus_proj)
         {
-            var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value;
-            // Only add time if it's more than 5 minutes.
-            if (DateTime.Now - endtime > new TimeSpan(0, 5, 0))
-            {
-                // Unpleasant to mess with the raw records this way, but that's what it means.
-                _rawtime.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
-            }
+            var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
+            // Unpleasant to mess with the raw records this way, but that's what it means.
+            _rawtime.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
         }
 
         /// <summary>
