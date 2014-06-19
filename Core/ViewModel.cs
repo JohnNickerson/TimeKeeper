@@ -7,17 +7,30 @@ using AssimilationSoftware.PimData;
 using AssimilationSoftware.PimData.Mappers;
 using System.IO;
 using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.PimData.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
     public class ViewModel : INotifyPropertyChanged
     {
         private TimeLogEntry _model;
-        private List<TimeLogEntry> _pastEntries;
-        private TimeLogEntryDiskMapper _mapper;
+
+        protected DateTime min_date;
+        protected DateTime max_date;
+
+        /// <summary>
+        /// A raw record of all time in the log.
+        /// </summary>
+        protected List<TimeLogEntry> _pastEntries;
+
+        protected IPimDataMapper<TimeLogEntry> _mapper;
+
+        protected WeeklyTimesheet _weeklySummary;
+        
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
 
         public event PropertyChangedEventHandler PropertyChanged;
+        
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
             if (PropertyChanged != null)
@@ -32,14 +45,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public ViewModel(string filename)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper)
         {
             _model = new TimeLogEntry();
-            if (!File.Exists(filename))
-            {
-                File.WriteAllText(filename, string.Empty);
-            }
-            _mapper = new TimeLogEntryDiskMapper(filename);
+            _mapper = mapper;
             Refresh();
 
             TimeLogEntry lastentry;
@@ -69,7 +78,34 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void Refresh()
         {
             _pastEntries = _mapper.LoadAll();
-            OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory");
+
+            _weeklySummary = new WeeklyTimesheet();
+            // Filter.
+            var thisweek = from tag in WeekTime
+                           select new
+                           {
+                               Date = tag.StartTime.Date,
+                               Ticket = tag.Ticket,
+                               Duration = tag.Duration
+                           };
+
+            // Pivot. Sum by day and project.
+            var timesheet = thisweek
+            .GroupBy(c => c.Ticket)
+            .Select(g => new WeeklyRow
+            {
+                Project = g.Key,
+                Sunday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration.Ticks)),
+                Monday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration.Ticks)),
+                Tuesday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration.Ticks)),
+                Wednesday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration.Ticks)),
+                Thursday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration.Ticks)),
+                Friday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration.Ticks)),
+                Saturday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration.Ticks)),
+            });
+            _weeklySummary.ProjectTime.AddRange(timesheet);
+
+            OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
 
         public void SaveEntry()
@@ -294,6 +330,22 @@ namespace AssimilationSoftware.TimeKeeper.Core
             get
             {
                 return (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct().ToList();
+            }
+        }
+
+        public WeeklyTimesheet WeeklySummary
+        {
+            get
+            {
+                return _weeklySummary;
+            }
+        }
+
+        protected TimeLogEntry[] WeekTime
+        {
+            get
+            {
+                return (from t in _pastEntries where t.StartTime >= min_date && t.EndTime <= max_date select t).ToArray();
             }
         }
 

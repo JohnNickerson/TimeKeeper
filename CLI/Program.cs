@@ -72,14 +72,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         dayhours.Add(float.Parse(hour));
                     }
-                    ViewModel alltimes = new ViewModel(targetday, dayhours.ToArray());
+                    ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, dayhours.ToArray());
 
                     // Add (optional) lunch duration.
                     alltimes.Lunch = weeklyOptions.LunchMinutes;
 
                     string filename = Settings.Default.LocalFile;
-                    var mapper = new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(filename);
-                    alltimes.Mapper = mapper;
                     alltimes.LoadTime();
 
                     DateTime? last_time = alltimes.GetEndTime(targetday.DayOfWeek);

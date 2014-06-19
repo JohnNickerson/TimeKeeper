@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.PimData.Mappers;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -44,7 +45,7 @@ namespace AssimilationSoftware.TimeKeeper
             }
             else
             {
-                DataContext = new ViewModel(Settings.Default.TimeLogFileName);
+                DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName));
             }
 
             this.Left = Settings.Default.WindowLocation.X;
@@ -170,7 +171,7 @@ namespace AssimilationSoftware.TimeKeeper
             Settings.Default.Configured = true;
             Settings.Default.Save();
 
-            this.DataContext = new ViewModel(Settings.Default.TimeLogFileName);
+            this.DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName));
             DataModel.Refresh();
         }
 

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AssimilationSoftware.TimeKeeper.CLI
+namespace AssimilationSoftware.TimeKeeper.Core
 {
     public static class ExtensionMethods
     {

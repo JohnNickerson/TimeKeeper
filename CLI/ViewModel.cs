@@ -4,22 +4,24 @@ using System.Linq;
 using System.Text;
 using AssimilationSoftware.PimData;
 using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
     /// <summary>
     /// Stores, sums and manages timesheet data for one week.
     /// </summary>
-    public class ViewModel
+    /// <remarks>
+    /// To be deprecated. Functionality to be merged into Core.ViewModel.
+    /// </remarks>
+    public class ViewModel : Core.ViewModel
     {
         #region Variables
         /// <summary>
         /// The day around which the week is centred.
         /// </summary>
         private DateTime _midweek;
-
-        private DateTime min_date;
-        private DateTime max_date;
 
         /// <summary>
         /// The total time expected to work for each day.
@@ -33,11 +35,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private string _flex_project;
 
-        /// <summary>
-        /// A raw record of all time in the log.
-        /// </summary>
-        private List<TimeLogEntry> _rawtime;
-
         private DateTime? _end_today;
         #endregion
 
@@ -45,8 +42,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel()
-            : this(DateTime.Today)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper)
+            : this(mapper, DateTime.Today)
         {
         }
 
@@ -54,8 +51,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// Creates a new timesheet for a week surrounding a given day.
         /// </summary>
         /// <param name="midweek">A date representing the target week.</param>
-        public ViewModel(DateTime midweek)
-            : this(midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek)
+            : this(mapper, midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
         {
         }
 
@@ -64,8 +61,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
         /// <param name="dailyhours">Daily expected working times in decimal hours.</param>
-        public ViewModel(DateTime midweek, params float[] dailyhours)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, params float[] dailyhours) : base(mapper)
         {
+            _mapper = mapper;
             _midweek = midweek;
             while (midweek.DayOfWeek != DayOfWeek.Monday)
             {
@@ -88,7 +86,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 }
                 _flex_time[days[i]] = new TimeSpan(0);
             }
-            _rawtime = new List<TimeLogEntry>();
+            _pastEntries = new List<TimeLogEntry>();
         }
         #endregion
 
@@ -225,7 +223,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <returns>The recorded start time for the given day.</returns>
         internal DateTime? GetStartTime(DayOfWeek day)
         {
-            var start = from t in _rawtime
+            var start = from t in _pastEntries
                         where t.StartTime >= min_date
                         && t.EndTime <= max_date
                         && t.StartTime.DayOfWeek == day
@@ -253,7 +251,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
             else
             {
-                var result = from t in _rawtime
+                var result = from t in _pastEntries
                              where t.StartTime >= min_date
                              && t.EndTime <= max_date
                              && t.EndTime.DayOfWeek == day
@@ -294,7 +292,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// </summary>
         internal void LoadTime()
         {
-            _rawtime = Mapper.LoadAll();
+            _pastEntries = _mapper.LoadAll();
         }
 
         /// <summary>
@@ -305,7 +303,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             // Unpleasant to mess with the raw records this way, but that's what it means.
-            _rawtime.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
+            _pastEntries.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
         }
 
         /// <summary>
@@ -331,16 +329,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 return proj.ToList();
             }
         }
-
-        public TimeLogEntry[] WeekTime
-        {
-            get
-            {
-                return (from t in _rawtime where t.StartTime >= min_date && t.EndTime <= max_date select t).ToArray();
-            }
-        }
-
-        public PimData.Mappers.TimeLogEntryDiskMapper Mapper { get; set; }
 
         public int Lunch { get; set; }
         #endregion
