@@ -20,6 +20,25 @@ namespace AssimilationSoftware.TimeKeeper.Core
             EndTimes = new Dictionary<DayOfWeek, DateTime>();
             Breaks = new WeeklyRow();
             ProjectTime = new List<WeeklyRow>();
+            RequiredTime = new TimeSpan(40, 0, 0);
+        }
+
+        public TimeSpan RemainingTime
+        {
+            get
+            {
+                return RequiredTime - TotalTime;
+            }
+        }
+
+        public TimeSpan RequiredTime { get; set; }
+
+        public TimeSpan TotalTime
+        {
+            get
+            {
+                return (from i in ProjectTime select i.Total).Sum();
+            }
         }
     }
 }

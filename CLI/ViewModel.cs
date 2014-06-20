@@ -171,7 +171,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
-        internal TimeSpan GetRemainingTime()
+        public TimeSpan GetRemainingTime()
         {
             // Expected weekly total minus time worked.
             return ExpectedTotal() - GetTotal();

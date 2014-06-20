@@ -84,9 +84,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
             var thisweek = from tag in WeekTime
                            select new
                            {
-                               Date = tag.StartTime.Date,
+                               DayOfWeek = tag.StartTime.DayOfWeek,
                                Ticket = tag.Ticket,
-                               Duration = tag.Duration
+                               Duration = tag.Duration.Ticks
                            };
 
             // Pivot. Sum by day and project.
@@ -95,13 +95,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
             .Select(g => new WeeklyRow
             {
                 Project = g.Key,
-                Sunday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration.Ticks)),
-                Monday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration.Ticks)),
-                Tuesday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration.Ticks)),
-                Wednesday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration.Ticks)),
-                Thursday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration.Ticks)),
-                Friday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration.Ticks)),
-                Saturday = new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration.Ticks)),
+                Sunday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration)),
+                Monday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration)),
+                Tuesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration)),
+                Wednesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration)),
+                Thursday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration)),
+                Friday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration)),
+                Saturday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration)),
             });
             _weeklySummary.ProjectTime.AddRange(timesheet);
 
