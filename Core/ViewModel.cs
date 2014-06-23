@@ -49,6 +49,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _model = new TimeLogEntry();
             _mapper = mapper;
+
+            min_date = LastSaturday( DateTime.Today);
+            max_date = ThisFriday( DateTime.Today);
+
             Refresh();
 
             TimeLogEntry lastentry;
@@ -69,6 +73,26 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 _model.StartTime = DateTime.Now;
             }
+        }
+
+        private DateTime ThisFriday(DateTime startDate)
+        {
+            var result = startDate.Date;
+            while (result.DayOfWeek != DayOfWeek.Friday)
+            {
+                result = result.AddDays(1);
+            }
+            return result;
+        }
+
+        private DateTime LastSaturday(DateTime startDate)
+        {
+            var result = startDate.Date;
+            while (result.DayOfWeek != DayOfWeek.Saturday)
+            {
+                result = result.AddDays(-1);
+            }
+            return result;
         }
 
         #region Methods
@@ -119,6 +143,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             logentry.Billable = Billable;
 
             _mapper.Save(logentry);
+            Refresh();
         }
         #endregion
 
@@ -350,6 +375,19 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         #endregion
+
+        public Guid ID
+        {
+            get
+            {
+                return _model.ID;
+            }
+            set
+            {
+                _model.ID = value;
+                OnPropertiesChanged("ID");
+            }
+        }
     }
 
     public struct ProjectTime

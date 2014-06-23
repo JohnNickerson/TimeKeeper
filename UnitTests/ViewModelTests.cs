@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AssimilationSoftware.TimeKeeper.Core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,12 +18,47 @@ namespace UnitTests
         {
             var mockmapper = new MockTimeLogMapper();
             var nowish = DateTime.Now;
-            mockmapper.Save(new AssimilationSoftware.PimData.Model.TimeLogEntry { Billable = false, Client = "testclient", EndTime = nowish, ID = Guid.NewGuid(), Note = "testnote", StartTime = nowish.AddHours(-1), Ticket = "testticket" });
 
-            var cli = new AssimilationSoftware.TimeKeeper.CLI.ViewModel(mockmapper);
             var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper);
 
-            Assert.Equal(cli.GetRemainingTime(), core.WeeklySummary.RemainingTime);
+            core.Billable = false;
+            core.Client = "testclient";
+            core.EndTime = nowish;
+            core.ID = Guid.NewGuid();
+            core.Note = "testnote";
+            core.StartTime = nowish.AddHours(-1);
+            core.Project = "testticket";
+            core.SaveEntry();
+
+            Assert.Equal(1, core.WeeklySummary.ProjectTime.Count());
+            Assert.Equal(new TimeSpan(1, 0, 0), core.WeeklySummary.TotalTime);
+            Assert.Equal(new TimeSpan(39, 0, 0), core.WeeklySummary.RemainingTime);
+        }
+
+        [Fact]
+        public void Check_Weekly_Row_Total()
+        {
+            var timerow = new WeeklyRow
+            {
+                Monday = new TimeSpan(1, 0, 0)
+            };
+
+            Assert.Equal(new TimeSpan(1, 0, 0), timerow.Monday);
+            Assert.Equal(new TimeSpan(1, 0, 0), timerow.Total);
+        }
+
+        [Fact]
+        public void Check_Weekly_Grand_Total()
+        {
+            var timerow = new WeeklyRow
+            {
+                Monday = new TimeSpan(1, 0, 0)
+            };
+
+            var timeweek = new WeeklyTimesheet();
+            timeweek.ProjectTime.Add(timerow);
+
+            Assert.Equal(new TimeSpan(1, 0, 0), timeweek.TotalTime);
         }
     }
 }
