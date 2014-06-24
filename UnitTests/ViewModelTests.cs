@@ -56,9 +56,53 @@ namespace UnitTests
             };
 
             var timeweek = new WeeklyTimesheet();
-            timeweek.ProjectTime.Add(timerow);
+            timeweek.ProjectTime.Add("pretendproject", timerow);
 
             Assert.Equal(new TimeSpan(1, 0, 0), timeweek.TotalTime);
         }
+
+        [Fact]
+        public void Check_Daily_Remaining_Time()
+        {
+            var mockmapper = new MockTimeLogMapper();
+            var nowish = DateTime.Now;
+
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper);
+
+            core.Billable = false;
+            core.Client = "testclient";
+            core.EndTime = nowish;
+            core.ID = Guid.NewGuid();
+            core.Note = "testnote";
+            core.StartTime = nowish.AddHours(-1);
+            core.Project = "testticket";
+            core.SaveEntry();
+
+            Assert.Equal(1, core.WeeklySummary.ProjectTime.Count());
+            Assert.Equal(new TimeSpan(1, 0, 0), core.WeeklySummary.DailyTime[nowish.DayOfWeek]);
+            Assert.Equal(new TimeSpan(7, 0, 0), core.WeeklySummary.DailyRemainingTime[nowish.DayOfWeek]);
+        }
+
+        [Fact]
+        public void Check_Projected_Finish_Time()
+        {
+            var mockmapper = new MockTimeLogMapper();
+            var nowish = DateTime.Today.AddHours(8);
+
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper);
+
+            core.Billable = false;
+            core.Client = "testclient";
+            core.EndTime = nowish.AddHours(1);
+            core.ID = Guid.NewGuid();
+            core.Note = "testnote";
+            core.StartTime = nowish;
+            core.Project = "testticket";
+            core.SaveEntry();
+
+            Assert.Equal(1, core.WeeklySummary.ProjectTime.Count());
+            Assert.Equal(nowish.AddHours(8), core.WeeklySummary.ExpectedFinishTime);
+        }
+
     }
 }

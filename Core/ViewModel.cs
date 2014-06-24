@@ -103,31 +103,37 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _pastEntries = _mapper.LoadAll();
 
-            _weeklySummary = new WeeklyTimesheet();
-            // Filter.
-            var thisweek = from tag in WeekTime
-                           select new
-                           {
-                               DayOfWeek = tag.StartTime.DayOfWeek,
-                               Ticket = tag.Ticket,
-                               Duration = tag.Duration.Ticks
-                           };
+            _weeklySummary = new WeeklyTimesheet(WeekTime);
+            //// Filter.
+            //var thisweek = from tag in WeekTime
+            //               select new
+            //               {
+            //                   DayOfWeek = tag.StartTime.DayOfWeek,
+            //                   Ticket = tag.Ticket,
+            //                   Duration = tag.Duration.Ticks
+            //               };
 
-            // Pivot. Sum by day and project.
-            var timesheet = thisweek
-            .GroupBy(c => c.Ticket)
-            .Select(g => new WeeklyRow
-            {
-                Project = g.Key,
-                Sunday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration)),
-                Monday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration)),
-                Tuesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration)),
-                Wednesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration)),
-                Thursday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration)),
-                Friday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration)),
-                Saturday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration)),
-            });
-            _weeklySummary.ProjectTime.AddRange(timesheet);
+            //// Pivot. Sum by day and project.
+            //var timesheet = thisweek
+            //.GroupBy(c => c.Ticket)
+            //.Select(g => new WeeklyRow
+            //{
+            //    Project = g.Key,
+            //    Sunday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration)),
+            //    Monday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration)),
+            //    Tuesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration)),
+            //    Wednesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration)),
+            //    Thursday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration)),
+            //    Friday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration)),
+            //    Saturday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration)),
+            //});
+            //_weeklySummary.ProjectTime.AddRange(timesheet);
+            //// Set start and end times.
+            //for (var d = min_date; d <= max_date; d = d.AddDays(1))
+            //{
+            //    _weeklySummary.StartTimes[d.DayOfWeek] = (from i in _pastEntries where i.StartTime.Date == d select i.StartTime).Min();
+            //    _weeklySummary.EndTimes[d.DayOfWeek] = (from i in _pastEntries where i.EndTime.Date == d select i.EndTime).Max();
+            //}
 
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
