@@ -394,6 +394,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 OnPropertiesChanged("ID");
             }
         }
+
+        public void FlexTime(string project)
+        {
+            WeeklySummary.FlexTime(project);
+        }
     }
 
     public struct ProjectTime

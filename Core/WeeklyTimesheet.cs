@@ -11,7 +11,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public Dictionary<DayOfWeek, DateTime> StartTimes { get; set; }
         public Dictionary<DayOfWeek, DateTime> EndTimes { get; set; }
         public WeeklyRow Breaks { get; set; }
-
+        
         public Dictionary<string, WeeklyRow> ProjectTime { get; set; }
 
         public WeeklyTimesheet()
@@ -20,7 +20,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
             EndTimes = new Dictionary<DayOfWeek, DateTime>();
             Breaks = new WeeklyRow();
             ProjectTime = new Dictionary<string, WeeklyRow>();
-            RequiredTime = new TimeSpan(40, 0, 0);
+            RequiredTime = new Dictionary<DayOfWeek, TimeSpan>();
+            RequiredTime[DayOfWeek.Sunday] = new TimeSpan(0, 0, 0);
+            RequiredTime[DayOfWeek.Monday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Tuesday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Wednesday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Thursday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Friday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Saturday] = new TimeSpan(0, 0, 0);
         }
 
         public WeeklyTimesheet(PimData.Model.TimeLogEntry[] WeekTime) : this()
@@ -47,11 +54,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                return RequiredTime - TotalTime;
+                return TotalRequiredTime - TotalTime;
             }
         }
 
-        public TimeSpan RequiredTime { get; set; }
+        public Dictionary<DayOfWeek, TimeSpan> RequiredTime { get; set; }
 
         public TimeSpan TotalTime
         {
@@ -95,6 +102,38 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 // Last end time for today plus today's remaining hours.
                 return EndTimes[DateTime.Today.DayOfWeek] + DailyRemainingTime[DateTime.Today.DayOfWeek];
+            }
+        }
+
+        public TimeSpan TotalRequiredTime
+        {
+            get
+            {
+                return (from i in RequiredTime select i.Value).Sum();
+            }
+        }
+
+        internal void FlexTime(string project)
+        {
+            // For each day of the week, add an adjustment to match expected hours.
+            if (!ProjectTime.ContainsKey(project))
+            {
+                ProjectTime[project] = new WeeklyRow();
+            }
+            Dictionary<DayOfWeek, TimeSpan> remainders = DailyRemainingTime;
+            TimeSpan adjustment = new TimeSpan(0, 0, 0);
+            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                if (remainders[d].Ticks < 0)
+                {
+                    adjustment = adjustment + remainders[d];
+                    ProjectTime[project].Time[d] = ProjectTime[project].Time[d] + remainders[d];
+                }
+                else
+                {
+                    ProjectTime[project].Time[d] = ProjectTime[project].Time[d] - adjustment;
+                    adjustment = new TimeSpan(0, 0, 0);
+                }
             }
         }
     }
