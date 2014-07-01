@@ -13,6 +13,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 {
     public class ViewModel : INotifyPropertyChanged
     {
+        #region Fields
         private TimeLogEntry _model;
 
         protected DateTime min_date;
@@ -25,10 +26,29 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected IPimDataMapper<TimeLogEntry> _mapper;
 
-        protected WeeklyTimesheet _weeklySummary;
+        /// <summary>
+        /// The day around which the week is centred.
+        /// </summary>
+        protected DateTime _midweek;
+
+        /// <summary>
+        /// The total time expected to work for each day.
+        /// </summary>
+        protected Dictionary<DayOfWeek, TimeSpan> _work_hours;
+
+        /// <summary>
+        /// Flex hours to add to totals after queries.
+        /// </summary>
+        protected Dictionary<DayOfWeek, TimeSpan> _flex_time;
+
+        protected string _flex_project;
+
+        protected DateTime? _end_today;
         
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
+        #endregion
 
+        #region Events
         public event PropertyChangedEventHandler PropertyChanged;
         
         public void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -44,15 +64,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 OnPropertyChanged(new PropertyChangedEventArgs(prop));
             }
         }
+        #endregion
 
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper)
+        #region Constructors
+        /// <summary>
+        /// Constructs a new timesheet for the current week.
+        /// </summary>
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper) : this(mapper, DateTime.Today)
         {
-            _model = new TimeLogEntry();
-            _mapper = mapper;
-
-            min_date = LastSaturday( DateTime.Today);
-            max_date = ThisFriday( DateTime.Today);
-
             Refresh();
 
             TimeLogEntry lastentry;
@@ -75,25 +94,50 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        private DateTime ThisFriday(DateTime startDate)
+        /// <summary>
+        /// Creates a new timesheet for a week surrounding a given day.
+        /// </summary>
+        /// <param name="midweek">A date representing the target week.</param>
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek)
+            : this(mapper, midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
         {
-            var result = startDate.Date;
-            while (result.DayOfWeek != DayOfWeek.Friday)
-            {
-                result = result.AddDays(1);
-            }
-            return result;
         }
 
-        private DateTime LastSaturday(DateTime startDate)
+        /// <summary>
+        /// Creates a new timesheet for a given week with configurable daily expected hours.
+        /// </summary>
+        /// <param name="midweek">The date around which the week centres.</param>
+        /// <param name="dailyhours">Daily expected working times in decimal hours.</param>
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, params float[] dailyhours)
         {
-            var result = startDate.Date;
-            while (result.DayOfWeek != DayOfWeek.Saturday)
+            _model = new TimeLogEntry();
+            _mapper = mapper;
+            _midweek = midweek;
+            Date = midweek;
+            while (midweek.DayOfWeek != DayOfWeek.Monday)
             {
-                result = result.AddDays(-1);
+                midweek = midweek.AddDays(-1);
             }
-            return result;
+            min_date = midweek;
+            max_date = midweek.AddDays(6);
+            _work_hours = new Dictionary<DayOfWeek, TimeSpan>();
+            _flex_time = new Dictionary<DayOfWeek, TimeSpan>();
+            DayOfWeek[] days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
+            for (int i = 0; i < days.Length; i++)
+            {
+                if (dailyhours.Length > i)
+                {
+                    _work_hours[days[i]] = new TimeSpan((int)dailyhours[i], (int)(60 * (dailyhours[i] - ((float)(int)dailyhours[i]))), 0);
+                }
+                else
+                {
+                    _work_hours[days[i]] = new TimeSpan(0, 0, 0);
+                }
+                _flex_time[days[i]] = new TimeSpan(0);
+            }
+            _pastEntries = new List<TimeLogEntry>();
         }
+        #endregion
 
         #region Methods
         /// <summary>
@@ -103,7 +147,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _pastEntries = _mapper.LoadAll();
 
-            _weeklySummary = new WeeklyTimesheet(WeekTime);
             //// Filter.
             //var thisweek = from tag in WeekTime
             //               select new
@@ -140,16 +183,240 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public void SaveEntry()
         {
-            TimeLogEntry logentry = new TimeLogEntry();
-            logentry.StartTime = this.StartDateTime;
-            logentry.EndTime = EndTime;
-            logentry.Client = Client;
-            logentry.Ticket = Project;
-            logentry.Note = Note;
-            logentry.Billable = Billable;
-
-            _mapper.Save(logentry);
+            _mapper.Save(_model);
             Refresh();
+            _model = new TimeLogEntry();
+            OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
+        }
+
+        /// <summary>
+        /// Gets the overall total number of productive hours for the week.
+        /// </summary>
+        /// <returns>The total of all productive time for the week.</returns>
+        public TimeSpan GetTotal()
+        {
+            return (from t in WeekTime select t.Duration).Sum();
+        }
+
+        /// <summary>
+        /// Gets the total expected work hours for the week.
+        /// </summary>
+        /// <returns>A Timespan representing the full work week hours.</returns>
+        public TimeSpan ExpectedTotal()
+        {
+            TimeSpan t = new TimeSpan();
+            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                t = t.Add(_work_hours[d]);
+            }
+            return t;
+        }
+
+        /// <summary>
+        /// Gets weekly overtime.
+        /// </summary>
+        /// <returns>Weekly time minus time already worked.</returns>
+        public TimeSpan GetRemainingTime()
+        {
+            // Expected weekly total minus time worked.
+            return ExpectedTotal() - GetTotal();
+        }
+
+        /// <summary>
+        /// Gets the individual time worked on a given day for a given project.
+        /// </summary>
+        /// <param name="day">The day of interest.</param>
+        /// <param name="project">The project of interest.</param>
+        /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
+        public TimeSpan GetTime(DayOfWeek day, string project)
+        {
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Ticket == project select t.Duration;
+            if (project == _flex_project)
+            {
+                return daytime.Sum() + _flex_time[day];
+            }
+            else
+            {
+                return daytime.Sum();
+            }
+        }
+
+        /// <summary>
+        /// Gets the total amount of time worked for a given project over the week.
+        /// </summary>
+        /// <param name="project">The project whose time to get.</param>
+        /// <returns>The total amount of time worked on the given project.</returns>
+        public TimeSpan GetTotal(string project)
+        {
+            var projtime = from t in WeekTime where t.Ticket == project select t.Duration;
+
+            return projtime.Sum();
+        }
+
+        /// <summary>
+        /// Sets the expected work hours for a given day.
+        /// </summary>
+        /// <param name="day">The day of the week whose expected hours to set.</param>
+        /// <param name="hours">The time expected for work that day.</param>
+        public void SetExpectedHours(DayOfWeek day, TimeSpan hours)
+        {
+            _work_hours[day] = hours;
+        }
+
+        /// <summary>
+        /// Gets the start time for a given day of the week.
+        /// </summary>
+        /// <param name="day">The day of the week.</param>
+        /// <returns>The recorded start time for the given day.</returns>
+        public DateTime? GetStartTime(DayOfWeek day)
+        {
+            var start = from t in _pastEntries
+                        where t.StartTime >= min_date
+                        && t.EndTime <= max_date
+                        && t.StartTime.DayOfWeek == day
+                        select t.StartTime;
+            if (start.Count() > 0)
+            {
+                return start.Min();
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Gets the total break time for a given day.
+        /// </summary>
+        /// <param name="day">The day of the week whose break times to add up.</param>
+        /// <returns>Total amount of non-productive time for the given day.</returns>
+        public TimeSpan GetBreakTotal(DayOfWeek day)
+        {
+            TimeSpan total = new TimeSpan(0);
+
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day orderby t.StartTime select t;
+            for (int i = 0; i < daytime.Count() - 1; i++)
+            {
+                // If adjacent interval start and end times line up, this will just be zero. 
+                // If not, it's unrecorded time - a break - and the difference is added.
+                total = total.Add(daytime.ElementAt(i + 1).StartTime - daytime.ElementAt(i).EndTime);
+            }
+
+            return total;
+        }
+
+        /// <summary>
+        /// Load all time from the mapper.
+        /// </summary>
+        public void LoadTime()
+        {
+            _pastEntries = _mapper.LoadAll();
+        }
+
+        /// <summary>
+        /// Records time for today from the last recorded time today up to now.
+        /// </summary>
+        /// <param name="surplus_proj">The project against which to record the time.</param>
+        public void SetCurrentWorkProject(string surplus_proj)
+        {
+            var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
+            // Unpleasant to mess with the raw records this way, but that's what it means.
+            _pastEntries.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
+        }
+
+        /// <summary>
+        /// Specifies the intended end of today's workday.
+        /// </summary>
+        /// <param name="hours"></param>
+        /// <param name="minutes"></param>
+        public void SetTodayEndTime(int hours, int minutes)
+        {
+            _end_today = DateTime.Today.AddHours(hours).AddMinutes(minutes);
+        }
+
+        public DateTime GetProjectedEndTime(DayOfWeek dayOfWeek)
+        {
+            return GetEndTime(DateTime.Today.DayOfWeek).Value + GetRemainingTime(DateTime.Today.DayOfWeek);
+        }
+
+        /// <summary>
+        /// Gets the total number of productive hours for a day of the week.
+        /// </summary>
+        /// <param name="day">The day whose total to get.</param>
+        /// <returns>The total of productive hours for the given day.</returns>
+        public TimeSpan GetTotal(DayOfWeek day)
+        {
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration;
+            return daytime.Sum() + _flex_time[day];
+        }
+
+        /// <summary>
+        /// Gets the amount of overtime worked for a given day.
+        /// </summary>
+        /// <param name="day">The day of the week to calculate overtime.</param>
+        /// <returns>Total work week / 5 - day total.</returns>
+        public TimeSpan GetRemainingTime(DayOfWeek day)
+        {
+            // Expected working time per day minus time worked.
+            return _work_hours[day] - GetTotal(day);
+        }
+
+        /// <summary>
+        /// Gets the end time for a given day of the week.
+        /// </summary>
+        /// <param name="day">The day of the week.</param>
+        /// <returns>The recorded end time for the given day, if any.</returns>
+        public DateTime? GetEndTime(DayOfWeek day)
+        {
+            if (_end_today.HasValue && _end_today.Value.DayOfWeek == day)
+            {
+                return _end_today;
+            }
+            else
+            {
+                var result = from t in _pastEntries
+                             where t.StartTime >= min_date
+                             && t.EndTime <= max_date
+                             && t.EndTime.DayOfWeek == day
+                             select t.EndTime;
+                if (result.Count() > 0)
+                {
+                    return result.Max();
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Spreads worked overtime so far 
+        /// </summary>
+        /// <param name="project">The project code to receive overtime distributions.</param>
+        public void DistributeOvertime(string project)
+        {
+            _flex_project = project;
+            DateTime from = min_date;
+            TimeSpan overtime = new TimeSpan();
+            while (from < _midweek)
+            {
+                // Gather overtime and negate it.
+                var daily = GetRemainingTime(from.DayOfWeek);
+                overtime = overtime.Add(daily);
+                _flex_time[from.DayOfWeek] = daily;
+                from = from.AddDays(1);
+            }
+            overtime = overtime.Negate();
+            int daysleft = (max_date - from).Days - 1;
+            var flextime = new TimeSpan(overtime.Ticks / daysleft);
+            while (from.DayOfWeek != DayOfWeek.Saturday)
+            {
+                // Distribute overtime.
+                var start = GetEndTime(from.DayOfWeek) ?? from;
+                _flex_time[from.DayOfWeek] = flextime;
+                from = from.AddDays(1);
+            }
         }
         #endregion
 
@@ -283,47 +550,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public IEnumerable<ProjectTime> ThisWeekSummary
-        {
-            get
-            {
-                DateTime sunday = DateTime.Today;
-                while (sunday.DayOfWeek != DayOfWeek.Sunday)
-                {
-                    sunday = sunday.AddDays(-1);
-                }
-                DateTime saturday = sunday.AddDays(6);
-
-                var thisweek = from tag in _pastEntries
-                               where sunday <= tag.StartTime && tag.StartTime <= saturday // This week.
-                               where !tag.Note.EndsWith("**") && tag.Duration.Ticks > 0 // Exclude breaks and zero-duration items.
-                               select new
-                               {
-                                   Date = tag.StartTime.Date,
-                                   Ticket = tag.Ticket,
-                                   Duration = tag.Duration
-                               };
-
-                // Pivot. Sum by day and project.
-                var timesheet = thisweek
-                .GroupBy(c => c.Ticket)
-                .Select(g => new ProjectTime
-                (
-                    g.Key,
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Where(c => c.Date.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration.Ticks)),
-                    new TimeSpan(g.Sum(c => c.Duration.Ticks))
-                ));
-
-                return timesheet;
-            }
-        }
-
         public DateTime LastEntryTime
         {
             get
@@ -364,23 +590,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public WeeklyTimesheet WeeklySummary
-        {
-            get
-            {
-                return _weeklySummary;
-            }
-        }
-
-        protected TimeLogEntry[] WeekTime
+        public TimeLogEntry[] WeekTime
         {
             get
             {
                 return (from t in _pastEntries where t.StartTime >= min_date && t.EndTime <= max_date select t).ToArray();
             }
         }
-
-        #endregion
 
         public Guid ID
         {
@@ -395,36 +611,26 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public void FlexTime(string project)
+        /// <summary>
+        /// Gets a list of the currently-recorded projects.
+        /// </summary>
+        public List<String> Projects
         {
-            WeeklySummary.FlexTime(project);
+            get
+            {
+                var proj = (from t in WeekTime select t.Ticket).Distinct();
+                return proj.ToList();
+            }
         }
+
+        public int Lunch { get; set; }
+        #endregion
     }
 
     public struct ProjectTime
     {
-        public string project;
-        public TimeSpan sunday;
-        public TimeSpan monday;
-        public TimeSpan tuesday;
-        public TimeSpan wednesday;
-        public TimeSpan thursday;
-        public TimeSpan friday;
-        public TimeSpan saturday;
-        public TimeSpan total;
-
-        public ProjectTime(string project, TimeSpan sunday, TimeSpan monday, TimeSpan tuesday, TimeSpan wednesday, TimeSpan thursday, TimeSpan friday, TimeSpan saturday, TimeSpan total)
-        {
-            // TODO: Complete member initialization
-            this.project = project;
-            this.sunday = sunday;
-            this.monday = monday;
-            this.tuesday = tuesday;
-            this.wednesday = wednesday;
-            this.thursday = thursday;
-            this.friday = friday;
-            this.saturday = saturday;
-            this.total = total;
-        }
+        public string Project;
+        public TimeSpan Duration;
+        public DateTime Date;
     }
 }

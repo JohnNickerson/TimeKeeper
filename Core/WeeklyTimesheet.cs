@@ -8,18 +8,20 @@ namespace AssimilationSoftware.TimeKeeper.Core
 {
     public class WeeklyTimesheet
     {
-        public Dictionary<DayOfWeek, DateTime> StartTimes { get; set; }
-        public Dictionary<DayOfWeek, DateTime> EndTimes { get; set; }
-        public WeeklyRow Breaks { get; set; }
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
+        public DateTime FocusDate { get; set; }
+
+        public List<DayTimes> DayTimes { get; set; }
         
-        public Dictionary<string, WeeklyRow> ProjectTime { get; set; }
+        public List<ProjectTime> ProjectTimes { get; set; }
+
+        public Dictionary<DayOfWeek, TimeSpan> RequiredTime { get; set; }
 
         public WeeklyTimesheet()
         {
-            StartTimes = new Dictionary<DayOfWeek, DateTime>();
-            EndTimes = new Dictionary<DayOfWeek, DateTime>();
-            Breaks = new WeeklyRow();
-            ProjectTime = new Dictionary<string, WeeklyRow>();
+            DayTimes = new List<Core.DayTimes>();
+            ProjectTimes = new List<ProjectTime>();
             RequiredTime = new Dictionary<DayOfWeek, TimeSpan>();
             RequiredTime[DayOfWeek.Sunday] = new TimeSpan(0, 0, 0);
             RequiredTime[DayOfWeek.Monday] = new TimeSpan(8, 0, 0);
@@ -32,22 +34,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public WeeklyTimesheet(PimData.Model.TimeLogEntry[] WeekTime) : this()
         {
-            foreach (var t in WeekTime)
-            {
-                if (!StartTimes.ContainsKey(t.StartTime.DayOfWeek) || StartTimes[t.StartTime.DayOfWeek] < t.StartTime)
-                {
-                    StartTimes[t.StartTime.DayOfWeek] = t.StartTime;
-                }
-                if (!EndTimes.ContainsKey(t.EndTime.DayOfWeek) || EndTimes[t.EndTime.DayOfWeek] > t.EndTime)
-                {
-                    EndTimes[t.EndTime.DayOfWeek] = t.EndTime;
-                }
-                if (!ProjectTime.ContainsKey(t.Ticket))
-                {
-                    ProjectTime[t.Ticket] = new WeeklyRow { Project = t.Ticket };
-                }
-                ProjectTime[t.Ticket].Time[t.StartTime.DayOfWeek] = ProjectTime[t.Ticket].Time[t.StartTime.DayOfWeek] + t.Duration;
-            }
+            ProjectTimes = WeekTime.GroupBy(i => new { i.Ticket, i.StartTime.Date }).Select(g => new ProjectTime { Project = g.Key.Ticket, Date = g.Key.Date, Duration = new TimeSpan(g.Sum(i => i.Duration.Ticks)) }).ToList();
+            DayTimes = WeekTime.GroupBy(i => i.StartTime.Date).Select(g => new DayTimes{ Date = g.Key, StartTime = g.Min(i => i.StartTime), EndTime = g.Max(i => i.EndTime), Breaks = g.Max(i => i.EndTime) - g.Min(i => i.StartTime) - new TimeSpan(g.Sum(i => i.Duration.Ticks)) }).ToList();
         }
 
         public TimeSpan RemainingTime
@@ -58,13 +46,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public Dictionary<DayOfWeek, TimeSpan> RequiredTime { get; set; }
-
         public TimeSpan TotalTime
         {
             get
             {
-                return (from i in ProjectTime select i.Value.Total).Sum();
+                return (from i in ProjectTimes select i.Duration).Sum();
             }
         }
 
@@ -77,7 +63,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 Dictionary<DayOfWeek, TimeSpan> result = new Dictionary<DayOfWeek, TimeSpan>();
                 foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    result[d] = (from i in ProjectTime select i.Value.Time[d]).Sum();
+                    result[d] = (from i in ProjectTimes select i.Duration).Sum();
                 }
                 return result;
             }
@@ -90,7 +76,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 Dictionary<DayOfWeek, TimeSpan> result = new Dictionary<DayOfWeek, TimeSpan>();
                 foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    result[d] = new TimeSpan(8, 0, 0) - (from i in ProjectTime select i.Value.Time[d]).Sum();
+                    result[d] = RequiredTime[d] - (from i in ProjectTimes where i.Date.DayOfWeek == d select i.Duration).Sum();
                 }
                 return result;
             }
@@ -101,7 +87,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             get
             {
                 // Last end time for today plus today's remaining hours.
-                return EndTimes[DateTime.Today.DayOfWeek] + DailyRemainingTime[DateTime.Today.DayOfWeek];
+                return DayTimes.Where(i => i.Date == DateTime.Today).FirstOrDefault().EndTime + DailyRemainingTime[DateTime.Today.DayOfWeek];
             }
         }
 
@@ -113,25 +99,26 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        internal void FlexTime(string project)
+        public void FlexTime(string project)
         {
             // For each day of the week, add an adjustment to match expected hours.
-            if (!ProjectTime.ContainsKey(project))
-            {
-                ProjectTime[project] = new WeeklyRow();
-            }
             Dictionary<DayOfWeek, TimeSpan> remainders = DailyRemainingTime;
             TimeSpan adjustment = new TimeSpan(0, 0, 0);
-            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            for (var d = FromDate; d <= ToDate; d = d.AddDays(1)) 
             {
-                if (remainders[d].Ticks < 0)
+                if (ProjectTimes.Where(i => i.Project == project && i.Date == d).Count() == 0)
                 {
-                    adjustment = adjustment + remainders[d];
-                    ProjectTime[project].Time[d] = ProjectTime[project].Time[d] + remainders[d];
+                    ProjectTimes.Add(new ProjectTime { Project = project, Date = d, Duration = new TimeSpan() });
+                }
+                var p = ProjectTimes.Where(i => i.Project == project && i.Date == d).First();
+                if (remainders[d.DayOfWeek].Ticks < 0)
+                {
+                    adjustment = adjustment + remainders[d.DayOfWeek];
+                    p.Duration = p.Duration + remainders[d.DayOfWeek];
                 }
                 else
                 {
-                    ProjectTime[project].Time[d] = ProjectTime[project].Time[d] - adjustment;
+                    p.Duration = p.Duration - adjustment;
                     adjustment = new TimeSpan(0, 0, 0);
                 }
             }

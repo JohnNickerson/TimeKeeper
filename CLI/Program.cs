@@ -7,6 +7,7 @@ using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using AssimilationSoftware.PimData.Model;
 using System.Reflection;
+using AssimilationSoftware.TimeKeeper.Core;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -217,8 +218,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                         {
                             // Last time + time remaining + flex time debt (if applicable).
-                            DateTime endtoday = alltimes.GetEndTime(DateTime.Today.DayOfWeek).Value + alltimes.GetRemainingTime(DateTime.Today.DayOfWeek);
-                            Console.WriteLine("\nToday can finish at: {0}", endtoday);
+                            Console.WriteLine("\nToday can finish at: {0}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
                         }
                     }
                     break;
