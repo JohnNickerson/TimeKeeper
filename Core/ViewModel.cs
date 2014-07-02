@@ -27,11 +27,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         protected IPimDataMapper<TimeLogEntry> _mapper;
 
         /// <summary>
-        /// The day around which the week is centred.
-        /// </summary>
-        protected DateTime _midweek;
-
-        /// <summary>
         /// The total time expected to work for each day.
         /// </summary>
         protected Dictionary<DayOfWeek, TimeSpan> _work_hours;
@@ -112,7 +107,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _model = new TimeLogEntry();
             _mapper = mapper;
-            _midweek = midweek;
             Date = midweek;
             while (midweek.DayOfWeek != DayOfWeek.Monday)
             {
@@ -185,7 +179,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _mapper.Save(_model);
             Refresh();
-            _model = new TimeLogEntry();
+            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable };
             OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
@@ -336,7 +330,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public DateTime GetProjectedEndTime(DayOfWeek dayOfWeek)
         {
-            return GetEndTime(DateTime.Today.DayOfWeek).Value + GetRemainingTime(DateTime.Today.DayOfWeek);
+            return GetEndTime(dayOfWeek).Value + GetRemainingTime(dayOfWeek);
         }
 
         /// <summary>
@@ -383,6 +377,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 {
                     return result.Max();
                 }
+                else if (StartDateTime.DayOfWeek == day)
+                {
+                    return StartDateTime;
+                }
                 else
                 {
                     return null;
@@ -399,7 +397,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             _flex_project = project;
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
-            while (from < _midweek)
+            while (from < Date)
             {
                 // Gather overtime and negate it.
                 var daily = GetRemainingTime(from.DayOfWeek);

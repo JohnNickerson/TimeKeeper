@@ -91,13 +91,14 @@ namespace UnitTests
 
             core.Billable = false;
             core.Client = "testclient";
+            core.StartDateTime = nowish;
             core.EndTime = nowish.AddHours(1);
             core.ID = Guid.NewGuid();
             core.Note = "testnote";
-            core.StartTime = nowish;
             core.Project = "testticket";
             core.SaveEntry();
 
+            Assert.Equal(nowish.Date, core.Date);
             Assert.Equal(nowish.AddHours(8), core.GetProjectedEndTime(nowish.DayOfWeek));
         }
 
@@ -111,9 +112,8 @@ namespace UnitTests
                 nowish = nowish.AddDays(-1);
             }
 
-            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish.AddDays(1));
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish);
 
-            core.Date = nowish;
             core.Billable = false;
             core.Client = "testclient";
             core.EndTime = nowish.AddHours(8).AddMinutes(20);
@@ -125,12 +125,98 @@ namespace UnitTests
 
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowish.DayOfWeek));
 
+            core.Date = nowish.AddDays(1);
             core.DistributeOvertime("testticket");
 
             Assert.Equal(new TimeSpan(40, 0, 0), core.ExpectedTotal());
             Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowish.DayOfWeek));
             Assert.Equal(new TimeSpan(0, 0, 0), core.GetRemainingTime(nowish.DayOfWeek));
             Assert.Equal(new TimeSpan(7, 55, 0), core.GetRemainingTime(nowish.AddDays(1).DayOfWeek));
+        }
+
+        [Fact]
+        public void Check_Flex_Finish_Time()
+        {
+            var mockmapper = new MockTimeLogMapper();
+            var nowish = DateTime.Today.AddHours(8);
+            while (nowish.DayOfWeek != DayOfWeek.Monday)
+            {
+                nowish = nowish.AddDays(-1);
+            }
+
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper);
+            /// Monday:
+            ///     8am-8:30am: Admin
+            core.Billable = false;
+            core.Client = "Inhouse";
+            core.StartDateTime = nowish;
+            core.EndTime = nowish.AddMinutes(30);
+            core.Project = "Admin";
+            core.Note = "Email";
+            core.SaveEntry();
+            ///     8:30am-12pm: Project work
+            core.Billable = true;
+            core.Client = "Assimilation Software";
+            core.EndTime = nowish.Date.AddHours(12);
+            core.Project = "TimeKeeper";
+            core.Note = "Testing";
+            core.SaveEntry();
+            ///     12pm-12:30pm: Lunch
+            core.StartTime = nowish.Date.AddHours(12).AddMinutes(30);
+            ///     12:30-1pm: R&D
+            core.Billable = false;
+            core.Client = "Inhouse";
+            core.EndTime = nowish.Date.AddHours(13);
+            core.Project = "R&D";
+            core.Note = "Specifying rocket pack requirements";
+            core.SaveEntry();
+            ///     1pm-4:50pm: Project work
+            core.Billable = true;
+            core.Client = "Assimilation Software";
+            core.EndTime = nowish.Date.AddHours(16).AddMinutes(50);
+            core.Project = "TimeKeeper";
+            core.Note = "Development";
+            core.SaveEntry();
+            /// Tuesday:
+            ///     Set start time 8am
+            nowish = nowish.AddDays(1);
+            core.StartDateTime = nowish;
+            
+            // Check total worked time for Monday.
+            Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(DayOfWeek.Monday));
+            Assert.Equal(0, core.GetTotal(DayOfWeek.Tuesday).Ticks);
+
+            core.DistributeOvertime("Development");
+
+            // Check total worked time for Monday and Tuesday.
+            Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(DayOfWeek.Monday));
+            Assert.Equal(new TimeSpan(0, 5, 0), core.GetTotal(DayOfWeek.Tuesday));
+            ///     Check projected finish time
+            Assert.Equal(nowish.Date.AddHours(15).AddMinutes(55), core.GetProjectedEndTime(nowish.DayOfWeek));
+            ///     Check daily time remaining
+            Assert.Equal(new TimeSpan(7, 55, 0), core.GetRemainingTime(nowish.DayOfWeek));
+        }
+
+        /// <summary>
+        /// The StartDateTime, StartTime, Date and EndTime properties are all interlinked in funny ways. Make sure they all work as expected.
+        /// </summary>
+        [Fact]
+        public void Check_Date_Setting()
+        {
+            var vm = new ViewModel(new MockTimeLogMapper());
+            var nowish = DateTime.Today.AddHours(8);
+
+            vm.StartDateTime = nowish;
+
+            Assert.Equal(nowish, vm.StartDateTime);
+            Assert.Equal(nowish.Date, vm.Date);
+
+            vm.EndTime = nowish.AddHours(8);
+
+            Assert.Equal(nowish.AddHours(8), vm.EndTime);
+            Assert.Equal(nowish, vm.StartDateTime);
+            Assert.Equal(nowish.Date, vm.Date);
+            Assert.Equal(nowish, vm.StartTime);
         }
     }
 }

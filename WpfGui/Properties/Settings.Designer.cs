@@ -49,7 +49,7 @@ namespace AssimilationSoftware.TimeKeeper.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("C:\\Users\\jnickerson.SNOWDEN\\Documents\\My Dropbox\\Work\\time.csv")]
+        [global::System.Configuration.DefaultSettingValueAttribute("C:\\Users\\john.nickerson\\Dropbox\\Work\\time.csv")]
         public string TimeLogFileName {
             get {
                 return ((string)(this["TimeLogFileName"]));

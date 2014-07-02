@@ -39,7 +39,7 @@ namespace AssimilationSoftware.TimeKeeper
             InitializeComponent();
             this.UpdateLayout();
 
-            if (!Settings.Default.Configured)
+            if (!Settings.Default.Configured || !File.Exists(Settings.Default.TimeLogFileName))
             {
                 EditPrefsCommandHandler(null, null);
             }
@@ -53,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper
             this.Width = Settings.Default.WindowSize.Width;
             // Window height is determined by contents.
             //this.Height = Settings.Default.WindowSize.Height;
-            this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
+            //this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -197,9 +197,13 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void RemainingTimeCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
-            // Load the CLI ViewModel.
-            // Set parameters (eg daily time required, current date, start time of current entry)
+            DataModel.DistributeOvertime("FLEXX!"); // What? Nobody's going to look.
+
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
+            StringBuilder result = new StringBuilder();
+            result.AppendLine(string.Format("Time Remaining:\t{0}", DataModel.GetRemainingTime(DateTime.Today.DayOfWeek)));
+            result.AppendLine(string.Format("Finish time:\t{0}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
+            MessageBox.Show(result.ToString());
         }
         #endregion
 
