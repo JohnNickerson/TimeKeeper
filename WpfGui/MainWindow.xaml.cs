@@ -53,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper
             this.Width = Settings.Default.WindowSize.Width;
             // Window height is determined by contents.
             //this.Height = Settings.Default.WindowSize.Height;
-            //this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
+            this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -197,7 +197,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void RemainingTimeCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
-            DataModel.DistributeOvertime("FLEXX!"); // What? Nobody's going to look.
+            DataModel.DistributeOvertime(DataModel.Project);
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
             StringBuilder result = new StringBuilder();
