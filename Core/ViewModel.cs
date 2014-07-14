@@ -623,6 +623,18 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public int Lunch { get; set; }
         #endregion
+
+        public DateTime SearchStartDate { get; set; }
+
+        public DateTime SearchEndDate { get; set; }
+
+        public TimeLogEntry[] SearchResults
+        {
+            get
+            {
+                return (from i in _pastEntries where i.StartTime >= SearchStartDate && i.EndTime <= SearchEndDate select i).ToArray();
+            }
+        }
     }
 
     public struct ProjectTime
