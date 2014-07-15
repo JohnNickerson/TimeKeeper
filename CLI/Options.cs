@@ -19,6 +19,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         [VerbOption("monthly", HelpText = "Generate a monthly report")]
         public MonthlySubOptions MonthlyVerb { get; set; }
+
+        [VerbOption("yearly", HelpText = "Generate a yearly report")]
+        public YearlySubOptions YearlyVerb { get; set; }
         #endregion
 
 

@@ -226,19 +226,21 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "monthly":
                     {
+                        #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
                         ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
                         alltimes.SearchStartDate = DateTime.Today.AddMonths(-1);
                         alltimes.SearchEndDate = DateTime.Today;
 
-                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, Week = Math.Floor((decimal)c.StartTime.Date.DayOfYear / 7) }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.Week, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, c.WeekNumber }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (monthdata.Count() > 0)
                         {
                             var lentag = (from i in monthdata select i.Ticket.Length).Max() + 2;
                             var lenamt = 8;
 
+                            // Header row.
                             Console.Write("".PadLeft(lentag));
                             foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
                             {
@@ -246,6 +248,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             }
                             Console.WriteLine("Total".PadLeft(lenamt));
                             Console.WriteLine();
+
+                            // Table data.
                             foreach (var i in monthdata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
                             {
                                 Console.Write(i.PadRight(lentag));
@@ -258,16 +262,86 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                     }
                                     else
                                     {
-                                        Console.Write("".PadLeft(lenamt));
+                                        Console.Write("-".PadLeft(lenamt));
                                     }
                                 }
                                 Console.WriteLine(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), lenamt));
                             }
+
+                            // Total row.
+                            Console.WriteLine();
+                            Console.Write("Total".PadRight(lentag));
+                            foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
+                            {
+                                Console.Write(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum()), lenamt));
+                            }
+                            Console.WriteLine(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum()), lenamt));
                         }
                         else
                         {
                             Console.WriteLine("No data to summarise.");
                         }
+                        #endregion
+                    }
+                    break;
+                case "yearly":
+                    {
+                        #region Yearly report
+                        var yearlyOptions = (YearlySubOptions)argsubs;
+                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        alltimes.Refresh();
+                        alltimes.SearchStartDate = DateTime.Today.AddYears(-1);
+                        alltimes.SearchEndDate = DateTime.Today;
+
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
+
+                        if (yeardata.Count() > 0)
+                        {
+                            var lentag = (from i in yeardata select i.Ticket.Length).Max() + 2;
+                            var lenamt = 8;
+
+                            // Header row.
+                            Console.Write("".PadLeft(lentag));
+                            foreach (var v in (from i in yeardata select i.Month).Distinct().OrderBy(i => i))
+                            {
+                                Console.Write(v.ToString().PadLeft(lenamt));
+                            }
+                            Console.WriteLine("Total".PadLeft(lenamt));
+                            Console.WriteLine();
+
+                            // Table data.
+                            foreach (var i in yeardata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
+                            {
+                                Console.Write(i.PadRight(lentag));
+                                foreach (var v in yeardata.Select(k => k.Month).Distinct())
+                                {
+                                    var d = yeardata.Where(k => k.Ticket == i && k.Month == v).Select(k => k.Duration);
+                                    if (d.Count() > 0)
+                                    {
+                                        Console.Write(FormatLongTime(new TimeSpan(d.Sum()), lenamt));
+                                    }
+                                    else
+                                    {
+                                        Console.Write("-".PadLeft(lenamt));
+                                    }
+                                }
+                                Console.WriteLine(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), lenamt));
+                            }
+
+                            // Total row.
+                            Console.WriteLine();
+                            Console.Write("Total".PadRight(lentag));
+                            foreach (var v in (from i in yeardata select i.Month).Distinct().OrderBy(i => i))
+                            {
+                                Console.Write(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Month == v).Select(k => k.Duration).Sum()), lenamt));
+                            }
+                            Console.WriteLine(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum()), lenamt));
+                        }
+                        else
+                        {
+                            Console.WriteLine("No data to summarise.");
+                        }
+                        #endregion
                     }
                     break;
             }
