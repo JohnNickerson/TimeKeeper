@@ -290,8 +290,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var yearlyOptions = (YearlySubOptions)argsubs;
                         ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
-                        alltimes.SearchStartDate = DateTime.Today.AddYears(-1);
-                        alltimes.SearchEndDate = DateTime.Today;
+                        alltimes.SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
+                        alltimes.SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
 
                         var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
 
