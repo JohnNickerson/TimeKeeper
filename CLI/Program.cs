@@ -232,8 +232,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var monthlyOptions = (MonthlySubOptions)argsubs;
                         ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
-                        alltimes.SearchStartDate = DateTime.Today.AddMonths(-1);
-                        alltimes.SearchEndDate = DateTime.Today;
+                        // Centre on a calendar month, specified as an option.
+                        alltimes.SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
+                        alltimes.SearchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
 
                         var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, c.WeekNumber }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
 
@@ -295,7 +296,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         alltimes.SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
                         alltimes.SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
 
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
+                        // TODO: Summarise year by client or project, depending on an option.
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
