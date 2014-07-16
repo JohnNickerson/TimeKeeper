@@ -311,11 +311,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Records time for today from the last recorded time today up to now.
         /// </summary>
         /// <param name="surplus_proj">The project against which to record the time.</param>
-        public void SetCurrentWorkProject(string surplus_proj)
+        public void SetCurrentWorkProject(string surplus_proj, bool use_start)
         {
-            var endtime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
+            var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             // Unpleasant to mess with the raw records this way, but that's what it means.
-            _pastEntries.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = endtime, EndTime = DateTime.Now });
+            _pastEntries.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now });
         }
 
         /// <summary>

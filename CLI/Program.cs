@@ -61,6 +61,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "weekly":
                     {
+                        #region Weekly report
                         var weeklyOptions = (WeeklySubOptions)argsubs;
                         DateTime targetday = DateTime.Today;
                         // Read an argument from the command line and go back that number of weeks.
@@ -95,7 +96,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             // Add an "unknown" project for the remaining time.
                             string surplus_proj = (weeklyOptions.FlexOvertime == null ? "???" : weeklyOptions.FlexOvertime);
-                            alltimes.SetCurrentWorkProject(surplus_proj);
+                            alltimes.SetCurrentWorkProject(surplus_proj, false);
                         }
                         if (weeklyOptions.FlexOvertime != null)
                         {
@@ -222,6 +223,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 Console.WriteLine("\nToday can finish at: {0}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
                             }
                         }
+                        #endregion
                     }
                     break;
                 case "monthly":

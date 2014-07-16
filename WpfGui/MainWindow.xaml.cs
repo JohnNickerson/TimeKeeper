@@ -86,7 +86,7 @@ namespace AssimilationSoftware.TimeKeeper
             DateTime endtime = DataModel.EndTime;
 
             //Save entry
-            //SaveEntry(starttime, endtime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
+            //SaveEntry(starttime, lasttime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
             DataModel.SaveEntry();
 
             // New start time becomes old end time.
@@ -197,6 +197,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void RemainingTimeCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
+            DataModel.SetCurrentWorkProject(DataModel.Project, true);
             DataModel.DistributeOvertime(DataModel.Project);
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
