@@ -33,6 +33,27 @@ namespace UnitTests
             Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.WeekTime select i.Duration).Sum());
         }
 
+        [Fact]
+        public void Basic_View_Model_Save()
+        {
+            var mockmapper = new MockTimeLogMapper();
+            var nowish = DateTime.Now;
+            var vm = new ViewModel(mockmapper);
+
+            vm.Billable = false;
+            vm.Client = "testclient";
+            vm.Date = nowish;
+            vm.EndTime = nowish.AddHours(1);
+            vm.Note = "testnote";
+            vm.Project = "testticket";
+            vm.StartTime = nowish;
+            vm.SaveEntry();
+
+            Assert.True(nowish.AddHours(1) - vm.StartDateTime < TimeSpan.FromSeconds(1));
+            Assert.Equal("testticket", vm.Project);
+            Assert.Equal("testclient", vm.Client);
+        }
+
         /// <summary>
         /// Compare the new LINQ-pivot way of calculating weekly remaining time to the old way.
         /// </summary>

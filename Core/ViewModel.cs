@@ -180,7 +180,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _mapper.Save(_model);
             Refresh();
-            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable };
+            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Ticket = Project };
             OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
