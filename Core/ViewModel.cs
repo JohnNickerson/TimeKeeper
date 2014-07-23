@@ -45,6 +45,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         #region Events
         public event PropertyChangedEventHandler PropertyChanged;
+        private TimeLogEntry currentPeriod;
         
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
@@ -315,7 +316,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             // Unpleasant to mess with the raw records this way, but that's what it means.
-            _pastEntries.Add(new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now });
+            currentPeriod = new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now };
+            _pastEntries.Add(currentPeriod);
         }
 
         /// <summary>
@@ -395,6 +397,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void DistributeOvertime(string project)
         {
             _flex_project = project;
+            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                _flex_time[d] = new TimeSpan(0);
+            }
+
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
             while (from < Date)

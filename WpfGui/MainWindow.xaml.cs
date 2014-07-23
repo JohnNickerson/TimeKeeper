@@ -197,6 +197,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void RemainingTimeCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
+            DataModel.Refresh();
             DataModel.SetCurrentWorkProject(DataModel.Project, true);
             DataModel.DistributeOvertime(DataModel.Project);
 
