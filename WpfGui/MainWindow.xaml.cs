@@ -82,25 +82,16 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
-            DateTime starttime = DataModel.StartTime;
             DateTime endtime = DataModel.EndTime;
 
             //Save entry
             //SaveEntry(starttime, lasttime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
             DataModel.SaveEntry();
 
-            // New start time becomes old end time.
-            DataModel.StartTime = DataModel.EndTime;
-
             // Re-enable the "Now" button.
             endNowButton.IsChecked = true;
 
-            // Refresh the in-memory collection.
-            DataModel.Refresh();
-
             Settings.Default.LastStart = endtime;
-
-            DataModel.Note = string.Empty;
         }
 
         /// <summary>
