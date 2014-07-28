@@ -28,7 +28,7 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         /// <param name="duration">The TimeSpan to verbalise.</param>
         /// <returns>The timespan represented as the two most significant non-zero values of weeks, days, hours, minutes and seconds (eg "6d 3h").</returns>
-        private static StringBuilder VerbaliseTimeSpan(TimeSpan duration)
+        internal static StringBuilder VerbaliseTimeSpan(TimeSpan duration)
         {
             StringBuilder summary = new StringBuilder();
             if (duration.Ticks < 0)

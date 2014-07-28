@@ -194,9 +194,9 @@ namespace AssimilationSoftware.TimeKeeper
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
             StringBuilder result = new StringBuilder();
-            result.AppendLine(string.Format("Weekly Time Remaining:\t{0}", DataModel.GetRemainingTime()));
-            result.AppendLine(string.Format("Daily Time Remaining:\t{0}", DataModel.GetRemainingTime(DateTime.Today.DayOfWeek)));
-            result.AppendLine(string.Format("Finish Time Today:\t{0}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
+            result.AppendLine(string.Format("Weekly Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime())));
+            result.AppendLine(string.Format("Daily Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime(DateTime.Today.DayOfWeek))));
+            result.AppendLine(string.Format("Finish Time Today:\t\t{0:HH:mm}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
             MessageBox.Show(result.ToString(), "Remaining Time Summary");
         }
         #endregion
