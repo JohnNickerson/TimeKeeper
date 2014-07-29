@@ -316,7 +316,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             // Unpleasant to mess with the raw records this way, but that's what it means.
-            currentPeriod = new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now };
+            currentPeriod = new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now, Client = Client };
             _pastEntries.Add(currentPeriod);
         }
 
