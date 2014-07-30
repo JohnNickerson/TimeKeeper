@@ -196,7 +196,7 @@ namespace AssimilationSoftware.TimeKeeper
             StringBuilder result = new StringBuilder();
             result.AppendLine(string.Format("Weekly Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime())));
             result.AppendLine(string.Format("Daily Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime(DateTime.Today.DayOfWeek))));
-            result.AppendLine(string.Format("Finish Time Today:\t\t{0:HH:mm}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
+            result.AppendLine(string.Format("Finish Time Today:\t\t{0:h:mm tt}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
             MessageBox.Show(result.ToString(), "Remaining Time Summary");
         }
         #endregion

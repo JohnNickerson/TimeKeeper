@@ -220,7 +220,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                             {
                                 // Last time + time remaining + flex time debt (if applicable).
-                                Console.WriteLine("\nToday can finish at: {0}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
+                                Console.WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
                             }
                         }
                         #endregion
