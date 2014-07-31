@@ -397,10 +397,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void DistributeOvertime(string project)
         {
             _flex_project = project;
-            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
-            {
-                _flex_time[d] = new TimeSpan(0);
-            }
+            ClearFlexTime();
 
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
@@ -418,7 +415,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             
             int daysleft = (max_date - from).Days - 1;
             // Subtract count of future days already at quota.
-            for (var futureday = Date; futureday.DayOfWeek != DayOfWeek.Saturday; futureday = futureday.AddDays(1))
+            for (var futureday = Date; futureday <= max_date; futureday = futureday.AddDays(1))
             {
                 if (GetRemainingTime(futureday.DayOfWeek).Ticks <= 0)
                 {
@@ -426,15 +423,23 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 }
             }
 
-            var flextime = new TimeSpan(overtime.Ticks / daysleft);
+            var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysleft, 1));
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.
-                if (GetRemainingTime(from.DayOfWeek).Ticks > 0)
+                if (GetRemainingTime(from.DayOfWeek).Ticks > 0 || from.DayOfWeek == Date.DayOfWeek)
                 {
                     _flex_time[from.DayOfWeek] = flextime;
                 }
                 from = from.AddDays(1);
+            }
+        }
+
+        private void ClearFlexTime()
+        {
+            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                _flex_time[d] = new TimeSpan(0);
             }
         }
         #endregion
