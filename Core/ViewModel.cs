@@ -404,22 +404,36 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
+            // Gather distributable overtime and count days left.
+            // Sometimes there might be a public holiday pre-scheduled.
             while (from < Date)
             {
-                // Gather overtime and negate it.
+                // Gather overtime.
                 var daily = GetRemainingTime(from.DayOfWeek);
-                overtime = overtime.Add(daily);
+                // Daily remaining time is negative if overtime is positive.
+                overtime = overtime.Subtract(daily);
                 _flex_time[from.DayOfWeek] = daily;
                 from = from.AddDays(1);
             }
-            overtime = overtime.Negate();
+            
             int daysleft = (max_date - from).Days - 1;
+            // Subtract count of future days already at quota.
+            for (var futureday = Date; futureday.DayOfWeek != DayOfWeek.Saturday; futureday = futureday.AddDays(1))
+            {
+                if (GetRemainingTime(futureday.DayOfWeek).Ticks <= 0)
+                {
+                    daysleft--;
+                }
+            }
+
             var flextime = new TimeSpan(overtime.Ticks / daysleft);
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.
-                var start = GetEndTime(from.DayOfWeek) ?? from;
-                _flex_time[from.DayOfWeek] = flextime;
+                if (GetRemainingTime(from.DayOfWeek).Ticks > 0)
+                {
+                    _flex_time[from.DayOfWeek] = flextime;
+                }
                 from = from.AddDays(1);
             }
         }
