@@ -399,6 +399,16 @@ namespace AssimilationSoftware.TimeKeeper.Core
             _flex_project = project;
             ClearFlexTime();
 
+            int daysleft = 0;
+            // Subtract count of future days already at quota.
+            for (var futureday = Date; futureday <= max_date; futureday = futureday.AddDays(1))
+            {
+                if (GetRemainingTime(futureday.DayOfWeek).Ticks > 0)
+                {
+                    daysleft++;
+                }
+            }
+
             DateTime from = min_date;
             TimeSpan overtime = new TimeSpan();
             // Gather distributable overtime and count days left.
@@ -413,16 +423,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 from = from.AddDays(1);
             }
             
-            int daysleft = (max_date - from).Days - 1;
-            // Subtract count of future days already at quota.
-            for (var futureday = Date; futureday <= max_date; futureday = futureday.AddDays(1))
-            {
-                if (GetRemainingTime(futureday.DayOfWeek).Ticks <= 0)
-                {
-                    daysleft--;
-                }
-            }
-
             var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysleft, 1));
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
