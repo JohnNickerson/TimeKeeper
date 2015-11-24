@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.IO;
-using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
-using AssimilationSoftware.PimData.Model;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
 

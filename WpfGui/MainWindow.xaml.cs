@@ -1,18 +1,14 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
-using AssimilationSoftware.PimData;
 using AssimilationSoftware.TimeKeeper.Properties;
 using System.Diagnostics;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
-using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.PimData.Mappers;
+using AssimilationSoftware.PimData.Model;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -103,11 +99,12 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 if (endNowButton.IsChecked.Value)
                 {
-                    ((ViewModel)this.DataContext).EndTime = DateTime.Now;
+                    DataModel.EndTime = DateTime.Now;
                 }
+                // Problem: Over time, this causes the gap between the times to lengthen.
                 if (pausebutton.IsChecked.Value)
                 {
-                    ((ViewModel)this.DataContext).StartTime = ((ViewModel)this.DataContext).StartTime + new TimeSpan(0, 0, 1);
+                    DataModel.StartTime = DataModel.StartTime + new TimeSpan(0, 0, 1);
                 }
             }
             else
