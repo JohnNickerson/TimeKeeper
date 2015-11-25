@@ -6,6 +6,7 @@ using System.IO;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.Cuneiform;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -228,7 +229,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         alltimes.SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -238,45 +239,48 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
                         if (monthdata.Count() > 0)
                         {
-                            var lentag = (from i in monthdata select i.Ticket.Length).Max() + 2;
-                            var lenamt = 8;
+                            var tab = new Table();
+                            tab.Columns.Add(new Column { Heading = "Project" });
 
                             // Header row.
-                            Console.Write("".PadLeft(lentag));
                             foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
                             {
-                                Console.Write(v.ToString().PadLeft(lenamt));
+                                tab.Columns.Add(new Column { Heading = v.ToString(), Alignment = ColumnAlignment.Right });
                             }
-                            Console.WriteLine("Total".PadLeft(lenamt));
-                            Console.WriteLine();
+                            tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
                             foreach (var i in monthdata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
                             {
-                                Console.Write(i.PadRight(lentag));
+                                var projRow = new Row();
+                                projRow.Data.Add(i);
                                 foreach (var v in monthdata.Select(k => k.Week).Distinct())
                                 {
                                     var d = monthdata.Where(k => k.Ticket == i && k.Week == v).Select(k => k.Duration);
                                     if (d.Count() > 0)
                                     {
-                                        Console.Write(FormatLongTime(new TimeSpan(d.Sum()), lenamt));
+                                        projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum()), 0));
                                     }
                                     else
                                     {
-                                        Console.Write("-".PadLeft(lenamt));
+                                        projRow.Data.Add("-");
                                     }
                                 }
-                                Console.WriteLine(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), lenamt));
+                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), 0));
+                                tab.Rows.Add(projRow);
                             }
 
                             // Total row.
-                            Console.WriteLine();
-                            Console.Write("Total".PadRight(lentag));
+                            tab.Rows.Add(new Row());
+                            var totalrow = new Row();
+                            totalrow.Data.Add("Total");
                             foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
                             {
-                                Console.Write(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum()), lenamt));
+                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum()), 0));
                             }
-                            Console.WriteLine(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum()), lenamt));
+                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum()), 0));
+                            tab.Rows.Add(totalrow);
+                            Console.WriteLine(tab.ToDisplayString());
                         }
                         else
                         {
@@ -295,49 +299,52 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         alltimes.SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month-1)/3) +1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
-                            var lentag = (from i in yeardata select i.Ticket.Length).Max() + 2;
-                            var lenamt = 8;
-
+                            var tab = new Table { Columns=new List<Column> {
+                                new Column { Heading="Project" }
+                            } };
                             // Header row.
-                            Console.Write("".PadLeft(lentag));
-                            foreach (var v in (from i in yeardata select i.Month).Distinct().OrderBy(i => i))
+                            foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                Console.Write(v.ToString().PadLeft(lenamt));
+                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment= ColumnAlignment.Right });
                             }
-                            Console.WriteLine("Total".PadLeft(lenamt));
-                            Console.WriteLine();
+                            tab.Columns.Add(new Column { Heading = "Total", Alignment= ColumnAlignment.Right });
 
                             // Table data.
                             foreach (var i in yeardata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
                             {
-                                Console.Write(i.PadRight(lentag));
-                                foreach (var v in yeardata.Select(k => k.Month).Distinct())
+                                var row = new Row();
+                                row.Data.Add(i);
+                                foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                                 {
-                                    var d = yeardata.Where(k => k.Ticket == i && k.Month == v).Select(k => k.Duration);
+                                    var d = yeardata.Where(k => k.Ticket == i && k.Quarter == v).Select(k => k.Duration);
                                     if (d.Count() > 0)
                                     {
-                                        Console.Write(FormatLongTime(new TimeSpan(d.Sum()), lenamt));
+                                        row.Data.Add(FormatLongTime(new TimeSpan(d.Sum()), 0));
                                     }
                                     else
                                     {
-                                        Console.Write("-".PadLeft(lenamt));
+                                        row.Data.Add("-");
                                     }
                                 }
-                                Console.WriteLine(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), lenamt));
+                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), 0));
+                                tab.Rows.Add(row);
                             }
 
                             // Total row.
-                            Console.WriteLine();
-                            Console.Write("Total".PadRight(lentag));
-                            foreach (var v in (from i in yeardata select i.Month).Distinct().OrderBy(i => i))
+                            tab.Rows.Add(new Row());
+                            var totalrow = new Row();
+                            totalrow.Data.Add("Total");
+                            foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                Console.Write(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Month == v).Select(k => k.Duration).Sum()), lenamt));
+                                totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()), 0));
                             }
-                            Console.WriteLine(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum()), lenamt));
+                            totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum()), 0));
+                            tab.Rows.Add(totalrow);
+                            Console.WriteLine(tab.ToDisplayString());
                         }
                         else
                         {

@@ -1,11 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.ComponentModel;
-using AssimilationSoftware.PimData;
-using AssimilationSoftware.PimData.Mappers;
-using System.IO;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.PimData.Interfaces;
 
