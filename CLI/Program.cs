@@ -140,26 +140,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             var startrow = new Row();
                             startrow.Data.Add("Start");
-                            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                            {
-                                startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
-                            }
-                            tab.Rows.Add(startrow);
 
                             var endrow = new Row();
                             endrow.Data.Add("End");
-                            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                            {
-                                endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
-                            }
-                            tab.Rows.Add(endrow);
 
                             var breakrow = new Row();
                             breakrow.Data.Add("Breaks");
                             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                             {
-                                breakrow.Data.Add(string.Format("{0}", FormatLongTime(alltimes.GetBreakTotal(day))));
+                                startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
+                                endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
+                                breakrow.Data.Add(FormatLongTime(alltimes.GetBreakTotal(day)));
                             }
+                            tab.Rows.Add(startrow);
+                            tab.Rows.Add(endrow);
                             tab.Rows.Add(breakrow);
                             tab.Rows.Add(new Row());
                         }
@@ -172,14 +166,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                                 {
                                     TimeSpan entry = alltimes.GetTime(day, project);
-                                    if (entry.Ticks == 0)
-                                    {
-                                        row.Data.Add("-");
-                                    }
-                                    else
-                                    {
-                                        row.Data.Add(FormatLongTime(entry));
-                                    }
+                                    row.Data.Add(FormatLongTime(entry));
                                 }
                                 TimeSpan projtotal = alltimes.GetTotal(project);
                                 row.Data.Add(FormatLongTime(projtotal));
@@ -192,14 +179,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             TimeSpan total = alltimes.GetTotal(day);
-                            if (total.Ticks == 0)
-                            {
-                                totalrow.Data.Add("-");
-                            }
-                            else
-                            {
-                                totalrow.Data.Add(FormatLongTime(total));
-                            }
+                            totalrow.Data.Add(FormatLongTime(total));
                         }
                         TimeSpan weektotal = alltimes.GetTotal();
                         totalrow.Data.Add(FormatLongTime(weektotal));
@@ -273,14 +253,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (var v in monthdata.Select(k => k.Week).Distinct())
                                 {
                                     var d = monthdata.Where(k => k.Ticket == i && k.Week == v).Select(k => k.Duration);
-                                    if (d.Count() > 0)
-                                    {
-                                        projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
-                                    }
-                                    else
-                                    {
-                                        projRow.Data.Add("-");
-                                    }
+                                    projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                 }
                                 projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(projRow);
@@ -337,14 +310,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                                 {
                                     var d = yeardata.Where(k => k.Ticket == i && k.Quarter == v).Select(k => k.Duration);
-                                    if (d.Count() > 0)
-                                    {
-                                        row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
-                                    }
-                                    else
-                                    {
-                                        row.Data.Add("-");
-                                    }
+                                    row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                 }
                                 row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(row);
