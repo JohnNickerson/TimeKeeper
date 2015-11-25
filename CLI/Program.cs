@@ -119,82 +119,95 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Better to encapsulate the LINQ from the Windows version.
 
                         // Use two tabs to start the line.
-                        Console.Write("\t");
-                        foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                        var tab = new Table
                         {
-                            Console.Write("\t{0}", day.ToString().Substring(0, 3));
+                            Columns = new List<Column>
+                        {
+                            new Column {Heading="Project" },
+                            new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Total", Alignment= ColumnAlignment.Right }
                         }
-                        Console.WriteLine("\tTotal");
+                        };
+
                         // Start times.
                         if (weeklyOptions.ShowStartAndEnd)
                         {
-                            Console.Write("Start:\t");
+                            var startrow = new Row();
+                            startrow.Data.Add("Start");
                             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                             {
-                                Console.Write("\t{0:HH:mm}", alltimes.GetStartTime(day));
+                                startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
                             }
-                            Console.WriteLine();
-                            Console.Write("End:\t");
+                            tab.Rows.Add(startrow);
+
+                            var endrow = new Row();
+                            endrow.Data.Add("End");
                             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                             {
-                                Console.Write("\t{0:HH:mm}", alltimes.GetEndTime(day));
+                                endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
                             }
-                            Console.WriteLine();
-                            Console.Write("Breaks:\t");
+                            tab.Rows.Add(endrow);
+
+                            var breakrow = new Row();
+                            breakrow.Data.Add("Breaks");
                             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                             {
-                                Console.Write("\t{0}", FormatLongTime(alltimes.GetBreakTotal(day), 1));
+                                breakrow.Data.Add(string.Format("{0}", FormatLongTime(alltimes.GetBreakTotal(day))));
                             }
-                            Console.WriteLine();
-                            Console.WriteLine();
+                            tab.Rows.Add(breakrow);
+                            tab.Rows.Add(new Row());
                         }
                         foreach (string project in alltimes.Projects)
                         {
+                            var row = new Row();
                             if (alltimes.GetTotal(project).Ticks > 0 || project.Equals(weeklyOptions.FlexOvertime))
                             {
-                                if (project.Length >= 8)
-                                {
-                                    Console.WriteLine("{0}", project);
-                                    Console.Write("\t\t");
-                                }
-                                else
-                                {
-                                    Console.Write("{0}\t\t", project);
-                                }
+                                row.Data.Add(project);
                                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                                 {
                                     TimeSpan entry = alltimes.GetTime(day, project);
                                     if (entry.Ticks == 0)
                                     {
-                                        Console.Write("-\t");
+                                        row.Data.Add("-");
                                     }
                                     else
                                     {
-                                        Console.Write("{0}\t", FormatLongTime(entry, 0));
+                                        row.Data.Add(FormatLongTime(entry));
                                     }
                                 }
                                 TimeSpan projtotal = alltimes.GetTotal(project);
-                                Console.WriteLine(FormatLongTime(projtotal, 1));
+                                row.Data.Add(FormatLongTime(projtotal));
+                                tab.Rows.Add(row);
                             }
                         }
-                        Console.WriteLine();
-                        Console.Write("Total\t\t");
+                        tab.Rows.Add(new Row());
+                        var totalrow = new Row();
+                        totalrow.Data.Add("Total");
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             TimeSpan total = alltimes.GetTotal(day);
                             if (total.Ticks == 0)
                             {
-                                Console.Write("-\t");
+                                totalrow.Data.Add("-");
                             }
                             else
                             {
-                                Console.Write("{0}\t", FormatLongTime(total, 0));
+                                totalrow.Data.Add(FormatLongTime(total));
                             }
                         }
                         TimeSpan weektotal = alltimes.GetTotal();
-                        Console.WriteLine(FormatLongTime(weektotal, 1));
+                        totalrow.Data.Add(FormatLongTime(weektotal));
+                        tab.Rows.Add(totalrow);
+
                         TimeSpan remain = alltimes.GetRemainingTime();
-                        Console.Write("Remaining\t");
+                        var remainrow = new Row();
+                        remainrow.Data.Add("Remaining");
                         DateTime friday = DateTime.Today;
                         while (friday.DayOfWeek != DayOfWeek.Friday) friday = friday.AddDays(1);
                         int daysremaining = (friday - DateTime.Today).Days + 1;
@@ -204,14 +217,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             DayOfWeek today = DateTime.Today.DayOfWeek;
                             if (IsWeekend(day))
                             {
-                                Console.Write("-\t");
+                                remainrow.Data.Add("-");
                             }
                             else
                             {
-                                Console.Write("{0}\t", FormatLongTime(alltimes.GetRemainingTime(day), 0));
+                                remainrow.Data.Add(FormatLongTime(alltimes.GetRemainingTime(day)));
                             }
                         }
-                        Console.WriteLine("{0}", FormatLongTime(remain, 1));
+                        remainrow.Data.Add(FormatLongTime(remain));
+                        tab.Rows.Add(remainrow);
+
+                        Console.WriteLine(tab.ToDisplayString());
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
                         {
@@ -259,14 +275,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                     var d = monthdata.Where(k => k.Ticket == i && k.Week == v).Select(k => k.Duration);
                                     if (d.Count() > 0)
                                     {
-                                        projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum()), 0));
+                                        projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                     }
                                     else
                                     {
                                         projRow.Data.Add("-");
                                     }
                                 }
-                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), 0));
+                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(projRow);
                             }
 
@@ -276,9 +292,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             totalrow.Data.Add("Total");
                             foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
                             {
-                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum()), 0));
+                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum())));
                             }
-                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum()), 0));
+                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum())));
                             tab.Rows.Add(totalrow);
                             Console.WriteLine(tab.ToDisplayString());
                         }
@@ -323,14 +339,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                     var d = yeardata.Where(k => k.Ticket == i && k.Quarter == v).Select(k => k.Duration);
                                     if (d.Count() > 0)
                                     {
-                                        row.Data.Add(FormatLongTime(new TimeSpan(d.Sum()), 0));
+                                        row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                     }
                                     else
                                     {
                                         row.Data.Add("-");
                                     }
                                 }
-                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum()), 0));
+                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(row);
                             }
 
@@ -340,9 +356,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             totalrow.Data.Add("Total");
                             foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()), 0));
+                                totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum())));
                             }
-                            totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum()), 0));
+                            totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum())));
                             tab.Rows.Add(totalrow);
                             Console.WriteLine(tab.ToDisplayString());
                         }
@@ -392,7 +408,7 @@ options:
         /// When "pad" is false: h:mm (hours greater than 10 will be shown with two digits)
         /// When "pad" is true: hh:mm (first "h" will be a space if hours are less than 10)
         /// </returns>
-        static string FormatLongTime(TimeSpan time, int pad)
+        static string FormatLongTime(TimeSpan time)
         {
             StringBuilder result = new StringBuilder();
             if (time.Ticks == 0)
@@ -403,7 +419,7 @@ options:
                 {
                     result.Append("-");
                 }
-                else if (time.TotalHours < 10 && time.TotalHours > 0 && pad > 0)
+                else if (time.TotalHours < 10 && time.TotalHours > 0)
                 {
                     result.Append(" ");
                 }
@@ -413,7 +429,7 @@ options:
                 else
                     result.AppendFormat("{0:0}:{1:00}", abs.Hours + 24 * abs.Days, abs.Minutes);
             }
-            return result.ToString().PadLeft(pad);
+            return result.ToString();
         }
 
         /// <summary>
