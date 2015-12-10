@@ -33,10 +33,8 @@ namespace AssimilationSoftware.Cuneiform
             {
                 case ColumnAlignment.Left:
                     return value.PadRight(maxwidth).Substring(0, maxwidth);
-                    break;
                 case ColumnAlignment.Right:
                     return value.PadLeft(maxwidth).Substring(Math.Max(0, value.Length - maxwidth), maxwidth);
-                    break;
                 case ColumnAlignment.Centre:
                     // A tricky one.
                     while (value.Length < maxwidth)
@@ -44,7 +42,6 @@ namespace AssimilationSoftware.Cuneiform
                         value = string.Format(" {0} ", value);
                     }
                     return value.Substring(0, maxwidth);
-                    break;
                 default:
                     return value;
             }

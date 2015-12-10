@@ -1,4 +1,5 @@
-﻿using CommandLine;
+﻿using AssimilationSoftware.TimeKeeper.CLI.Options;
+using CommandLine;
 using CommandLine.Text;
 using System;
 using System.Collections.Generic;
@@ -6,9 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AssimilationSoftware.TimeKeeper.CLI
+namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
-    public class Options
+    public class Verbs
     {
         #region Commands
         [VerbOption("configure", HelpText = "Reconfigure the input file location")]
@@ -19,6 +20,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         [VerbOption("monthly", HelpText = "Generate a monthly report")]
         public MonthlySubOptions MonthlyVerb { get; set; }
+
+        [VerbOption("quarterly", HelpText = "Generate a quarterly report")]
+        public QuarterlyOptions QuarterlyVerb { get; set; }
 
         [VerbOption("yearly", HelpText = "Generate a yearly report")]
         public YearlySubOptions YearlyVerb { get; set; }

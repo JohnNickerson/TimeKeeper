@@ -36,17 +36,18 @@ namespace AssimilationSoftware.TimeKeeper
                 duration = new TimeSpan(Math.Abs(duration.Ticks));
                 summary.Append("-");
             }
-            if (duration.TotalDays >= 7)
-            {
-                // wks + days
-                summary.AppendFormat("{0}w {1}d", Math.Floor(duration.TotalDays / 7), duration.Days % 7);
-            }
-            else if (duration.TotalDays >= 1)
-            {
-                // days + hrs
-                summary.AppendFormat("{0}d {1}h", Math.Floor(duration.TotalDays), duration.Hours);
-            }
-            else if (duration.TotalHours >= 1)
+            //if (duration.TotalDays >= 7)
+            //{
+            //    // wks + days
+            //    summary.AppendFormat("{0}w {1}d", Math.Floor(duration.TotalDays / 7), duration.Days % 7);
+            //}
+            //else if (duration.TotalDays >= 1)
+            //{
+            //    // days + hrs
+            //    summary.AppendFormat("{0}d {1}h", Math.Floor(duration.TotalDays), duration.Hours);
+            //}
+            //else
+            if (duration.TotalHours >= 1)
             {
                 // hours + mins
                 summary.AppendFormat("{0}h {1}m", Math.Floor(duration.TotalHours), duration.Minutes);

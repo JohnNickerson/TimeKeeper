@@ -7,6 +7,8 @@ using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.Cuneiform;
+using AssimilationSoftware.TimeKeeper.CLI.Options;
+using AssimilationSoftware.TimeKeeper.CLI.Views;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -18,7 +20,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             string argverb = string.Empty;
             GeneralOptions argsubs = null;
-            var options = new Options();
+            var options = new Verbs();
             if (!CommandLine.Parser.Default.ParseArguments(args, options,
                 (verb, subOptions) =>
                 {
@@ -276,6 +278,19 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             Console.WriteLine("No data to summarise.");
                         }
                         #endregion
+                    }
+                    break;
+                case "quarterly":
+                    {
+                        ViewModel vm = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        QuarterlyOptions qo = (QuarterlyOptions)argsubs;
+                        var qv = new QuarterlyView
+                        {
+                            Year = qo.Year,
+                            Quarter = qo.Quarter,
+                            VM = vm
+                        };
+                        qv.Run();
                     }
                     break;
                 case "yearly":
