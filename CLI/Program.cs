@@ -9,6 +9,8 @@ using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.TimeKeeper.CLI.Options;
 using AssimilationSoftware.TimeKeeper.CLI.Views;
+using AssimilationSoftware.PimData.Mappers;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -59,6 +61,59 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 case "help":
                     Console.WriteLine(options.GetUsage("configure"));
+                    break;
+                case "flex":
+                    {
+                        var flexOptions = (FlexOptions)argsubs;
+                        // Don't count this week. The end of last week is "one".
+                        var endDay = DateTime.Today;
+                        while (endDay.DayOfWeek != DayOfWeek.Friday)
+                        {
+                            endDay = endDay.AddDays(-1);
+                        }
+                        var startday = endDay.AddDays(-7);
+                        ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, dayhours.ToArray());
+                        alltimes.Refresh();
+                        var targetTotal = new TimeSpan(flexOptions.WeeklyHours, 0, 0);
+                        var diffTotal = new TimeSpan(flexOptions.AdjustmentHours, 0, 0);
+                        Table t = new Table
+                        {
+                            Columns = new List<Column>
+                            {
+                                new Column { Heading = "Date", Format = "dd/MM/yyyy" },
+                                new Column { Heading = "Hours"},
+                                new Column { Heading = "Overtime" }
+                            }
+                        };
+
+                        for (int wks = 0; wks < flexOptions.Weeks; wks++)
+                        {
+                            // Fix the total.
+                            alltimes.SearchSpecification = new MinDateSpecification(startday).And(new MaxDateSpecification(endDay));
+                            var wktot = new TimeSpan(alltimes.SearchResults.Sum(log => log.Duration.Ticks));
+                            diffTotal = diffTotal + wktot - targetTotal;
+                            t.Rows.Add(new Row
+                            {
+                                Data = new List<object>
+                            {
+                                startday,
+                                FormatLongTime(wktot),
+                                FormatLongTime(wktot - targetTotal)
+                            }
+                            });
+                            startday = startday.AddDays(-7);
+                            endDay = endDay.AddDays(-7);
+                        }
+                        // The Big Show - total for all weeks.
+                        t.Rows.Add(new Row());
+                        if (flexOptions.AdjustmentHours != 0)
+                        {
+                            t.Rows.Add(new Row("Leave", FormatLongTime(new TimeSpan(flexOptions.AdjustmentHours, 0, 0))));
+                        }
+                        t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(diffTotal)));
+
+                        Console.WriteLine(t.ToDisplayString());
+                    }
                     break;
                 case "weekly":
                     {
@@ -230,10 +285,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
-                        alltimes.SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
-                        alltimes.SearchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
+                        var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
+                        var SearchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
+                        alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
-                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, c.WeekNumber }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (monthdata.Count() > 0)
                         {
@@ -293,14 +349,27 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         qv.Run();
                     }
                     break;
+                case "search":
+                    {
+                        ViewModel vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile));
+                        SearchOptions so = (SearchOptions)argsubs;
+                        var sv = new SearchView
+                        {
+                            Search = so.SearchSpecification,
+                            Model = vm
+                        };
+                        sv.Run();
+                    }
+                    break;
                 case "yearly":
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
                         ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
                         alltimes.Refresh();
-                        alltimes.SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
-                        alltimes.SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
+                        var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
+                        var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
+                        alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
                         var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month-1)/3) +1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });

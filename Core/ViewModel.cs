@@ -4,6 +4,7 @@ using System.Linq;
 using System.ComponentModel;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -35,14 +36,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
         protected string _flex_project;
 
         protected DateTime? _end_today;
-        
+
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
         #endregion
 
         #region Events
         public event PropertyChangedEventHandler PropertyChanged;
         private TimeLogEntry currentPeriod;
-        
+
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
             if (PropertyChanged != null)
@@ -418,7 +419,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 _flex_time[from.DayOfWeek] = daily;
                 from = from.AddDays(1);
             }
-            
+
             var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysleft, 1));
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
@@ -646,15 +647,17 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public int Lunch { get; set; }
         #endregion
 
-        public DateTime SearchStartDate { get; set; }
-
-        public DateTime SearchEndDate { get; set; }
+        public ISearchSpecification<TimeLogEntry> SearchSpecification { get; set; }
 
         public TimeLogEntry[] SearchResults
         {
             get
             {
-                return (from i in _pastEntries where i.StartTime >= SearchStartDate && i.EndTime <= SearchEndDate select i).ToArray();
+                if (SearchSpecification == null)
+                {
+                    SearchSpecification = new TrueSpecification<TimeLogEntry>();
+                }
+                return _pastEntries.Where(t => SearchSpecification.IsSatisfiedBy(t)).ToArray();
             }
         }
     }

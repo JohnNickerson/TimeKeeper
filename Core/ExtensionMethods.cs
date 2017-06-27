@@ -22,5 +22,15 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
             return result;
         }
+
+        public static int WeekNumber(this DateTime date)
+        {
+            // Add the number of days in the first week of the year.
+            var jan1 = (int)(new DateTime(date.Year, 1, 1).DayOfWeek);
+            // jan1.DayOfWeek if Sunday = 0.
+            var week0days = (8 - jan1) % 7;
+            return (date.DayOfYear + week0days) / 7;
+        }
+
     }
 }

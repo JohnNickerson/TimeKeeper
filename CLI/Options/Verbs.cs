@@ -26,6 +26,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [VerbOption("yearly", HelpText = "Generate a yearly report")]
         public YearlySubOptions YearlyVerb { get; set; }
+
+        [VerbOption("search", HelpText = "Searches the time log.")]
+        public SearchOptions SearchVerb { get; set; }
+
+        [VerbOption("flex", HelpText = "Summarises a number of previous weeks' over and undertime, with total.")]
+        public FlexOptions FlexVerb { get; set; }
         #endregion
 
 

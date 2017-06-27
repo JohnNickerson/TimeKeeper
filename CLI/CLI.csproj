@@ -80,7 +80,9 @@
     <Compile Include="Cuneiform\Column.cs" />
     <Compile Include="Cuneiform\Row.cs" />
     <Compile Include="Cuneiform\Table.cs" />
+    <Compile Include="Options\FlexOptions.cs" />
     <Compile Include="Options\MonthlySubOptions.cs" />
+    <Compile Include="Options\SearchOptions.cs" />
     <Compile Include="Options\Verbs.cs" />
     <Compile Include="Options\QuarterlyOptions.cs" />
     <Compile Include="Program.cs" />
@@ -92,6 +94,7 @@
     </Compile>
     <Compile Include="Options\YearlySubOptions.cs" />
     <Compile Include="Views\QuarterlyView.cs" />
+    <Compile Include="Views\SearchView.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config">

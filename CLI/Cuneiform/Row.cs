@@ -12,6 +12,11 @@ namespace AssimilationSoftware.Cuneiform
             Data = new List<object>();
         }
 
+        public Row(params object[] dat) : this()
+        {
+            Data.AddRange(dat);
+        }
+
         public bool Numbered { get; set; }
         public List<object> Data { get; set; }
 

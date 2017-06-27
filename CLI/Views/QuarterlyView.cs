@@ -1,5 +1,6 @@
 ﻿using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,8 +23,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             var startdate = new DateTime(Year == 0 ? DateTime.Now.Year : Year, startmonth, 1);
             var enddate = startdate.AddMonths(3).AddDays(-1);
             VM.Refresh();
-            VM.SearchStartDate = startdate;
-            VM.SearchEndDate = enddate;
+            var SearchStartDate = startdate;
+            var SearchEndDate = enddate;
+            VM.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
             // Pivot the data by month.
             var quarterdata = VM.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
