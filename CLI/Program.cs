@@ -64,6 +64,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "flex":
                     {
+                        #region Famous Fantastic Flex Report
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today;
@@ -80,9 +81,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             Columns = new List<Column>
                             {
-                                new Column { Heading = "Date", Format = "dd/MM/yyyy" },
+                                new Column { Heading = "Start Date", Format = "dd/MM/yyyy" },
                                 new Column { Heading = "Hours"},
-                                new Column { Heading = "Overtime" }
+                                new Column { Heading = "Overtime", Alignment = ColumnAlignment.Right }
                             }
                         };
 
@@ -113,6 +114,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(diffTotal)));
 
                         Console.WriteLine(t.ToDisplayString());
+                        #endregion
                     }
                     break;
                 case "weekly":
@@ -286,7 +288,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
+                        // Include the full week from the beginning of the month.
+                        while (SearchStartDate.WeekNumber() == SearchStartDate.AddDays(-1).WeekNumber())
+                        {
+                            SearchStartDate = SearchStartDate.AddDays(-1);
+                        }
                         var SearchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
+                        // And include the full final week, too.
+                        while (SearchEndDate.WeekNumber() == SearchEndDate.AddDays(1).WeekNumber())
+                        {
+                            SearchEndDate = SearchEndDate.AddDays(1);
+                        }
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { Ticket = g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
