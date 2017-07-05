@@ -68,7 +68,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today;
-                        while (endDay.DayOfWeek != DayOfWeek.Friday)
+                        while (endDay.DayOfWeek != DayOfWeek.Sunday)
                         {
                             endDay = endDay.AddDays(-1);
                         }
@@ -81,7 +81,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             Columns = new List<Column>
                             {
-                                new Column { Heading = "Start Date", Format = "dd/MM/yyyy" },
+                                new Column { Heading = "Week Ending", Format = "dd/MM/yyyy" },
                                 new Column { Heading = "Hours"},
                                 new Column { Heading = "Overtime", Alignment = ColumnAlignment.Right }
                             }
@@ -97,7 +97,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             {
                                 Data = new List<object>
                             {
-                                startday,
+                                endDay,
                                 FormatLongTime(wktot),
                                 FormatLongTime(wktot - targetTotal)
                             }
