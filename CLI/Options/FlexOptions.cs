@@ -13,9 +13,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         public int Weeks { get; set; }
 
         [Option('h', "hours", HelpText = "The total number of expected hours per week.", DefaultValue = 40)]
-        public int WeeklyHours { get; set; }
+        public double WeeklyHours { get; set; }
 
         [Option("leave", HelpText = "The number of leave hours taken over the given time.", DefaultValue = 0)]
-        public int AdjustmentHours { get; set; }
+        public double AdjustmentHours { get; set; }
     }
 }

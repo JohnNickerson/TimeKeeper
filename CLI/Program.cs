@@ -75,8 +75,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var startday = endDay.AddDays(-7);
                         ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, dayhours.ToArray());
                         alltimes.Refresh();
-                        var targetTotal = new TimeSpan(flexOptions.WeeklyHours, 0, 0);
-                        var diffTotal = new TimeSpan(flexOptions.AdjustmentHours, 0, 0);
+                        var targetTotal = new TimeSpan((long)(flexOptions.WeeklyHours * TimeSpan.TicksPerHour));
+                        var diffTotal = new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour));
                         Table t = new Table
                         {
                             Columns = new List<Column>
@@ -109,7 +109,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         t.Rows.Add(new Row());
                         if (flexOptions.AdjustmentHours != 0)
                         {
-                            t.Rows.Add(new Row("Leave", FormatLongTime(new TimeSpan(flexOptions.AdjustmentHours, 0, 0))));
+                            t.Rows.Add(new Row("Leave", FormatLongTime(new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour)))));
                         }
                         t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(diffTotal)));
 
