@@ -42,6 +42,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
                 {
                     result = result.And(new ProjectSpecification(Project));
                 }
+                if (!string.IsNullOrEmpty(Client))
+                {
+                    result = result.And(new ClientSpecification(Client));
+                }
+                if (!string.IsNullOrEmpty(Description))
+                {
+                    result = result.And(new DescriptionSpecification(Description));
+                }
                 return result;
             } }
     }

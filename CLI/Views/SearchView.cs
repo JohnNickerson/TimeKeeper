@@ -25,9 +25,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 Columns = new List<Column>
                 {
                     new Column { Heading="Date", Format="dd/MM/yyyy" },
-                    new Column {Heading="Client", MaxWidth=15 },
+                    new Column {Heading="Client" },
                     new Column {Heading="Project" },
-                    new Column {Heading ="Description", MaxWidth=20 },
+                    new Column {Heading ="Description" },
                     new Column {Heading="Time", Alignment= ColumnAlignment.Right }
                 }
             };
