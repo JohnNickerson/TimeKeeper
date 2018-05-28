@@ -92,7 +92,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="midweek">A date representing the target week.</param>
         public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek)
-            : this(mapper, midweek, new float[] { 0, 8, 8, 8, 8, 8, 0 })
+            : this(mapper, midweek, new float[] { 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0 })
         {
         }
 

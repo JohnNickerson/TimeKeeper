@@ -24,11 +24,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             ProjectTimes = new List<ProjectTime>();
             RequiredTime = new Dictionary<DayOfWeek, TimeSpan>();
             RequiredTime[DayOfWeek.Sunday] = new TimeSpan(0, 0, 0);
-            RequiredTime[DayOfWeek.Monday] = new TimeSpan(8, 0, 0);
-            RequiredTime[DayOfWeek.Tuesday] = new TimeSpan(8, 0, 0);
-            RequiredTime[DayOfWeek.Wednesday] = new TimeSpan(8, 0, 0);
-            RequiredTime[DayOfWeek.Thursday] = new TimeSpan(8, 0, 0);
-            RequiredTime[DayOfWeek.Friday] = new TimeSpan(8, 0, 0);
+            RequiredTime[DayOfWeek.Monday] = new TimeSpan(7, 30, 0);
+            RequiredTime[DayOfWeek.Tuesday] = new TimeSpan(7, 30, 0);
+            RequiredTime[DayOfWeek.Wednesday] = new TimeSpan(7, 30, 0);
+            RequiredTime[DayOfWeek.Thursday] = new TimeSpan(7, 30, 0);
+            RequiredTime[DayOfWeek.Friday] = new TimeSpan(7, 30, 0);
             RequiredTime[DayOfWeek.Saturday] = new TimeSpan(0, 0, 0);
         }
 

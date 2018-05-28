@@ -149,7 +149,7 @@ namespace UnitTests
             core.Date = nowish.AddDays(1);
             core.DistributeOvertime("testticket");
 
-            Assert.Equal(new TimeSpan(40, 0, 0), core.ExpectedTotal());
+            Assert.Equal(new TimeSpan(37, 30, 0), core.ExpectedTotal());
             Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowish.DayOfWeek));
             Assert.Equal(new TimeSpan(0, 0, 0), core.GetRemainingTime(nowish.DayOfWeek));
             Assert.Equal(new TimeSpan(7, 55, 0), core.GetRemainingTime(nowish.AddDays(1).DayOfWeek));
