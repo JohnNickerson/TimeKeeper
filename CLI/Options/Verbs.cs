@@ -12,7 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
     public class Verbs
     {
         #region Commands
-        [VerbOption("configure", HelpText = "Reconfigure the input file location")]
+        [VerbOption("init", HelpText = "Reconfigure the input file location")]
         public ConfigureSubOptions ConfigureVerb { get; set; }
 
         [VerbOption("weekly", HelpText = "Generate a weekly report")]
