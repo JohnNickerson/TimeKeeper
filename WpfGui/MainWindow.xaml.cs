@@ -9,6 +9,8 @@ using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.PimData.Model;
+using System.Linq;
+using System.Collections.Generic;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -81,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper
             DateTime endtime = DataModel.EndTime;
 
             //Save entry
-            //SaveEntry(starttime, lasttime, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
+            //SaveEntry(start time, last time, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
             DataModel.SaveEntry();
 
             // Re-enable the "Now" button.
@@ -114,7 +116,7 @@ namespace AssimilationSoftware.TimeKeeper
         }
 
         /// <summary>
-        /// Updates the timer Enabled status to match the "end now" checkbox.
+        /// Updates the timer Enabled status to match the "end now" check box.
         /// </summary>
         private void UpdateTimerStatus(object sender, EventArgs e)
         {
@@ -150,8 +152,8 @@ namespace AssimilationSoftware.TimeKeeper
             dlg.Title = "Time log file";
             dlg.CheckFileExists = false;
 
-            // Show open file dialog box
-            Nullable<bool> result = dlg.ShowDialog();
+            // Show open file dialogue box
+            bool? result = dlg.ShowDialog();
             if (result == true)
             {
                 Settings.Default.TimeLogFileName = dlg.FileName;
@@ -159,7 +161,13 @@ namespace AssimilationSoftware.TimeKeeper
             Settings.Default.Configured = true;
             Settings.Default.Save();
 
-            this.DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName));
+            var hours = new List<float>();
+            foreach (var d in Settings.Default.Hours)
+            {
+                hours.Add(float.Parse(d));
+            }
+
+            DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today, hours.ToArray());
             DataModel.Refresh();
         }
 
