@@ -76,6 +76,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var startday = endDay.AddDays(-7);
                         ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, dayhours.ToArray());
                         alltimes.Refresh();
+                        if (flexOptions.WeeklyHours == 0)
+                        {
+                            flexOptions.WeeklyHours = dayhours.Sum();
+                        }
                         var targetTotal = new TimeSpan((long)(flexOptions.WeeklyHours * TimeSpan.TicksPerHour));
                         var diffTotal = new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour));
                         Table t = new Table
