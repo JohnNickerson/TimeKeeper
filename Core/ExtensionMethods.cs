@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AssimilationSoftware.TimeKeeper.Core.Model;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -32,5 +33,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return (date.DayOfYear + week0days) / 7;
         }
 
+        public static string[] ToCsv(this Holiday item)
+        {
+            return new string[]
+            {
+                string.Format("{0:yyyy-MM-dd},{1},{2}", item.Date.Date, item.Title, item.ID)
+            };
+        }
     }
 }

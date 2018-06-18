@@ -15,6 +15,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [VerbOption("init", HelpText = "Reconfigure the input file location")]
         public ConfigureSubOptions ConfigureVerb { get; set; }
 
+        [VerbOption("add-holiday", HelpText = "Adds a new holiday to the list")]
+        public AddHolidayOptions AddHolidayVerb { get; set; }
+
         [VerbOption("weekly", HelpText = "Generate a weekly report")]
         public WeeklySubOptions WeeklyVerb { get; set; }
 
@@ -53,6 +56,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
     {
         [Option('f', "file", Required = true, HelpText = "The location of the data file.")]
         public string FileName { get; set; }
+
+        [Option('h', "holidays", Required = true, HelpText = "The location of the holiday data file.")]
+        public string HolidaysFileName { get; set; }
     }
 
     public class WeeklySubOptions : GeneralOptions

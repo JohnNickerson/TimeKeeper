@@ -80,6 +80,7 @@
     <Compile Include="Cuneiform\Column.cs" />
     <Compile Include="Cuneiform\Row.cs" />
     <Compile Include="Cuneiform\Table.cs" />
+    <Compile Include="Options\AddHolidayOptions.cs" />
     <Compile Include="Options\FlexOptions.cs" />
     <Compile Include="Options\MonthlySubOptions.cs" />
     <Compile Include="Options\SearchOptions.cs" />

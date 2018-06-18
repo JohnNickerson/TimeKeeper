@@ -11,6 +11,8 @@ using AssimilationSoftware.TimeKeeper.CLI.Options;
 using AssimilationSoftware.TimeKeeper.CLI.Views;
 using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.TimeKeeper.Core.Search;
+using AssimilationSoftware.TimeKeeper.Core.Model;
+using AssimilationSoftware.TimeKeeper.Core.DAL;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -39,6 +41,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 {
                     var configOptions = argsubs as ConfigureSubOptions;
                     Settings.Default.LocalFile = configOptions.FileName;
+                    Settings.Default.HolidayFile = configOptions.HolidaysFileName;
                 }
                 else
                 {
@@ -62,6 +65,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 case "help":
                     Console.WriteLine(options.GetUsage("init"));
+                    break;
+                case "add-holiday":
+                    {
+                        var addHolOpts = argsubs as AddHolidayOptions;
+                        // Write a new holiday record (or records) to the holidays list.
+                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+                        for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
+                        {
+                            holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
+                        }
+                    }
                     break;
                 case "flex":
                     {

@@ -46,8 +46,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DAL\HolidaysCsvMapper.cs" />
     <Compile Include="DayTimesRow.cs" />
     <Compile Include="ExtensionMethods.cs" />
+    <Compile Include="Model\Holiday.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Search\AndSpecification.cs" />
     <Compile Include="Search\ClientSpecification.cs" />

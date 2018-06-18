@@ -103,5 +103,17 @@ namespace AssimilationSoftware.TimeKeeper.Properties {
                 this["Hours"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("{Dropbox}\\Work\\holidays.csv")]
+        public string HolidaysFile {
+            get {
+                return ((string)(this["HolidaysFile"]));
+            }
+            set {
+                this["HolidaysFile"] = value;
+            }
+        }
     }
 }
