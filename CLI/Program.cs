@@ -77,6 +77,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                     }
                     break;
+                case "search-holidays":
+                    {
+                        var schHolOpts = argsubs as SearchHolidayOptions;
+                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+                        var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
+                        foreach (var h in results)
+                        {
+                            Console.WriteLine("{0:yyyy-MM-dd}\t{1}", h.Date, h.Title);
+                        }
+                    }
+                    break;
                 case "flex":
                     {
                         #region Famous Fantastic Flex Report
