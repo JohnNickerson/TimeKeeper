@@ -18,6 +18,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [VerbOption("add-holiday", HelpText = "Adds a new holiday to the list")]
         public AddHolidayOptions AddHolidayVerb { get; set; }
 
+        [VerbOption("del-holiday", HelpText = "Removes a holiday from the list")]
+        public DeleteHolidayOptions DeleteHolidayVerb { get; set; }
+
         [VerbOption("search-holidays", HelpText = "Search the list of holidays")]
         public SearchHolidayOptions SearchHolidayVerb { get; set; }
 

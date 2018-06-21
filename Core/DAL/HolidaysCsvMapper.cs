@@ -33,6 +33,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public IEnumerable<Holiday> LoadAll()
         {
+            if (!File.Exists(_filename)) yield break;
             var skip1 = true;
             foreach (var lin in File.ReadAllLines(_filename))
             {
@@ -52,6 +53,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                     };
                 }
             }
+        }
+
+        public void Delete(string iD)
+        {
+            var allhols = LoadAll().Where(h => !h.ID.ToString().ToLower().StartsWith(iD));
+            SaveAll(allhols);
+        }
+
+        private void SaveAll(IEnumerable<Holiday> allhols)
+        {
+            StringBuilder contents = new StringBuilder();
+            contents.AppendLine("Date,Name,ID");
+            foreach (var h in allhols)
+            {
+                contents.AppendLine(string.Join(",", h.ToCsv()));
+            }
+            File.WriteAllText(_filename, contents.ToString());
         }
     }
 }

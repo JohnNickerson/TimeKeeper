@@ -25,6 +25,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             string argverb = string.Empty;
             GeneralOptions argsubs = null;
             var options = new Verbs();
+			// 1. If asking for help or command parsing fails, show help.
             if (!CommandLine.Parser.Default.ParseArguments(args, options,
                 (verb, subOptions) =>
                 {
@@ -35,25 +36,27 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Environment.Exit(CommandLine.Parser.DefaultExitCodeFail);
             }
 
-            if (!Settings.Default.Configured || argverb == "init")
+			// 2. If initialising, process that command.
+            if (argverb == "init")
             {
-                if (argsubs is ConfigureSubOptions)
-                {
-                    var configOptions = argsubs as ConfigureSubOptions;
-                    Settings.Default.LocalFile = configOptions.FileName;
-                    Settings.Default.HolidayFile = configOptions.HolidaysFileName;
-                }
-                else
-                {
-                    Console.WriteLine("Please use the 'init' command to configure first.");
-                    return;
-                }
+				var configOptions = argsubs as ConfigureSubOptions;
+				Settings.Default.LocalFile = configOptions.FileName;
+				Settings.Default.HolidayFile = configOptions.HolidaysFileName;
 
                 Console.WriteLine();
                 Settings.Default.Configured = true;
                 Settings.Default.Save();
                 return;
             }
+			
+			// 3. If not configured at this point, ask for configuration first.
+			else if (!Settings.Default.Configured)
+			{
+				Console.WriteLine("Please use the 'init' command to configure first.");
+				return;
+			}
+			
+			// 4. Read configuration and process command.
             string[] hourstrings = System.Configuration.ConfigurationManager.AppSettings["hours"].Split(';', ',');
             List<float> dayhours = new List<float>();
             foreach (string hour in hourstrings)
@@ -63,9 +66,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             switch (argverb)
             {
-                case "help":
-                    Console.WriteLine(options.GetUsage("init"));
-                    break;
                 case "add-holiday":
                     {
                         var addHolOpts = argsubs as AddHolidayOptions;
@@ -77,6 +77,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                     }
                     break;
+				case "del-holiday":
+					{
+						var delHolOpts = argsubs as DeleteHolidayOptions;
+						// Remove the holiday with the given ID.
+						var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+						holmapper.Delete(delHolOpts.ID);
+					}
+					break;
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
@@ -84,7 +92,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
                         foreach (var h in results)
                         {
-                            Console.WriteLine("{0:yyyy-MM-dd}\t{1}", h.Date, h.Title);
+                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0,8));
                         }
                     }
                     break;
