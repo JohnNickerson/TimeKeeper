@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.IO;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
@@ -12,7 +11,6 @@ using AssimilationSoftware.TimeKeeper.CLI.Views;
 using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-using AssimilationSoftware.TimeKeeper.Core.DAL;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -70,25 +68,31 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         var addHolOpts = argsubs as AddHolidayOptions;
                         // Write a new holiday record (or records) to the holidays list.
-                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
                         for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                         {
+							// TODO: Avoid adding two holidays for the same day.
                             holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
                         }
                     }
                     break;
 				case "del-holiday":
-					{
-						var delHolOpts = argsubs as DeleteHolidayOptions;
-						// Remove the holiday with the given ID.
-						var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
-						holmapper.Delete(delHolOpts.ID);
-					}
+                    {
+                        var delHolOpts = argsubs as DeleteHolidayOptions;
+                        // Remove the holiday with the given ID.
+                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
+                        var found = holmapper.LoadAll().Where(h => h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower()));
+                        if (found.Count() == 1)
+                        {
+                            holmapper.Delete(found.First());
+                        }
+                    }
 					break;
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
-                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
+						// TODO: Search specification.
                         var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
                         foreach (var h in results)
                         {
