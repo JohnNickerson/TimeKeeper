@@ -5,10 +5,11 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using AssimilationSoftware.PimData.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
-    public class HolidaysCsvMapper
+    public class HolidaysCsvMapper : AssimilationSoftware.PimData.Interfaces.IPimDataMapper<Holiday>
     {
         private string _filename;
 
@@ -17,10 +18,25 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             _filename = file;
         }
 
+        List<Holiday> IPimDataMapper<Holiday>.LoadAll()
+        {
+            return LoadAll().ToList();
+        }
+
         public void Save(Holiday item)
         {
             EnsureFile();
             File.AppendAllLines(_filename, item.ToCsv());
+        }
+
+        public void SaveAll(List<Holiday> items)
+        {
+            SaveAll(items.ToArray());
+        }
+
+        public void Delete(Holiday item)
+        {
+            Delete(item.ID.ToString());
         }
 
         private void EnsureFile()
@@ -29,6 +45,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 File.AppendAllLines(_filename, new string[] { "Date,Name,ID" });
             }
+        }
+
+        public Holiday Load(Guid id)
+        {
+            return LoadAll().FirstOrDefault(h => h.ID == id);
         }
 
         public IEnumerable<Holiday> LoadAll()

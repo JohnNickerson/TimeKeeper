@@ -49,7 +49,7 @@
                 <MenuItem Header="E_xit" Name="exitCommand" Command="Close" />
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Set file location" Name="editPrefsCommand" Command="w:Command.Preferences" />
+                <MenuItem Header="_Options" Name="editPrefsCommand" Command="w:Command.Preferences" />
                 <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="w:Command.CopyTags" />
             </MenuItem>
             <MenuItem Header="_View">

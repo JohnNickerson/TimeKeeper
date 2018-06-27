@@ -63,6 +63,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 dayhours.Add(float.Parse(hour));
             }
+            var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+            var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
 
             switch (argverb)
             {
@@ -70,7 +72,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         var addHolOpts = argsubs as AddHolidayOptions;
                         // Write a new holiday record (or records) to the holidays list.
-                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
                         for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                         {
                             holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
@@ -81,14 +82,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 					{
 						var delHolOpts = argsubs as DeleteHolidayOptions;
 						// Remove the holiday with the given ID.
-						var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
 						holmapper.Delete(delHolOpts.ID);
 					}
 					break;
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
-                        var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
                         var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
                         foreach (var h in results)
                         {
@@ -107,7 +106,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             endDay = endDay.AddDays(-1);
                         }
                         var startday = endDay.AddDays(-7);
-                        ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec, dayhours.ToArray());
                         alltimes.Refresh();
                         if (flexOptions.WeeklyHours == 0)
                         {
@@ -171,7 +170,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         fraction = weeklyOptions.Decimal;
 
-                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, xpec, dayhours.ToArray());
 
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
@@ -322,7 +321,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -388,7 +387,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "quarterly":
                     {
-                        ViewModel vm = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel vm = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         QuarterlyOptions qo = (QuarterlyOptions)argsubs;
                         var qv = new QuarterlyView
                         {
@@ -401,7 +400,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "search":
                     {
-                        ViewModel vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile));
+                        ViewModel vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), xpec);
                         SearchOptions so = (SearchOptions)argsubs;
                         var sv = new SearchView
                         {
@@ -415,7 +414,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
-                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         alltimes.Refresh();
                         var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
                         var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
