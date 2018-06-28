@@ -57,6 +57,8 @@
     <Compile Include="Search\ClientSpecification.cs" />
     <Compile Include="Search\DescriptionSpecification.cs" />
     <Compile Include="Search\ExactPropertyValueSpecification.cs" />
+    <Compile Include="Search\HolidayDateRangeSpecification.cs" />
+    <Compile Include="Search\HolidayNameSpecification.cs" />
     <Compile Include="Search\ISearchSpecification.cs" />
     <Compile Include="Search\MaxDateSpecification.cs" />
     <Compile Include="Search\MinDateSpecification.cs" />

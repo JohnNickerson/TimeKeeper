@@ -13,6 +13,7 @@ using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
+using System.Diagnostics;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -88,7 +89,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
-                        var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
+                        var results = holmapper.LoadAll().Where(h => schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results)
                         {
                             Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0,8));
@@ -100,19 +101,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         #region Famous Fantastic Flex Report
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
-                        var endDay = DateTime.Today;
-                        while (endDay.DayOfWeek != DayOfWeek.Sunday)
-                        {
-                            endDay = endDay.AddDays(-1);
-                        }
+                        var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
                         var startday = endDay.AddDays(-7);
                         ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec, dayhours.ToArray());
                         alltimes.Refresh();
-                        if (flexOptions.WeeklyHours == 0)
-                        {
-                            flexOptions.WeeklyHours = dayhours.Sum();
-                        }
-                        var targetTotal = new TimeSpan((long)(flexOptions.WeeklyHours * TimeSpan.TicksPerHour));
                         var diffTotal = new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour));
                         Table t = new Table
                         {
@@ -129,6 +121,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             // Fix the total.
                             alltimes.SearchSpecification = new MinDateSpecification(startday).And(new MaxDateSpecification(endDay));
                             var wktot = new TimeSpan(alltimes.SearchResults.Sum(log => log.Duration.Ticks));
+							// Set targetTotal for this particular week, from the expected hours service.
+							var targetTotal = new TimeSpan((long)(xpec.GetExpectedHours(startday, endDay) * TimeSpan.TicksPerHour));
                             diffTotal = diffTotal + wktot - targetTotal;
                             t.Rows.Add(new Row
                             {

@@ -45,5 +45,15 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
             return GetExpectedHours(today);
         }
+		
+		public float GetExpectedHours(DateTime start, DateTime end)
+		{
+			float result = 0;
+			for (var d = start; d <= end; d = d.AddDays(1))
+			{
+				result += GetExpectedHours(d);
+			}
+			return result;
+		}
     }
 }

@@ -7,17 +7,17 @@ using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Search
 {
-    public class AndSpecification : ISearchSpecification<TimeLogEntry>
+    public class AndSpecification<T> : ISearchSpecification<T>
     {
-        private List<ISearchSpecification<TimeLogEntry>> _conditions;
+        private List<ISearchSpecification<T>> _conditions;
 
-        public AndSpecification(params ISearchSpecification<TimeLogEntry>[] conds)
+        public AndSpecification(params ISearchSpecification<T>[] conds)
         {
-            _conditions = new List<ISearchSpecification<TimeLogEntry>>();
+            _conditions = new List<ISearchSpecification<T>>();
             _conditions.AddRange(conds);
         }
 
-        public bool IsSatisfiedBy(TimeLogEntry b)
+        public bool IsSatisfiedBy(T b)
         {
             bool sat = true;
             foreach (var cond in _conditions)
