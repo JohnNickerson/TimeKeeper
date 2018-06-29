@@ -40,5 +40,29 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 string.Format("{0:yyyy-MM-dd},{1},{2}", item.Date.Date, item.Title, item.ID)
             };
         }
+
+        public static TimeSpan HoursToTimeSpan(this float f)
+        {
+            return new TimeSpan((long)f * TimeSpan.TicksPerHour);
+        }
+
+
+        public static DateTime GoBackTo(this DateTime date, DayOfWeek day)
+        {
+            while (date.DayOfWeek != day)
+            {
+                date = date.AddDays(-1);
+            }
+            return date;
+        }
+
+        public static DateTime GoForthTo(this DateTime date, DayOfWeek day)
+        {
+            while (date.DayOfWeek != day)
+            {
+                date = date.AddDays(1);
+            }
+            return date;
+        }
     }
 }

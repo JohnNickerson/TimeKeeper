@@ -5,6 +5,7 @@ using System.ComponentModel;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.PimData.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Search;
+using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -26,7 +27,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// The total time expected to work for each day.
         /// </summary>
+        [Obsolete("Use expected hours service.")]
         protected Dictionary<DayOfWeek, TimeSpan> _work_hours;
+
+        protected IExpectedHoursService _expectedHours;
 
         /// <summary>
         /// Flex hours to add to totals after queries.
@@ -63,7 +67,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper) : this(mapper, DateTime.Today)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHours) : this(mapper, DateTime.Today, expectedHours)
         {
             Refresh();
 
@@ -91,8 +95,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Creates a new timesheet for a week surrounding a given day.
         /// </summary>
         /// <param name="midweek">A date representing the target week.</param>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek)
-            : this(mapper, midweek, new float[] { 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0 })
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
+            : this(mapper, midweek, expectedHours, new float[] { 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0 })
         {
         }
 
@@ -101,7 +105,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
         /// <param name="dailyhours">Daily expected working times in decimal hours.</param>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, params float[] dailyhours)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours, params float[] dailyhours)
         {
             _model = new TimeLogEntry();
             _mapper = mapper;
@@ -112,19 +116,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
             min_date = midweek;
             max_date = midweek.AddDays(6);
-            _work_hours = new Dictionary<DayOfWeek, TimeSpan>();
+            _expectedHours = expectedHours;
             _flex_time = new Dictionary<DayOfWeek, TimeSpan>();
             DayOfWeek[] days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
             for (int i = 0; i < days.Length; i++)
             {
-                if (dailyhours.Length > i)
-                {
-                    _work_hours[days[i]] = new TimeSpan((int)dailyhours[i], (int)(60 * (dailyhours[i] - ((float)(int)dailyhours[i]))), 0);
-                }
-                else
-                {
-                    _work_hours[days[i]] = new TimeSpan(0, 0, 0);
-                }
                 _flex_time[days[i]] = new TimeSpan(0);
             }
             _pastEntries = new List<TimeLogEntry>();
@@ -194,12 +190,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Gets the total expected work hours for the week.
         /// </summary>
         /// <returns>A Timespan representing the full work week hours.</returns>
-        public TimeSpan ExpectedTotal()
+        public TimeSpan ExpectedTotal(DateTime start, DateTime end)
         {
             TimeSpan t = new TimeSpan();
-            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
+            for (var d = start.Date; d <= end.Date; d = d.AddDays(1))
             {
-                t = t.Add(_work_hours[d]);
+                var xp = _expectedHours.GetExpectedHours(d);
+                t = t.Add(xp.HoursToTimeSpan());
             }
             return t;
         }
@@ -211,7 +208,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public TimeSpan GetRemainingTime()
         {
             // Expected weekly total minus time worked.
-            return ExpectedTotal() - GetTotal();
+            return ExpectedTotal(Date.GoBackTo(DayOfWeek.Sunday), Date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
         }
 
         /// <summary>
@@ -243,16 +240,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             var projtime = from t in WeekTime where t.Ticket == project select t.Duration;
 
             return projtime.Sum();
-        }
-
-        /// <summary>
-        /// Sets the expected work hours for a given day.
-        /// </summary>
-        /// <param name="day">The day of the week whose expected hours to set.</param>
-        /// <param name="hours">The time expected for work that day.</param>
-        public void SetExpectedHours(DayOfWeek day, TimeSpan hours)
-        {
-            _work_hours[day] = hours;
         }
 
         /// <summary>
@@ -351,7 +338,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public TimeSpan GetRemainingTime(DayOfWeek day)
         {
             // Expected working time per day minus time worked.
-            return _work_hours[day] - GetTotal(day);
+            return _expectedHours.GetExpectedHours(Date, day).HoursToTimeSpan() - GetTotal(day);
         }
 
         /// <summary>

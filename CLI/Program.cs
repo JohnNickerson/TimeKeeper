@@ -11,7 +11,8 @@ using AssimilationSoftware.TimeKeeper.CLI.Views;
 using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-
+using AssimilationSoftware.TimeKeeper.Core.DAL;
+using System.Diagnostics;
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
     class Program
@@ -23,7 +24,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             string argverb = string.Empty;
             GeneralOptions argsubs = null;
             var options = new Verbs();
-			// 1. If asking for help or command parsing fails, show help.
+            // 1. If asking for help or command parsing fails, show help.
             if (!CommandLine.Parser.Default.ParseArguments(args, options,
                 (verb, subOptions) =>
                 {
@@ -34,33 +35,35 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Environment.Exit(CommandLine.Parser.DefaultExitCodeFail);
             }
 
-			// 2. If initialising, process that command.
+            // 2. If initialising, process that command.
             if (argverb == "init")
             {
-				var configOptions = argsubs as ConfigureSubOptions;
-				Settings.Default.LocalFile = configOptions.FileName;
-				Settings.Default.HolidayFile = configOptions.HolidaysFileName;
+                var configOptions = argsubs as ConfigureSubOptions;
+                Settings.Default.LocalFile = configOptions.FileName;
+                Settings.Default.HolidayFile = configOptions.HolidaysFileName;
 
                 Console.WriteLine();
                 Settings.Default.Configured = true;
                 Settings.Default.Save();
                 return;
             }
-			
-			// 3. If not configured at this point, ask for configuration first.
-			else if (!Settings.Default.Configured)
-			{
-				Console.WriteLine("Please use the 'init' command to configure first.");
-				return;
-			}
-			
-			// 4. Read configuration and process command.
+
+            // 3. If not configured at this point, ask for configuration first.
+            else if (!Settings.Default.Configured)
+            {
+                Console.WriteLine("Please use the 'init' command to configure first.");
+                return;
+            }
+
+            // 4. Read configuration and process command.
             string[] hourstrings = System.Configuration.ConfigurationManager.AppSettings["hours"].Split(';', ',');
             List<float> dayhours = new List<float>();
             foreach (string hour in hourstrings)
             {
                 dayhours.Add(float.Parse(hour));
             }
+            var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
+            var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
 
             switch (argverb)
             {
@@ -68,35 +71,31 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         var addHolOpts = argsubs as AddHolidayOptions;
                         // Write a new holiday record (or records) to the holidays list.
-                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
                         for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                         {
-							// TODO: Avoid adding two holidays for the same day.
+                            // TODO: Avoid adding two holidays for the same day.
                             holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
                         }
                     }
                     break;
-				case "del-holiday":
+                case "del-holiday":
                     {
                         var delHolOpts = argsubs as DeleteHolidayOptions;
                         // Remove the holiday with the given ID.
-                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
                         var found = holmapper.LoadAll().Where(h => h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower()));
                         if (found.Count() == 1)
                         {
                             holmapper.Delete(found.First());
                         }
                     }
-					break;
+                    break;
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
-                        var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
-						// TODO: Search specification.
-                        var results = holmapper.LoadAll().Where(h => h.Title.ToLower().Contains(schHolOpts.Name.ToLower()));
+                        var results = holmapper.LoadAll().Where(h => schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results)
                         {
-                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0,8));
+                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8));
                         }
                     }
                     break;
@@ -105,19 +104,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         #region Famous Fantastic Flex Report
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
-                        var endDay = DateTime.Today;
-                        while (endDay.DayOfWeek != DayOfWeek.Sunday)
-                        {
-                            endDay = endDay.AddDays(-1);
-                        }
+                        var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
                         var startday = endDay.AddDays(-7);
-                        ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec, dayhours.ToArray());
                         alltimes.Refresh();
-                        if (flexOptions.WeeklyHours == 0)
-                        {
-                            flexOptions.WeeklyHours = dayhours.Sum();
-                        }
-                        var targetTotal = new TimeSpan((long)(flexOptions.WeeklyHours * TimeSpan.TicksPerHour));
                         var diffTotal = new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour));
                         Table t = new Table
                         {
@@ -134,6 +124,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             // Fix the total.
                             alltimes.SearchSpecification = new MinDateSpecification(startday).And(new MaxDateSpecification(endDay));
                             var wktot = new TimeSpan(alltimes.SearchResults.Sum(log => log.Duration.Ticks));
+                            // Set targetTotal for this particular week, from the expected hours service.
+                            var targetTotal = new TimeSpan((long)(xpec.GetExpectedHours(startday, endDay) * TimeSpan.TicksPerHour));
                             diffTotal = diffTotal + wktot - targetTotal;
                             t.Rows.Add(new Row
                             {
@@ -175,7 +167,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         fraction = weeklyOptions.Decimal;
 
-                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, xpec, dayhours.ToArray());
 
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
@@ -326,7 +318,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -392,7 +384,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "quarterly":
                     {
-                        ViewModel vm = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel vm = new ViewModel(new PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         QuarterlyOptions qo = (QuarterlyOptions)argsubs;
                         var qv = new QuarterlyView
                         {
@@ -405,7 +397,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "search":
                     {
-                        ViewModel vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile));
+                        ViewModel vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), xpec);
                         SearchOptions so = (SearchOptions)argsubs;
                         var sv = new SearchView
                         {
@@ -419,26 +411,29 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
-                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, dayhours.ToArray());
+                        ViewModel alltimes = new ViewModel(new AssimilationSoftware.PimData.Mappers.TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec, dayhours.ToArray());
                         alltimes.Refresh();
                         var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
                         var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month-1)/3) +1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
-                            var tab = new Table { Columns=new List<Column> {
+                            var tab = new Table
+                            {
+                                Columns = new List<Column> {
                                 new Column { Heading="Project" }
-                            } };
+                            }
+                            };
                             // Header row.
                             foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment= ColumnAlignment.Right });
+                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment = ColumnAlignment.Right });
                             }
-                            tab.Columns.Add(new Column { Heading = "Total", Alignment= ColumnAlignment.Right });
+                            tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
                             foreach (var i in yeardata.Select(v => v.Ticket).OrderBy(v => v).Distinct())

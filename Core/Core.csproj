@@ -46,14 +46,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DAL\ExpectedHoursService.cs" />
     <Compile Include="DayTimesRow.cs" />
     <Compile Include="ExtensionMethods.cs" />
+    <Compile Include="Interfaces\IExpectedHoursService.cs" />
     <Compile Include="Model\Holiday.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Search\AndSpecification.cs" />
     <Compile Include="Search\ClientSpecification.cs" />
     <Compile Include="Search\DescriptionSpecification.cs" />
     <Compile Include="Search\ExactPropertyValueSpecification.cs" />
+    <Compile Include="Search\HolidayDateRangeSpecification.cs" />
+    <Compile Include="Search\HolidayNameSpecification.cs" />
     <Compile Include="Search\ISearchSpecification.cs" />
     <Compile Include="Search\MaxDateSpecification.cs" />
     <Compile Include="Search\MinDateSpecification.cs" />

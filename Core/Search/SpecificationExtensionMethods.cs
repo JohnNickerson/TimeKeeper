@@ -11,7 +11,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Search
     {
         public static ISearchSpecification<TimeLogEntry> And(this ISearchSpecification<TimeLogEntry> specOne, ISearchSpecification<TimeLogEntry> specTwo)
         {
-            return new AndSpecification(specOne, specTwo);
+            return new AndSpecification<TimeLogEntry>(specOne, specTwo);
         }
 
         public static ISearchSpecification<TimeLogEntry> Or(this ISearchSpecification<TimeLogEntry> specOne, ISearchSpecification<TimeLogEntry> specTwo)
