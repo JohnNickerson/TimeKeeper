@@ -110,10 +110,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
             _model = new TimeLogEntry();
             _mapper = mapper;
             Date = midweek;
-            while (midweek.DayOfWeek != DayOfWeek.Monday)
-            {
-                midweek = midweek.AddDays(-1);
-            }
+
+            midweek = midweek.GoBackTo(DayOfWeek.Monday);
+
             min_date = midweek;
             max_date = midweek.AddDays(6);
             _expectedHours = expectedHours;

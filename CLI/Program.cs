@@ -195,10 +195,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Print the results.
                         if (targetday != DateTime.Today)
                         {
-                            DateTime sunday = targetday;
-                            DateTime saturday = targetday;
-                            while (sunday.DayOfWeek != DayOfWeek.Sunday) sunday = sunday.AddDays(-1);
-                            while (saturday.DayOfWeek != DayOfWeek.Saturday) saturday = saturday.AddDays(1);
+                            DateTime sunday = targetday.GoBackTo(DayOfWeek.Sunday);
+                            DateTime saturday = targetday.GoForthTo(DayOfWeek.Saturday);
                             Console.WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
                             Console.WriteLine();
                         }
@@ -278,8 +276,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         TimeSpan remain = alltimes.GetRemainingTime();
                         var remainrow = new Row();
                         remainrow.Data.Add("Remaining");
-                        DateTime friday = DateTime.Today;
-                        while (friday.DayOfWeek != DayOfWeek.Friday) friday = friday.AddDays(1);
+                        DateTime friday = DateTime.Today.GoForthTo(DayOfWeek.Friday);
                         int daysremaining = (friday - DateTime.Today).Days + 1;
                         TimeSpan lefttoday = new TimeSpan(0);
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))

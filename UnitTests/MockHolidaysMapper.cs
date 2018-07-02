@@ -9,26 +9,31 @@ namespace UnitTests
 {
     public class MockHolidaysMapper : AssimilationSoftware.PimData.Interfaces.IPimDataMapper<AssimilationSoftware.TimeKeeper.Core.Model.Holiday>
     {
+        private List<Holiday> _tempHols = new List<Holiday>();
+
         public Holiday Load(Guid id)
         {
-            return null;
+            return _tempHols.FirstOrDefault(h => h.ID == id);
         }
 
         public List<Holiday> LoadAll()
         {
-            return new List<Holiday>();
+            return _tempHols;
         }
 
         public void Save(Holiday item)
         {
+            _tempHols.Add(item);
         }
 
         public void SaveAll(List<Holiday> items)
         {
+            _tempHols = items;
         }
 
         public void Delete(Holiday item)
         {
+            _tempHols.RemoveAll(h => h.ID == item.ID);
         }
     }
 }

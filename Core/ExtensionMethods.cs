@@ -43,7 +43,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public static TimeSpan HoursToTimeSpan(this float f)
         {
-            return new TimeSpan((long)f * TimeSpan.TicksPerHour);
+            return new TimeSpan((long)(f * TimeSpan.TicksPerHour));
         }
 
 

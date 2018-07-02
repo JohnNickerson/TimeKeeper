@@ -6,9 +6,11 @@ using System.Text;
 using System.Threading.Tasks;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using Xunit;
+using AssimilationSoftware.PimData.Model;
 
 namespace UnitTests
 {
+    // TODO: Rewrite in MSTest framework.
     public class ViewModelTests
     {
         [Fact]
@@ -30,7 +32,7 @@ namespace UnitTests
             Assert.Equal(new TimeSpan(1, 0, 0), (from i in mockmapper.LoadAll() select i.Duration).Sum());
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
 
-            var vm = new ViewModel(mockmapper,xph);
+            var vm = new ViewModel(mockmapper, xph);
             Assert.Equal(1, vm.WeekTime.Count());
             Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.WeekTime select i.Duration).Sum());
         }
@@ -41,7 +43,7 @@ namespace UnitTests
             var mockmapper = new MockTimeLogMapper();
             var nowish = DateTime.Now;
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
-            var vm = new ViewModel(mockmapper,xph);
+            var vm = new ViewModel(mockmapper, xph);
 
             vm.Billable = false;
             vm.Client = "testclient";
@@ -92,7 +94,7 @@ namespace UnitTests
             var nowish = DateTime.Now;
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
 
-            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish,xph);
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish, xph);
 
             core.Billable = false;
             core.Client = "testclient";
@@ -114,7 +116,7 @@ namespace UnitTests
             var nowish = DateTime.Today.AddHours(8);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
 
-            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish,xph);
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, nowish, xph);
 
             core.Billable = false;
             core.Client = "testclient";
@@ -173,7 +175,7 @@ namespace UnitTests
             }
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
 
-            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper,xph);
+            var core = new AssimilationSoftware.TimeKeeper.Core.ViewModel(mockmapper, xph);
             /// Monday:
             ///     8am-8:30am: Admin
             core.Billable = false;
@@ -248,5 +250,6 @@ namespace UnitTests
             Assert.Equal(nowish.Date, vm.Date);
             Assert.Equal(nowish, vm.StartTime);
         }
+
     }
 }

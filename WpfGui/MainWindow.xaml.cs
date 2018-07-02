@@ -67,7 +67,7 @@ namespace AssimilationSoftware.TimeKeeper
                 Settings.Default.LastStart = DateTime.Now;
             }
             DataModel.StartTime = Settings.Default.LastStart;
-            
+
             _timer1 = new System.Timers.Timer(1000);
             _timer1.Enabled = true;
             _timer1.Elapsed += new System.Timers.ElapsedEventHandler(timer1_Tick);
@@ -153,28 +153,29 @@ namespace AssimilationSoftware.TimeKeeper
         private void EditPrefsCommandHandler(object sender, RoutedEventArgs e)
         {
             // Configure.
-            Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
-            dlg.FileName = "time"; // Default file name
-            dlg.DefaultExt = ".csv"; // Default file extension
-            dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
-            dlg.Title = "Time log file";
-            dlg.CheckFileExists = false;
+            var opts = new Options();
+            opts.Owner = this;
+            opts.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            opts.DataContext = Settings.Default;
+            var result = opts.ShowDialog();
 
-            // Show open file dialogue box
-            bool? result = dlg.ShowDialog();
-            if (result == true)
+            if (result ?? false)
             {
-                Settings.Default.TimeLogFileName = dlg.FileName;
+                Settings.Default.Configured = true;
+                Settings.Default.Save();
             }
-            Settings.Default.Configured = true;
-            Settings.Default.Save();
+            else
+            {
+                Settings.Default.Reload();
+            }
 
+            // Apply configuration.
             var hours = new List<float>();
             foreach (var d in Settings.Default.Hours)
             {
                 hours.Add(float.Parse(d));
             }
-            var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
+            var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
             DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today, xph, hours.ToArray());
             DataModel.Refresh();
