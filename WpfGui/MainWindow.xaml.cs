@@ -40,6 +40,7 @@ namespace AssimilationSoftware.TimeKeeper
 
             if (!Settings.Default.Configured || !File.Exists(Settings.Default.TimeLogFileName))
             {
+                this.Show();
                 EditPrefsCommandHandler(null, null);
             }
             else
