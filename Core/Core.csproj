@@ -47,7 +47,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DAL\ExpectedHoursService.cs" />
-    <Compile Include="DAL\HolidaysCsvMapper.cs" />
     <Compile Include="DayTimesRow.cs" />
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\IExpectedHoursService.cs" />

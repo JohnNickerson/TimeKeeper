@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.IO;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
 using System.Reflection;
 using AssimilationSoftware.TimeKeeper.Core;
@@ -14,7 +13,6 @@ using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using System.Diagnostics;
-
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
     class Program
@@ -26,7 +24,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             string argverb = string.Empty;
             GeneralOptions argsubs = null;
             var options = new Verbs();
-			// 1. If asking for help or command parsing fails, show help.
+            // 1. If asking for help or command parsing fails, show help.
             if (!CommandLine.Parser.Default.ParseArguments(args, options,
                 (verb, subOptions) =>
                 {
@@ -37,34 +35,34 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Environment.Exit(CommandLine.Parser.DefaultExitCodeFail);
             }
 
-			// 2. If initialising, process that command.
+            // 2. If initialising, process that command.
             if (argverb == "init")
             {
-				var configOptions = argsubs as ConfigureSubOptions;
-				Settings.Default.LocalFile = configOptions.FileName;
-				Settings.Default.HolidayFile = configOptions.HolidaysFileName;
+                var configOptions = argsubs as ConfigureSubOptions;
+                Settings.Default.LocalFile = configOptions.FileName;
+                Settings.Default.HolidayFile = configOptions.HolidaysFileName;
 
                 Console.WriteLine();
                 Settings.Default.Configured = true;
                 Settings.Default.Save();
                 return;
             }
-			
-			// 3. If not configured at this point, ask for configuration first.
-			else if (!Settings.Default.Configured)
-			{
-				Console.WriteLine("Please use the 'init' command to configure first.");
-				return;
-			}
-			
-			// 4. Read configuration and process command.
+
+            // 3. If not configured at this point, ask for configuration first.
+            else if (!Settings.Default.Configured)
+            {
+                Console.WriteLine("Please use the 'init' command to configure first.");
+                return;
+            }
+
+            // 4. Read configuration and process command.
             string[] hourstrings = System.Configuration.ConfigurationManager.AppSettings["hours"].Split(';', ',');
             List<float> dayhours = new List<float>();
             foreach (string hour in hourstrings)
             {
                 dayhours.Add(float.Parse(hour));
             }
-            var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
+            var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
             var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
 
             switch (argverb)
@@ -75,24 +73,29 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Write a new holiday record (or records) to the holidays list.
                         for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                         {
+                            // TODO: Avoid adding two holidays for the same day.
                             holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
                         }
                     }
                     break;
-				case "del-holiday":
-					{
-						var delHolOpts = argsubs as DeleteHolidayOptions;
-						// Remove the holiday with the given ID.
-						holmapper.Delete(delHolOpts.ID);
-					}
-					break;
+                case "del-holiday":
+                    {
+                        var delHolOpts = argsubs as DeleteHolidayOptions;
+                        // Remove the holiday with the given ID.
+                        var found = holmapper.LoadAll().Where(h => h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower()));
+                        if (found.Count() == 1)
+                        {
+                            holmapper.Delete(found.First());
+                        }
+                    }
+                    break;
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
                         var results = holmapper.LoadAll().Where(h => schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results)
                         {
-                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0,8));
+                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8));
                         }
                     }
                     break;
@@ -121,8 +124,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             // Fix the total.
                             alltimes.SearchSpecification = new MinDateSpecification(startday).And(new MaxDateSpecification(endDay));
                             var wktot = new TimeSpan(alltimes.SearchResults.Sum(log => log.Duration.Ticks));
-							// Set targetTotal for this particular week, from the expected hours service.
-							var targetTotal = new TimeSpan((long)(xpec.GetExpectedHours(startday, endDay) * TimeSpan.TicksPerHour));
+                            // Set targetTotal for this particular week, from the expected hours service.
+                            var targetTotal = new TimeSpan((long)(xpec.GetExpectedHours(startday, endDay) * TimeSpan.TicksPerHour));
                             diffTotal = diffTotal + wktot - targetTotal;
                             t.Rows.Add(new Row
                             {
@@ -412,19 +415,22 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month-1)/3) +1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { Ticket = g.Key.Ticket, Quarter = g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
-                            var tab = new Table { Columns=new List<Column> {
+                            var tab = new Table
+                            {
+                                Columns = new List<Column> {
                                 new Column { Heading="Project" }
-                            } };
+                            }
+                            };
                             // Header row.
                             foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment= ColumnAlignment.Right });
+                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment = ColumnAlignment.Right });
                             }
-                            tab.Columns.Add(new Column { Heading = "Total", Alignment= ColumnAlignment.Right });
+                            tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
                             foreach (var i in yeardata.Select(v => v.Ticket).OrderBy(v => v).Distinct())

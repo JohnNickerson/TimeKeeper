@@ -12,6 +12,7 @@ using AssimilationSoftware.PimData.Model;
 using System.Linq;
 using System.Collections.Generic;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper
 {
@@ -52,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper
                 }
 
                 DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName),
-                    new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), xph.ToArray()));
+                    new ExpectedHoursService(new CsvDiskMapper<Holiday>(Settings.Default.HolidaysFile), xph.ToArray()));
             }
 
             this.Left = Settings.Default.WindowLocation.X;
@@ -176,7 +177,7 @@ namespace AssimilationSoftware.TimeKeeper
             {
                 hours.Add(float.Parse(d));
             }
-            var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
+            var xph = new ExpectedHoursService(new CsvDiskMapper<Holiday>(Settings.Default.HolidaysFile), hours.ToArray());
 
             DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today, xph, hours.ToArray());
             DataModel.Refresh();
