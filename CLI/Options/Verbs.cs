@@ -97,5 +97,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [Option('l', "lunch", Required = false, DefaultValue = 0, HelpText = "Number of minutes to assume for lunch.")]
         public int LunchMinutes { get; set; }
+		
+		[Option('f', "finished", Required = false, DefaultValue = false, HelpText = "Finished for the day? Exclude time from last finished interval to now.")]
+		public bool Finished{get;set;}
     }
 }

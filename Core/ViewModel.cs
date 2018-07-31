@@ -6,6 +6,7 @@ using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.PimData.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using System.Text;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -425,6 +426,25 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 _flex_time[d] = new TimeSpan(0);
             }
         }
+
+        /// <summary>
+        /// Generates hash tags for a given client and ticket.
+        /// </summary>
+        /// <param name="client">The client string.</param>
+        /// <param name="ticket">The ticket string.</param>
+        /// <returns>A list of hash tags representing parts of the client and ticket.</returns>
+        public string GenerateTags()
+        {
+            string client = Client ?? string.Empty;
+            string ticket = Project ?? string.Empty;
+            var tagstring = new StringBuilder();
+            tagstring.AppendFormat("#{0} ", client.Replace(" ", ""));
+            foreach (string otherpart in ticket.Replace("[", "").Split(']', ':', '-'))
+            {
+                tagstring.AppendFormat("#{0} ", otherpart.Replace(" ", string.Empty));
+            }
+            return tagstring.ToString().ToLower().Trim();
+        }
         #endregion
 
         #region Properties
@@ -540,7 +560,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                return TimeLogEntry.GenerateTags(Client ?? string.Empty, Project ?? string.Empty);
+                return this.GenerateTags();
             }
         }
 

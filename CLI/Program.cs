@@ -184,7 +184,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             int hours = Math.DivRem(changetime, 100, out minutes);
                             alltimes.SetTodayEndTime(hours, minutes);
                         }
-                        if (last_time.HasValue && last_time.Value.Date.Equals(DateTime.Today))
+                        if (last_time.HasValue && last_time.Value.Date.Equals(DateTime.Today) && !weeklyOptions.Finished)
                         {
                             // Add an "unknown" project for the remaining time.
                             string surplus_proj = (weeklyOptions.FlexOvertime == null ? "???" : weeklyOptions.FlexOvertime);
