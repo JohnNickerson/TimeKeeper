@@ -62,7 +62,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 dayhours.Add(float.Parse(hour));
             }
-            var holmapper = new CsvDiskMapper<Holiday>(Settings.Default.HolidayFile);
+            var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
             var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
 
             switch (argverb)
