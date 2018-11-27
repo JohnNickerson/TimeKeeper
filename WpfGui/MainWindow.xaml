@@ -1,29 +1,26 @@
-﻿<Window x:Class="AssimilationSoftware.TimeKeeper.MainWindow"
+﻿<Window x:Class="AssimilationSoftware.TimeKeeper.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:w="clr-namespace:AssimilationSoftware.TimeKeeper"
+        xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
+        xmlns:wpf="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf"
         xml:lang="en-AU"
         Title="TimeKeeper" 
         MinWidth="400" 
         SizeToContent="Height" 
         Icon="/TimeKeeper;component/Images/player-time-2.ico" 
         Width="475" 
-        Left="5" 
         SizeChanged="Window_SizeChanged" 
         LocationChanged="Window_LocationChanged">
     <Window.Resources>
-        <w:InverseBooleanConverter x:Key="InverseBooleanConverter" />
-        <w:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
+        <helpers:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
     <Window.CommandBindings>
-        <CommandBinding Command="Save" Executed="SaveCommandHandler" />
-        <CommandBinding Command="w:Command.Preferences" Executed="EditPrefsCommandHandler" />
-        <CommandBinding Command="Close" Executed="ExitCommandHandler" />
-        <CommandBinding Command="w:Command.CopyTags" Executed="CopyTagsCommandHandler" />
-        <CommandBinding Command="w:Command.RemainingTime" Executed="RemainingTimeCommandHandler" />
+        <CommandBinding Command="wpf:Command.CopyTags" Executed="CopyTagsCommandHandler" />
+        <CommandBinding Command="wpf:Command.RemainingTime" Executed="RemainingTimeCommandHandler" />
     </Window.CommandBindings>
     <Window.InputBindings>
-        <KeyBinding Command="w:Command.CopyTags" Key="T" Modifiers="Ctrl" />
+        <KeyBinding Command="wpf:Command.CopyTags" Key="T" Modifiers="Ctrl" />
     </Window.InputBindings>
     <Grid Width="Auto" Height="Auto" Margin="3">
         <Grid.ColumnDefinitions>
@@ -44,16 +41,16 @@
         </Grid.RowDefinitions>
         <Menu Grid.ColumnSpan="6" Width="Auto" Background="Transparent">
             <MenuItem Header="_File">
-                <MenuItem Header="_Save" Name="saveCommand" Command="Save" />
+                <MenuItem Header="_Save" Command="{Binding SaveCommand}" />
                 <Separator />
-                <MenuItem Header="E_xit" Name="exitCommand" Command="Close" />
+                <MenuItem Header="E_xit" Command="{Binding CloseCommand}" />
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Options" Name="editPrefsCommand" Command="w:Command.Preferences" />
-                <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="w:Command.CopyTags" />
+                <MenuItem Header="_Options" Command="{Binding PreferencesCommand}" />
+                <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="wpf:Command.CopyTags" />
             </MenuItem>
             <MenuItem Header="_View">
-                <MenuItem Header="_Remaining time summary" Name="remainingTimeCommand" Command="w:Command.RemainingTime" />
+                <MenuItem Header="_Remaining time summary" Name="remainingTimeCommand" Command="wpf:Command.RemainingTime" />
             </MenuItem>
         </Menu>
         
@@ -89,6 +86,6 @@
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
 
         <CheckBox Name="billable" Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
-        <Button Content="Save" Name="savebutton" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="Save" />
+        <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
     </Grid>
 </Window>

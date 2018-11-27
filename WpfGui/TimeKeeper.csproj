@@ -8,7 +8,7 @@
     <ProjectGuid>{384CEB21-11C7-4166-8ACA-7024952C6FAA}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>AssimilationSoftware.TimeKeeper</RootNamespace>
+    <RootNamespace>AssimilationSoftware.TimeKeeper.Wpf</RootNamespace>
     <AssemblyName>TimeKeeper</AssemblyName>
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <TargetFrameworkProfile>
@@ -68,11 +68,17 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
-    <Compile Include="InverseBooleanConverter.cs" />
+    <Compile Include="Helpers\InverseBooleanConverter.cs" />
+    <Compile Include="ViewModels\MainViewModel.cs" />
     <Compile Include="Options.xaml.cs">
       <DependentUpon>Options.xaml</DependentUpon>
     </Compile>
-    <Compile Include="TimeSpanVerbaliseConverter.cs" />
+    <Compile Include="Helpers\RelayCommand.cs" />
+    <Compile Include="RemainingTimeView.xaml.cs">
+      <DependentUpon>RemainingTimeView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModels\RemainingTimeViewModel.cs" />
+    <Compile Include="Helpers\TimeSpanVerbaliseConverter.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -86,6 +92,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="Options.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="RemainingTimeView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -129,9 +139,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\arrow-right-3.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="player-time-2.ico" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\player-time-2.ico" />

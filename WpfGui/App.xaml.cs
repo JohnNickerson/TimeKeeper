@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Linq;
-using System.Windows;
+﻿using System.Windows;
 
-namespace AssimilationSoftware.TimeKeeper
+namespace AssimilationSoftware.TimeKeeper.Wpf
 {
     /// <summary>
     /// Interaction logic for App.xaml
@@ -14,7 +9,7 @@ namespace AssimilationSoftware.TimeKeeper
     {
         public void OnQuit(object sender, ExitEventArgs e)
         {
-            AssimilationSoftware.TimeKeeper.Properties.Settings.Default.Save();
+            Wpf.Properties.Settings.Default.Save();
         }
     }
 }

@@ -24,7 +24,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             defaultHours[DayOfWeek.Thursday] = _defaultHours[4];
             defaultHours[DayOfWeek.Friday] = _defaultHours[5];
             defaultHours[DayOfWeek.Saturday] = _defaultHours[6];
-
         }
 
         public float GetExpectedHours(DateTime date)
@@ -32,6 +31,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             if (holidays.Any(h => h.Date.Date == date.Date))
             {
                 return 0;
+				// TODO: return holidays.Where(h => h.Date.Date == date.Date).Multiplier * defaultHours[date.DayOfWeek];
             }
             else
             {

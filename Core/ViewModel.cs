@@ -68,7 +68,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHours) : this(mapper, DateTime.Today, expectedHours)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
         {
             Refresh();
 
@@ -93,20 +93,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Creates a new timesheet for a week surrounding a given day.
-        /// </summary>
-        /// <param name="midweek">A date representing the target week.</param>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
-            : this(mapper, midweek, expectedHours, new float[] { 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0 })
-        {
-        }
-
-        /// <summary>
         /// Creates a new timesheet for a given week with configurable daily expected hours.
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
-        /// <param name="dailyhours">Daily expected working times in decimal hours.</param>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours, params float[] dailyhours)
+        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
         {
             _model = new TimeLogEntry();
             _mapper = mapper;

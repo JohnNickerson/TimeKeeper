@@ -9,9 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLI", "CLI\CLI.csproj", "{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTests_Old", "UnitTests\UnitTests_Old.csproj", "{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTests1", "UnitTests1\UnitTests1.csproj", "{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UnitTests1", "UnitTests1\UnitTests1.csproj", "{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -53,16 +51,6 @@ Global
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|x86.ActiveCfg = Release|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Release|Mixed Platforms.Build.0 = Release|Any CPU
-		{BE8E8FD0-5BCC-46AF-BACE-422AA01C2B58}.Release|x86.ActiveCfg = Release|Any CPU
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU

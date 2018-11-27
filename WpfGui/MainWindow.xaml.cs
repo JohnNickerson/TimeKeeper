@@ -1,33 +1,29 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Text;
+using System.Timers;
 using System.Windows;
 using System.Windows.Input;
-using AssimilationSoftware.TimeKeeper.Properties;
-using System.Diagnostics;
-using System.Reflection;
-using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.PimData.Mappers;
 using AssimilationSoftware.PimData.Model;
-using System.Linq;
-using System.Collections.Generic;
+using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
-using AssimilationSoftware.TimeKeeper.Core.Model;
+using AssimilationSoftware.TimeKeeper.Wpf.Properties;
+using AssimilationSoftware.TimeKeeper.Wpf.ViewModels;
 
-namespace AssimilationSoftware.TimeKeeper
+namespace AssimilationSoftware.TimeKeeper.Wpf
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow
     {
         #region Fields
-        /// <summary>
-        /// Timer to update start and finish times.
-        /// </summary>
-        private System.Timers.Timer _timer1;
 
-        private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
         #endregion
 
         #region Constructors
@@ -37,12 +33,28 @@ namespace AssimilationSoftware.TimeKeeper
         public MainWindow()
         {
             InitializeComponent();
-            this.UpdateLayout();
+            UpdateLayout();
 
             if (!Settings.Default.Configured || !File.Exists(Settings.Default.TimeLogFileName))
             {
-                this.Show();
-                EditPrefsCommandHandler(null, null);
+                Show();
+                var opts = new Options
+                {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                    DataContext = Settings.Default
+                };
+                var result = opts.ShowDialog();
+                if (result ?? false)
+                {
+                    Settings.Default.Configured = true;
+                    Settings.Default.Save();
+                }
+                else
+                {
+                    // Refused to set preferences. Either default or shut down.
+                    Application.Current.Shutdown();
+                }
             }
             else
             {
@@ -52,16 +64,14 @@ namespace AssimilationSoftware.TimeKeeper
                     xph.Add(float.Parse(f));
                 }
 
-                DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName),
-                    new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), xph.ToArray()));
+                DataContext = new MainViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today,
+                    new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), xph.ToArray()), xph.ToArray());
             }
 
-            this.Left = Settings.Default.WindowLocation.X;
-            this.Top = Settings.Default.WindowLocation.Y;
-            this.Width = Settings.Default.WindowSize.Width;
-            // Window height is determined by contents.
-            //this.Height = Settings.Default.WindowSize.Height;
-            this.Title += string.Format(" {0}", Assembly.GetExecutingAssembly().GetName().Version);
+            Left = Settings.Default.WindowLocation.X;
+            Top = Settings.Default.WindowLocation.Y;
+            Width = Settings.Default.WindowSize.Width;
+            Title += $" {Assembly.GetExecutingAssembly().GetName().Version}";
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -69,10 +79,10 @@ namespace AssimilationSoftware.TimeKeeper
                 Settings.Default.LastStart = DateTime.Now;
             }
             DataModel.StartTime = Settings.Default.LastStart;
+            DataModel.Window = this;
 
-            _timer1 = new System.Timers.Timer(1000);
-            _timer1.Enabled = true;
-            _timer1.Elapsed += new System.Timers.ElapsedEventHandler(timer1_Tick);
+            var timer1 = new Timer(1000) { Enabled = true };
+            timer1.Elapsed += timer1_Tick;
         }
         #endregion
 
@@ -90,16 +100,15 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void SaveCommandHandler(object sender, RoutedEventArgs e)
         {
-            DateTime endtime = DataModel.EndTime;
+            DateTime endTime = DataModel.EndTime;
 
             //Save entry
-            //SaveEntry(start time, last time, clientbox.Text, ticketbox.Text, notebox.Text, billable.IsChecked.Value);
             DataModel.SaveEntry();
 
             // Re-enable the "Now" button.
             endNowButton.IsChecked = true;
 
-            Settings.Default.LastStart = endtime;
+            Settings.Default.LastStart = endTime;
         }
 
         /// <summary>
@@ -107,30 +116,22 @@ namespace AssimilationSoftware.TimeKeeper
         /// </summary>
         private void timer1_Tick(object sender, EventArgs e)
         {
-            if (this.Dispatcher.Thread == System.Threading.Thread.CurrentThread)
+            if (Dispatcher.Thread == System.Threading.Thread.CurrentThread)
             {
-                if (endNowButton.IsChecked.Value)
+                if (endNowButton.IsChecked != null && endNowButton.IsChecked.Value)
                 {
                     DataModel.EndTime = DateTime.Now;
                 }
                 // Problem: Over time, this causes the gap between the times to lengthen.
-                if (pausebutton.IsChecked.Value)
+                if (pausebutton.IsChecked != null && pausebutton.IsChecked.Value)
                 {
                     DataModel.StartTime = DataModel.StartTime + new TimeSpan(0, 0, 1);
                 }
             }
             else
             {
-                this.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new EventHandler<EventArgs>(timer1_Tick), sender, new object[] { e });
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new EventHandler<EventArgs>(timer1_Tick), sender, e);
             }
-        }
-
-        /// <summary>
-        /// Updates the timer Enabled status to match the "end now" check box.
-        /// </summary>
-        private void UpdateTimerStatus(object sender, EventArgs e)
-        {
-            _timer1.Enabled = endNowButton.IsChecked.Value;
         }
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -140,7 +141,7 @@ namespace AssimilationSoftware.TimeKeeper
 
         private void Window_LocationChanged(object sender, EventArgs e)
         {
-            Settings.Default.WindowLocation = new System.Drawing.Point((int)this.Left, (int)this.Top);
+            Settings.Default.WindowLocation = new System.Drawing.Point((int)Left, (int)Top);
         }
 
         /// <summary>
@@ -152,49 +153,12 @@ namespace AssimilationSoftware.TimeKeeper
             DataModel.StartDateTime = DataModel.LastEntryTime;
         }
 
-        private void EditPrefsCommandHandler(object sender, RoutedEventArgs e)
-        {
-            // Configure.
-            var opts = new Options();
-            opts.Owner = this;
-            opts.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            opts.DataContext = Settings.Default;
-            var result = opts.ShowDialog();
-
-            if (result ?? false)
-            {
-                Settings.Default.Configured = true;
-                Settings.Default.Save();
-            }
-            else
-            {
-                Settings.Default.Reload();
-            }
-
-            // Apply configuration.
-            var hours = new List<float>();
-            foreach (var d in Settings.Default.Hours)
-            {
-                hours.Add(float.Parse(d));
-            }
-            var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
-
-            DataContext = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today, xph, hours.ToArray());
-            DataModel.Refresh();
-        }
-
-        private void ExitCommandHandler(object sender, EventArgs e)
-        {
-            Settings.Default.Save();
-            Close();
-        }
-
         private void CopyTagsCommandHandler(object sender, ExecutedRoutedEventArgs e)
         {
-            string tags = TimeLogEntry.GenerateTags(clientbox.Text, ticketbox.Text);
+            var tags = TimeLogEntry.GenerateTags(clientbox.Text, ticketbox.Text);
             try
             {
-                System.Windows.Clipboard.SetText(tags, TextDataFormat.Text);
+                Clipboard.SetText(tags, TextDataFormat.Text);
             }
             catch (Exception x)
             {
@@ -211,37 +175,17 @@ namespace AssimilationSoftware.TimeKeeper
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
             StringBuilder result = new StringBuilder();
-            result.AppendLine(string.Format("Weekly Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime())));
-            result.AppendLine(string.Format("Daily Time Remaining:\t{0}", TimeSpanVerbaliseConverter.VerbaliseTimeSpan(DataModel.GetRemainingTime(DateTime.Today.DayOfWeek))));
-            result.AppendLine(string.Format("Finish Time Today:\t\t{0:h:mm tt}", DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek)));
+            result.AppendLine($"Weekly Time Remaining:\t{DataModel.GetRemainingTime().Verbalise()}");
+            result.AppendLine($"Daily Time Remaining:\t{DataModel.GetRemainingTime(DateTime.Today.DayOfWeek).Verbalise()}");
+            result.AppendLine($"Finish Time Today:\t\t{DataModel.GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
             MessageBox.Show(result.ToString(), "Remaining Time Summary");
         }
         #endregion
 
         #region Properties
-        /// <summary>
-        /// Gets the full file and path name where the time log is to be written.
-        /// </summary>
-        private string TimeLogFileName
-        {
-            get
-            {
-                if (!Settings.Default.Configured)
-                {
-                    EditPrefsCommandHandler(null, null);
-                }
 
-                return Settings.Default.TimeLogFileName;
-            }
-        }
+        private MainViewModel DataModel => (MainViewModel)DataContext;
 
-        private ViewModel DataModel
-        {
-            get
-            {
-                return (ViewModel)this.DataContext;
-            }
-        }
         #endregion
     }
 
