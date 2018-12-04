@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
+using System.Timers;
 using System.Windows;
 using System.Windows.Input;
 using AssimilationSoftware.PimData.Interfaces;
@@ -21,12 +25,23 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _saveCommand;
         private ICommand _preferencesCommand;
         private ICommand _closeCommand;
+        private ICommand _copyTagsCommand;
+        private ICommand _remainingTimeCommand;
+        private ICommand _lastEndCommand;
+        private ICommand _startNowCommand;
+        private bool? _endNow;
+        private bool? _isPaused;
 
         #endregion
 
         #region Constructors
-        public MainViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService, params float[] dailyHours) : base(mapper, midweek, expectedHoursService)
+        public MainViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
         {
+            IsPaused = false;
+            EndNow = true;
+
+            var timer1 = new Timer(1000) { Enabled = true };
+            timer1.Elapsed += timer1_Tick;
         }
         #endregion
 
@@ -54,11 +69,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
 
             // Apply configuration.
-            var hours = new List<float>();
-            foreach (var d in Settings.Default.Hours)
-            {
-                hours.Add(float.Parse(d));
-            }
+            var hours = new List<float> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
             var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
             _mapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
@@ -66,12 +77,97 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             Refresh();
         }
 
-        public Window Window { get; set; }
+        private void CopyTagsExecuted()
+        {
+            var tags = TimeLogEntry.GenerateTags(Client, Project);
+            try
+            {
+                Clipboard.SetText(tags, TextDataFormat.Text);
+            }
+            catch (Exception x)
+            {
+                Trace.TraceError(x.Message);
+                MessageBox.Show(tags, "Could not access clipboard");
+            }
+        }
 
+        private void RemainingTimeExecuted()
+        {
+            Refresh();
+            SetCurrentWorkProject(Project, true);
+            DistributeOvertime(Project);
+
+            // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
+            var result = new StringBuilder();
+            result.AppendLine($"Weekly Time Remaining:\t{GetRemainingTime().Verbalise()}");
+            result.AppendLine($"Daily Time Remaining:\t{GetRemainingTime(DateTime.Today.DayOfWeek).Verbalise()}");
+            result.AppendLine($"Finish Time Today:\t\t{GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
+            MessageBox.Show(result.ToString(), "Remaining Time Summary");
+        }
+
+        private void LastEndExecuted()
+        {
+            Refresh();
+            StartDateTime = LastEntryTime;
+
+        }
+
+        private void StartNowExecuted()
+        {
+            StartDateTime = DateTime.Now;
+        }
+
+        public void UpdateEndTimes()
+        {
+            if (EndNow.HasValue && EndNow.Value)
+            {
+                EndTime = DateTime.Now;
+            }
+
+            // Problem: Over time, this causes the gap between the times to lengthen.
+            // TODO: Keep a list of start and finish times in memory, preserving gaps when the timer was paused. Save a separate interval for each one when saving.
+            if (IsPaused.HasValue && IsPaused.Value)
+            {
+                StartTime = StartTime + new TimeSpan(0, 0, 1);
+            }
+        }
+
+        /// <summary>
+        /// Responds to the timer elapsed event.
+        /// </summary>
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            UpdateEndTimes();
+        }
         #endregion
 
         #region Properties
 
+        public Window Window { get; set; }
+
+        public bool? EndNow
+        {
+            get => _endNow;
+            set
+            {
+                if (_endNow == value) return;
+                _endNow = value;
+                OnPropertiesChanged(nameof(EndNow));
+            }
+        }
+
+        public bool? IsPaused
+        {
+            get => _isPaused;
+            set
+            {
+                if (_isPaused == value) return;
+                _isPaused = value;
+                OnPropertiesChanged(nameof(IsPaused));
+            }
+        }
+
+        public string WindowTitle => "TimeKeeper " + Assembly.GetExecutingAssembly().GetName().Version;
         #endregion
 
         #region Commands
@@ -81,6 +177,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand PreferencesCommand => _preferencesCommand ?? (_preferencesCommand = new RelayCommand(EditPreferencesExecuted));
 
         public ICommand CloseCommand => _closeCommand ?? (_closeCommand = new RelayCommand(() => Window.Close()));
+
+        public ICommand CopyTagsCommand => _copyTagsCommand ?? (_copyTagsCommand = new RelayCommand(CopyTagsExecuted));
+
+        public ICommand RemainingTimeCommand => _remainingTimeCommand ?? (_remainingTimeCommand = new RelayCommand(RemainingTimeExecuted));
+
+        public ICommand LastEndCommand => _lastEndCommand ?? (_lastEndCommand = new RelayCommand(LastEndExecuted));
+
+        public ICommand StartNowCommand => _startNowCommand ?? (_startNowCommand = new RelayCommand(StartNowExecuted));
 
         #endregion
     }

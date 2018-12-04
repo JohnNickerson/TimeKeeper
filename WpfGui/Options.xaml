@@ -11,6 +11,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
@@ -26,7 +27,26 @@
         <TextBox Grid.Column="1" Grid.Row="1" Text="{Binding HolidaysFile}" Margin="1"></TextBox>
         <Button Grid.Row="1" Grid.Column="2" Content="..." Margin="2" Click="BrowseHolidaysFile"/>
 
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
+        <Label Content="Expected hours:" Grid.Row="2" Grid.Column="0"/>
+        <UniformGrid Columns="7" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2">
+            <TextBlock Text="Sun"/>
+            <TextBlock Text="Mon"/>
+            <TextBlock Text="Tue"/>
+            <TextBlock Text="Wed"/>
+            <TextBlock Text="Thu"/>
+            <TextBlock Text="Fri"/>
+            <TextBlock Text="Sat"/>
+
+            <TextBox Text="{Binding SunHours}"/>
+            <TextBox Text="{Binding MonHours}"/>
+            <TextBox Text="{Binding TueHours}"/>
+            <TextBox Text="{Binding WedHours}"/>
+            <TextBox Text="{Binding ThuHours}"/>
+            <TextBox Text="{Binding FriHours}"/>
+            <TextBox Text="{Binding SatHours}"/>
+        </UniformGrid>
+
+        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
             <Button Content="OK" Width="50" Margin="2" Click="OkClick"/>
             <Button Content="Cancel" Width="50" Margin="2" IsCancel="True"/>
         </StackPanel>

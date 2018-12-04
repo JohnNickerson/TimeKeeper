@@ -2,25 +2,21 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
-        xmlns:wpf="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf"
+        xmlns:properties="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Properties"
         xml:lang="en-AU"
-        Title="TimeKeeper" 
+        Title="{Binding WindowTitle}" 
         MinWidth="400" 
         SizeToContent="Height" 
         Icon="/TimeKeeper;component/Images/player-time-2.ico" 
-        Width="475" 
-        SizeChanged="Window_SizeChanged" 
-        LocationChanged="Window_LocationChanged">
+        Width="{Binding Path=WindowWidth, Mode=TwoWay, Source={x:Static properties:Settings.Default}}" 
+        Left="{Binding Path=WindowX, Mode=TwoWay, Source={x:Static properties:Settings.Default}}"
+        Top="{Binding Path=WindowY, Mode=TwoWay, Source={x:Static properties:Settings.Default}}">
     <Window.Resources>
         <helpers:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
-    <Window.CommandBindings>
-        <CommandBinding Command="wpf:Command.CopyTags" Executed="CopyTagsCommandHandler" />
-        <CommandBinding Command="wpf:Command.RemainingTime" Executed="RemainingTimeCommandHandler" />
-    </Window.CommandBindings>
     <Window.InputBindings>
-        <KeyBinding Command="wpf:Command.CopyTags" Key="T" Modifiers="Ctrl" />
+        <KeyBinding Command="{Binding CopyTagsCommand}" Key="T" Modifiers="Ctrl" />
     </Window.InputBindings>
     <Grid Width="Auto" Height="Auto" Margin="3">
         <Grid.ColumnDefinitions>
@@ -47,13 +43,13 @@
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Options" Command="{Binding PreferencesCommand}" />
-                <MenuItem Header="Copy _Tags to clipboard" Name="copyTagsCommand" Command="wpf:Command.CopyTags" />
+                <MenuItem Header="Copy _Tags to clipboard" Command="{Binding CopyTagsCommand}" />
             </MenuItem>
             <MenuItem Header="_View">
-                <MenuItem Header="_Remaining time summary" Name="remainingTimeCommand" Command="wpf:Command.RemainingTime" />
+                <MenuItem Header="_Remaining time summary" Command="{Binding RemainingTimeCommand}" />
             </MenuItem>
         </Menu>
-        
+
         <StackPanel Grid.Row="1" Grid.ColumnSpan="6" HorizontalAlignment="Left" Orientation="Horizontal">
             <DatePicker Grid.Row="1" Width="150" SelectedDate="{Binding Path=Date}" Margin="3" />
             <TextBox Name="starttimebox" Margin="3" Width="80" Text="{Binding Path=StartTime, StringFormat={}{0:hh:mm:ss tt}}" IsEnabled="{Binding ElementName=pausebutton, Path=IsChecked, Converter={StaticResource InverseBooleanConverter}}" />
@@ -62,26 +58,26 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal">
-            <Button HorizontalAlignment="Center" Name="lastButton" VerticalAlignment="Center" Click="lastButton_Click" ToolTip="Start from most recent end time" Margin="3">
+            <Button HorizontalAlignment="Center" VerticalAlignment="Center" Command="{Binding LastEndCommand}" ToolTip="Start from most recent end time" Margin="3">
                 <Image Source="/TimeKeeper;component/Images/media-seek-backward-8.png" />
             </Button>
-            <Button Name="button1" Click="startNow_Click" Margin="3" ToolTip="Start now">
+            <Button Command="{Binding StartNowCommand}" Margin="3" ToolTip="Start now">
                 <Image Source="/TimeKeeper;component/Images/media-playback-start-8.png" />
             </Button>
-            <ToggleButton HorizontalAlignment="Center" Margin="3" Name="endNowButton" VerticalAlignment="Center" IsChecked="True" ToolTip="End now (ongoing)">
+            <ToggleButton HorizontalAlignment="Center" Margin="3" VerticalAlignment="Center" IsChecked="{Binding EndNow}" ToolTip="End now (ongoing)">
                 <Image Source="/TimeKeeper;component/Images/media-record-6.png" />
             </ToggleButton>
-            <ToggleButton HorizontalAlignment="Center" Margin="3" Name="pausebutton" VerticalAlignment="Center" ToolTip="Pause here">
+            <ToggleButton HorizontalAlignment="Center" Margin="3" VerticalAlignment="Center" ToolTip="Pause here" IsChecked="{Binding IsPaused}">
                 <Image Source="/TimeKeeper;component/Images/media-playback-pause-8.png" />
             </ToggleButton>
             <Label Name="currentinterval" Height="25" HorizontalAlignment="Center" Width="150" Content="{Binding Path=Interval, Mode=OneWay, Converter={StaticResource TimeSpanVerbaliseConverter}}" />
         </StackPanel>
-        
+
         <Label Content="Project:" Grid.Row="3" Grid.ColumnSpan="2" />
         <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Project}" ItemsSource="{Binding Path=ProjectHistory}" />
         <Label Content="Client:" Grid.Row="4" Grid.ColumnSpan="2" />
         <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Client}" ItemsSource="{Binding Path=ClientHistory}" />
-        
+
         <Label Content="Note:" Grid.Row="5" Grid.ColumnSpan="2"></Label>
         <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
 

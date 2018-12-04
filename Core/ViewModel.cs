@@ -55,7 +55,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             { PropertyChanged(this, e); }
         }
 
-        private void OnPropertiesChanged(params string[] props)
+        protected void OnPropertiesChanged(params string[] props)
         {
             foreach (string prop in props)
             {
