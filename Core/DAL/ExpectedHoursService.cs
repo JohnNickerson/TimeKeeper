@@ -3,40 +3,38 @@ using AssimilationSoftware.TimeKeeper.Core.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class ExpectedHoursService : IExpectedHoursService
     {
-        private readonly List<Holiday> holidays;
-        private readonly Dictionary<DayOfWeek, float> defaultHours;
+        private readonly List<Holiday> _holidays;
+        private readonly Dictionary<DayOfWeek, float> _defaultHours;
 
-        public ExpectedHoursService(PimData.Interfaces.IPimDataMapper<Holiday> holidays, params float[] _defaultHours)
+        public ExpectedHoursService(PimData.Interfaces.IPimDataMapper<Holiday> holidays, params float[] defaultHours)
         {
-            this.holidays = holidays.LoadAll().ToList();
-            defaultHours = new Dictionary<DayOfWeek, float>();
-            defaultHours[DayOfWeek.Sunday] = _defaultHours[0];
-            defaultHours[DayOfWeek.Monday] = _defaultHours[1];
-            defaultHours[DayOfWeek.Tuesday] = _defaultHours[2];
-            defaultHours[DayOfWeek.Wednesday] = _defaultHours[3];
-            defaultHours[DayOfWeek.Thursday] = _defaultHours[4];
-            defaultHours[DayOfWeek.Friday] = _defaultHours[5];
-            defaultHours[DayOfWeek.Saturday] = _defaultHours[6];
+            _holidays = holidays.LoadAll().ToList();
+            _defaultHours = new Dictionary<DayOfWeek, float>
+            {
+                [DayOfWeek.Sunday] = defaultHours[0],
+                [DayOfWeek.Monday] = defaultHours[1],
+                [DayOfWeek.Tuesday] = defaultHours[2],
+                [DayOfWeek.Wednesday] = defaultHours[3],
+                [DayOfWeek.Thursday] = defaultHours[4],
+                [DayOfWeek.Friday] = defaultHours[5],
+                [DayOfWeek.Saturday] = defaultHours[6]
+            };
         }
 
         public float GetExpectedHours(DateTime date)
         {
-            if (holidays.Any(h => h.Date.Date == date.Date))
+            if (_holidays.Any(h => h.Date.Date == date.Date))
             {
                 return 0;
 				// TODO: return holidays.Where(h => h.Date.Date == date.Date).Multiplier * defaultHours[date.DayOfWeek];
             }
-            else
-            {
-                return defaultHours[date.DayOfWeek];
-            }
+
+            return _defaultHours[date.DayOfWeek];
         }
 
         public float GetExpectedHours(DateTime start, DayOfWeek day)

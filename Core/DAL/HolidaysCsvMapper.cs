@@ -5,13 +5,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class HolidaysCsvMapper : IPimDataMapper<Holiday>
     {
-        private string _filename;
+        private readonly string _filename;
 
         public HolidaysCsvMapper(string file)
         {
@@ -28,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             if (!File.Exists(_filename))
             {
-                File.AppendAllLines(_filename, new string[] { "Date,Name,ID" });
+                File.AppendAllLines(_filename, new[] { "Date,Name,ID" });
             }
         }
 
@@ -42,7 +41,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 if (skip1)
                 {
                     skip1 = false;
-                    continue;
                 }
                 else
                 {
@@ -66,7 +64,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void Delete(Holiday hol)
         {
-            var allhols = LoadAll().Except(new[] { hol });
+            var allhols = LoadAll().Where(h => h.ID != hol.ID);
             SaveAll(allhols.ToList());
         }
 

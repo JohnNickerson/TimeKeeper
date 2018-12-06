@@ -77,8 +77,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Write a new holiday record (or records) to the holidays list.
                         for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                         {
-                            // TODO: Avoid adding two holidays for the same day.
-                            holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
+                            // Avoid adding two holidays for the same day.
+                            if (xpec.GetExpectedHours(d) > 0)
+                            {
+                                holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
+                            }
                         }
                     }
                     break;
@@ -87,6 +90,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var delHolOpts = argsubs as DeleteHolidayOptions;
                         // Remove the holiday with the given ID.
                         var found = holmapper.LoadAll().Where(h => h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower()));
+                        // Only perform the deletion if it's a unique match.
                         if (found.Count() == 1)
                         {
                             holmapper.Delete(found.First());
