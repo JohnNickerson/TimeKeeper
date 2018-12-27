@@ -14,6 +14,15 @@
     <Window.Resources>
         <helpers:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
+        <Style TargetType="Button">
+            <Setter Property="MaxHeight" Value="24"/>
+        </Style>
+        <Style TargetType="ToggleButton">
+            <Setter Property="MaxHeight" Value="24"/>
+        </Style>
+        <Style TargetType="Image">
+            <Setter Property="MaxHeight" Value="24"/>
+        </Style>
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Command="{Binding CopyTagsCommand}" Key="T" Modifiers="Ctrl" />
@@ -27,13 +36,13 @@
             <ColumnDefinition Width="80" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="29" />
-            <RowDefinition Height="30" />
-            <RowDefinition Height="30" />
-            <RowDefinition Height="30" />
-            <RowDefinition Height="30" />
-            <RowDefinition Height="30" />
-            <RowDefinition Height="29" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Menu Grid.ColumnSpan="6" Width="Auto" Background="Transparent">
             <MenuItem Header="_File">
@@ -50,14 +59,14 @@
             </MenuItem>
         </Menu>
 
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="6" HorizontalAlignment="Left" Orientation="Horizontal">
-            <DatePicker Grid.Row="1" Width="150" SelectedDate="{Binding Path=Date}" Margin="3" />
-            <TextBox Name="starttimebox" Margin="3" Width="80" Text="{Binding Path=StartTime, StringFormat={}{0:hh:mm:ss tt}}" IsEnabled="{Binding ElementName=pausebutton, Path=IsChecked, Converter={StaticResource InverseBooleanConverter}}" />
+        <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="4" HorizontalAlignment="Left" Orientation="Horizontal">
+            <DatePicker Width="150" SelectedDate="{Binding Path=Date}" Margin="3" />
+            <TextBox Margin="3" Width="80" Text="{Binding Path=StartTime, StringFormat={}{0:hh:mm:ss tt}}" IsEnabled="{Binding Path=IsPaused, Converter={StaticResource InverseBooleanConverter}}" />
             <Image Source="/TimeKeeper;component/Images/arrow-right-3.png" HorizontalAlignment="Center" Margin="3" VerticalAlignment="Center" />
-            <TextBox Name="endtimebox" Margin="3" Width="80" Text="{Binding Path=EndTime, StringFormat={}{0:hh:mm:ss tt}}" IsEnabled="{Binding ElementName=endNowButton, Path=IsChecked, Converter={StaticResource InverseBooleanConverter}}" />
+            <TextBox Margin="3" Width="80" Text="{Binding Path=EndTime, StringFormat={}{0:hh:mm:ss tt}}" IsEnabled="{Binding Path=EndNow, Converter={StaticResource InverseBooleanConverter}}" />
         </StackPanel>
 
-        <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal">
+        <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Orientation="Horizontal" MaxHeight="30">
             <Button HorizontalAlignment="Center" VerticalAlignment="Center" Command="{Binding LastEndCommand}" ToolTip="Start from most recent end time" Margin="3">
                 <Image Source="/TimeKeeper;component/Images/media-seek-backward-8.png" />
             </Button>
@@ -70,18 +79,18 @@
             <ToggleButton HorizontalAlignment="Center" Margin="3" VerticalAlignment="Center" ToolTip="Pause here" IsChecked="{Binding IsPaused}">
                 <Image Source="/TimeKeeper;component/Images/media-playback-pause-8.png" />
             </ToggleButton>
-            <Label Name="currentinterval" Height="25" HorizontalAlignment="Center" Width="150" Content="{Binding Path=Interval, Mode=OneWay, Converter={StaticResource TimeSpanVerbaliseConverter}}" />
+            <Label HorizontalAlignment="Center" Width="150" Content="{Binding Path=Interval, Mode=OneWay, Converter={StaticResource TimeSpanVerbaliseConverter}}" />
         </StackPanel>
 
-        <Label Content="Project:" Grid.Row="3" Grid.ColumnSpan="2" />
-        <ComboBox  Name="ticketbox" IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Project}" ItemsSource="{Binding Path=ProjectHistory}" />
-        <Label Content="Client:" Grid.Row="4" Grid.ColumnSpan="2" />
-        <ComboBox  Name="clientbox" IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Client}" ItemsSource="{Binding Path=ClientHistory}" />
+        <Label Content="Project:" Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="2" />
+        <ComboBox IsEditable="True" Grid.Column="1" Grid.Row="3" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Project}" ItemsSource="{Binding Path=ProjectHistory}" />
+        <Label Content="Client:" Grid.Column="0" Grid.Row="4" Grid.ColumnSpan="2" />
+        <ComboBox IsEditable="True" Grid.Column="1" Grid.Row="4" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Client}" ItemsSource="{Binding Path=ClientHistory}" />
 
-        <Label Content="Note:" Grid.Row="5" Grid.ColumnSpan="2"></Label>
-        <ComboBox Name="notebox" IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
+        <Label Content="Note:" Grid.Column="0" Grid.Row="5" Grid.ColumnSpan="2"></Label>
+        <ComboBox IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
 
-        <CheckBox Name="billable" Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
+        <CheckBox Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
         <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
     </Grid>
 </Window>

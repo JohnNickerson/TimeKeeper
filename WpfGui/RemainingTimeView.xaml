@@ -9,7 +9,7 @@
         SizeToContent="WidthAndHeight">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -25,10 +25,28 @@
         </Grid.Resources>
 
         <TextBlock Grid.Row="0" Grid.Column="0" Text="Weekly Time Remaining:"/>
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WeeklyTimeRemaining}"/>
 
         <TextBlock Grid.Row="1" Grid.Column="0" Text="Daily Time Remaining:"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DailyTimeRemaining}"/>
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Finish Time Today:"/>
+        <RadioButton Grid.Row="2" Grid.Column="0" GroupName="CalculationType">
+            <StackPanel>
+                <Label Content="Finish at time:"/>
+                <TextBox Text="{Binding PlannedFinishTime}"/>
+                <Label Content="Lunch break:"/>
+                <TextBlock Text="{Binding CalculatedLunchBreak}"/>
+            </StackPanel>
+        </RadioButton>
+
+        <RadioButton Grid.Row="2" Grid.Column="1" GroupName="CalculationType">
+            <StackPanel>
+                <Label Content="Lunch break:"/>
+                <TextBox Text="{Binding PlannedLunchBreak}"/>
+                <Label Content="Finish time:"/>
+                <TextBlock Text="{Binding CalculatedFinishTime}"/>
+            </StackPanel>
+        </RadioButton>
 
         <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
             <Button Content="OK" MinWidth="80" Margin="3"/>
