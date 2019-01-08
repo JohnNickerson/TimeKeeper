@@ -29,6 +29,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _remainingTimeCommand;
         private ICommand _lastEndCommand;
         private ICommand _startNowCommand;
+        private ICommand _showCalcCommand;
         private bool? _endNow;
         private bool? _isPaused;
 
@@ -139,6 +140,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             UpdateEndTimes();
         }
+
+        private void ShowCalcExecuted()
+        {
+            var calc = new TimeCalculatorWindow();
+            calc.Show();
+        }
         #endregion
 
         #region Properties
@@ -185,6 +192,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand LastEndCommand => _lastEndCommand ?? (_lastEndCommand = new RelayCommand(LastEndExecuted));
 
         public ICommand StartNowCommand => _startNowCommand ?? (_startNowCommand = new RelayCommand(StartNowExecuted));
+
+        public ICommand ShowCalcCommand => _showCalcCommand ?? (_showCalcCommand = new RelayCommand(ShowCalcExecuted));
 
         #endregion
     }

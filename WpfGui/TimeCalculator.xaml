@@ -1,0 +1,69 @@
+﻿<Window x:Class="AssimilationSoftware.TimeKeeper.Wpf.TimeCalculatorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TimeCalculator" Height="350" Width="525">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="2" />
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Name="YearCol" />
+            <ColumnDefinition Name="MonthCol" />
+            <ColumnDefinition Name="DayCol" />
+            <ColumnDefinition Name="HourCol" />
+            <ColumnDefinition Name="MinCol" />
+            <ColumnDefinition Name="SecondCol" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Name="LabelRow" Height="25" />
+            <RowDefinition Name="InputRow" Height="25" />
+            <RowDefinition Name="TimeSpanRow" Height="25" />
+            <RowDefinition Height="25"/>
+            <RowDefinition Name="OpRow" Height="50" />
+            <RowDefinition Name="AnswerRow" Height="50" />
+            <RowDefinition Name="StackRow" />
+        </Grid.RowDefinitions>
+
+        <Label Grid.Column="1">Year</Label>
+        <Label Grid.Column="2">Month</Label>
+        <Label Grid.Column="3">Day</Label>
+        <Label Grid.Column="4">Hour</Label>
+        <Label Grid.Column="5">Minute</Label>
+        <Label Grid.Column="6">Second</Label>
+
+        <Button Grid.Row="1" Margin="1" Click="NowButton_Click" Name="NowButton">Now</Button>
+        <TextBox Name="YearBox" Grid.Column="1" Grid.Row="1"></TextBox>
+        <TextBox Name="MonthBox" Grid.Column="2" Grid.Row="1"></TextBox>
+        <TextBox Name="DayBox" Grid.Column="3" Grid.Row="1"></TextBox>
+        <TextBox Name="HourBox" Grid.Column="4" Grid.Row="1"></TextBox>
+        <TextBox Name="MinuteBox" Grid.Column="5" Grid.Row="1"></TextBox>
+        <TextBox Name="SecondBox" Grid.Column="6" Grid.Row="1"></TextBox>
+        <Button Grid.Row="1" Grid.Column="7" Margin="1" Name="PushDate" Click="PushDate_Click">Push Date</Button>
+
+        <TextBox Name="TimeDayBox" Grid.Column="3" Grid.Row="2"></TextBox>
+        <TextBox Name="TimeHourBox" Grid.Column="4" Grid.Row="2"></TextBox>
+        <TextBox Name="TimeMinuteBox" Grid.Column="5" Grid.Row="2"></TextBox>
+        <TextBox Name="TimeSecondBox" Grid.Column="6" Grid.Row="2"></TextBox>
+        <Button Grid.Row="2" Grid.Column="7" Margin="1" Name="PushTime" Click="PushTime_Click">TimeSpan</Button>
+        
+        <TextBox Name="ScalarBox" Grid.Column="6" Grid.Row="3" />
+        <Button Name="PushScalar" Grid.Column="7" Grid.Row="3" Click="PushScalar_Click">Scalar</Button>
+
+        <Button Grid.Column="1" Grid.Row="4" Margin="5" Name="AddButton" Click="AddButton_Click">+</Button>
+        <Button Grid.Column="2" Grid.Row="4" Margin="5" Name="SubtractButton" Click="SubtractButton_Click">-</Button>
+        <Button Grid.Column="3" Grid.Row="4" Margin="5" Name="MultiplyButton" Click="MultiplyButton_Click">*</Button>
+        <Button Grid.Column="4" Grid.Row="4" Margin="5" Name="DivideButton" Click="DivideButton_Click">/</Button>
+        <Button Grid.Column="5" Grid.Row="4" Margin="5" Name="NegateButton" Click="NegateButton_OnClick" Content="+/-" />
+        <Button Grid.Column="6" Grid.Row="4" Margin="5" Name="PopButton" Click="PopButton_Click">Pop</Button>
+
+        <Label Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Center">Answer</Label>
+        <TextBox Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="6" Name="AnswerBox"></TextBox>
+
+        <Label Grid.Row="6" HorizontalAlignment="Center">Stack</Label>
+        <ListBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="6" Name="StackBox" Margin="3"></ListBox>
+    </Grid>
+</Window>
