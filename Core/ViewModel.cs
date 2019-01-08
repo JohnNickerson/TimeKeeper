@@ -108,12 +108,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
             max_date = midweek.AddDays(6);
             _expectedHours = expectedHours;
             _flex_time = new Dictionary<DayOfWeek, TimeSpan>();
-            DayOfWeek[] days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
-            for (int i = 0; i < days.Length; i++)
+            var days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
+            foreach (var t in days)
             {
-                _flex_time[days[i]] = new TimeSpan(0);
+                _flex_time[t] = new TimeSpan(0);
             }
-            _pastEntries = new List<TimeLogEntry>();
+            Refresh();
         }
         #endregion
 
@@ -124,38 +124,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void Refresh()
         {
             _pastEntries = _mapper.LoadAll();
-
-            //// Filter.
-            //var thisweek = from tag in WeekTime
-            //               select new
-            //               {
-            //                   DayOfWeek = tag.StartTime.DayOfWeek,
-            //                   Ticket = tag.Ticket,
-            //                   Duration = tag.Duration.Ticks
-            //               };
-
-            //// Pivot. Sum by day and project.
-            //var timesheet = thisweek
-            //.GroupBy(c => c.Ticket)
-            //.Select(g => new WeeklyRow
-            //{
-            //    Project = g.Key,
-            //    Sunday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Sunday).Sum(c => c.Duration)),
-            //    Monday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Monday).Sum(c => c.Duration)),
-            //    Tuesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Tuesday).Sum(c => c.Duration)),
-            //    Wednesday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Wednesday).Sum(c => c.Duration)),
-            //    Thursday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Thursday).Sum(c => c.Duration)),
-            //    Friday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Friday).Sum(c => c.Duration)),
-            //    Saturday = new TimeSpan(g.Where(c => c.DayOfWeek == DayOfWeek.Saturday).Sum(c => c.Duration)),
-            //});
-            //_weeklySummary.ProjectTime.AddRange(timesheet);
-            //// Set start and end times.
-            //for (var d = min_date; d <= max_date; d = d.AddDays(1))
-            //{
-            //    _weeklySummary.StartTimes[d.DayOfWeek] = (from i in _pastEntries where i.StartTime.Date == d select i.StartTime).Min();
-            //    _weeklySummary.EndTimes[d.DayOfWeek] = (from i in _pastEntries where i.EndTime.Date == d select i.EndTime).Max();
-            //}
-
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
 
@@ -599,13 +567,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public List<string> ProjectHistory
-        {
-            get
-            {
-                return (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct().ToList();
-            }
-        }
+        public List<string> ProjectHistory => (from t in _pastEntries where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct().ToList();
 
         public TimeLogEntry[] WeekTime
         {

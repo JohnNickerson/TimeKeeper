@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLI", "CLI\CLI.csproj", "{1
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UnitTests1", "UnitTests1\UnitTests1.csproj", "{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeCalculatorGui", "TimeCalculator\TimeCalculatorGui\TimeCalculatorGui.csproj", "{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,16 @@ Global
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|x86.ActiveCfg = Release|Any CPU
 		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|x86.Build.0 = Release|Any CPU
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Debug|Mixed Platforms.ActiveCfg = Debug|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Debug|Mixed Platforms.Build.0 = Debug|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Debug|x86.ActiveCfg = Debug|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Debug|x86.Build.0 = Debug|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Release|Any CPU.ActiveCfg = Release|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Release|Mixed Platforms.ActiveCfg = Release|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Release|Mixed Platforms.Build.0 = Release|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Release|x86.ActiveCfg = Release|x86
+		{2A60EA5E-F90E-4D2F-A0EE-81B317915D5C}.Release|x86.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
