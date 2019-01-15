@@ -7,20 +7,25 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class RemainingTimeViewModel : INotifyPropertyChanged
     {
+        private MainViewModel _baseVm;
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public RemainingTimeViewModel()
+        public RemainingTimeViewModel(MainViewModel baseVm)
         {
+            _baseVm = baseVm;
             System.Timers.Timer ticker = new Timer(1000);
             ticker.Enabled = true;
             ticker.AutoReset = true;
             ticker.Elapsed += (sender, args) =>
             {
+                _baseVm.Refresh();
+                _baseVm.SetCurrentWorkProject("", true);
+                _baseVm.DistributeOvertime("");
                 OnPropertyChanged(nameof(WeeklyTimeRemaining));
                 OnPropertyChanged(nameof(DailyTimeRemaining));
                 OnPropertyChanged(nameof(CalculatedFinishTime));
-                OnPropertyChanged(nameof(CalculatedLunchBreak));
             };
+            ticker.Start();
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -28,15 +33,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public TimeSpan WeeklyTimeComplete { get; set; }
-        public TimeSpan DailyTimeComplete { get; set; }
-        public DateTime PlannedFinishTime { get; set; }
-        public TimeSpan PlannedLunchBreak { get; set; }
+        // Calculated properties.
 
-        // TODO: Calculated properties.
-        public TimeSpan WeeklyTimeRemaining { get; set; }
-        public TimeSpan DailyTimeRemaining { get; set; }
-        public TimeSpan CalculatedLunchBreak { get; set; }
-        public DateTime CalculatedFinishTime { get; set; }
+        public TimeSpan WeeklyTimeRemaining => _baseVm.GetRemainingTime();
+
+        public TimeSpan DailyTimeRemaining => _baseVm.GetRemainingTime(DateTime.Today.DayOfWeek);
+
+        public DateTime CalculatedFinishTime => _baseVm.GetProjectedEndTime(DateTime.Today.DayOfWeek);
     }
 }

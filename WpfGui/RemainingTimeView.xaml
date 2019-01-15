@@ -4,9 +4,13 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper"
+        xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
         mc:Ignorable="d"
         Title="RemainingTimeView" Height="200" Width="400"
         SizeToContent="WidthAndHeight">
+    <Window.Resources>
+        <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -25,31 +29,16 @@
         </Grid.Resources>
 
         <TextBlock Grid.Row="0" Grid.Column="0" Text="Weekly Time Remaining:"/>
-        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WeeklyTimeRemaining}"/>
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WeeklyTimeRemaining, Converter={StaticResource TimeSpanVerbaliseConverter}}"/>
 
         <TextBlock Grid.Row="1" Grid.Column="0" Text="Daily Time Remaining:"/>
-        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DailyTimeRemaining}"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DailyTimeRemaining, Converter={StaticResource TimeSpanVerbaliseConverter}}"/>
 
-        <RadioButton Grid.Row="2" Grid.Column="0" GroupName="CalculationType">
-            <StackPanel>
-                <Label Content="Finish at time:"/>
-                <TextBox Text="{Binding PlannedFinishTime}"/>
-                <Label Content="Lunch break:"/>
-                <TextBlock Text="{Binding CalculatedLunchBreak}"/>
-            </StackPanel>
-        </RadioButton>
-
-        <RadioButton Grid.Row="2" Grid.Column="1" GroupName="CalculationType">
-            <StackPanel>
-                <Label Content="Lunch break:"/>
-                <TextBox Text="{Binding PlannedLunchBreak}"/>
-                <Label Content="Finish time:"/>
-                <TextBlock Text="{Binding CalculatedFinishTime}"/>
-            </StackPanel>
-        </RadioButton>
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Finish Time Today:"/>
+        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CalculatedFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
 
         <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
-            <Button Content="OK" MinWidth="80" Margin="3"/>
+            <Button Content="OK" MinWidth="80" Margin="3" Click="CloseWindow"/>
         </Border>
     </Grid>
 </Window>

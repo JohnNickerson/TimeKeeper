@@ -99,11 +99,15 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             DistributeOvertime(Project);
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
-            var result = new StringBuilder();
-            result.AppendLine($"Weekly Time Remaining:\t{GetRemainingTime().Verbalise()}");
-            result.AppendLine($"Daily Time Remaining:\t{GetRemainingTime(DateTime.Today.DayOfWeek).Verbalise()}");
-            result.AppendLine($"Finish Time Today:\t\t{GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
-            MessageBox.Show(result.ToString(), "Remaining Time Summary");
+            //var result = new StringBuilder();
+            //result.AppendLine($"Weekly Time Remaining:\t{GetRemainingTime().Verbalise()}");
+            //result.AppendLine($"Daily Time Remaining:\t{GetRemainingTime(DateTime.Today.DayOfWeek).Verbalise()}");
+            //result.AppendLine($"Finish Time Today:\t\t{GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
+            //MessageBox.Show(result.ToString(), "Remaining Time Summary");
+
+            var remVm = new RemainingTimeViewModel(this);
+            var remView = new RemainingTimeView { DataContext = remVm };
+            remView.Show();
         }
 
         private void LastEndExecuted()
