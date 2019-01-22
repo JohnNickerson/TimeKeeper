@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace AssimilationSoftware.Cuneiform
 {
@@ -20,10 +17,8 @@ namespace AssimilationSoftware.Cuneiform
                 {
                     return "{0}";
                 }
-                else
-                {
-                    return "{0:" + Format + "}";
-                }
+
+                return "{0:" + Format + "}";
             }
         }
 

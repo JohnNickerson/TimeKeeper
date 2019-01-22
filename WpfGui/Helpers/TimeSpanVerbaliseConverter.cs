@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Windows.Data;
 using AssimilationSoftware.TimeKeeper.Core;
 
@@ -7,7 +8,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Helpers
     [ValueConversion(typeof(TimeSpan), typeof(string))]
     public class TimeSpanVerbaliseConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value == null) return null;
             var duration = (TimeSpan)value;
@@ -18,7 +19,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Helpers
 
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }

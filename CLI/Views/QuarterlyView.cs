@@ -1,11 +1,10 @@
-﻿using AssimilationSoftware.Cuneiform;
-using AssimilationSoftware.TimeKeeper.Core;
-using AssimilationSoftware.TimeKeeper.Core.Search;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using AssimilationSoftware.Cuneiform;
+using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
@@ -28,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             VM.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
             // Pivot the data by month.
-            var quarterdata = VM.SearchResults.GroupBy(c => new { Ticket = c.Ticket, Month = c.StartTime.Month }).Select(g => new { Ticket = g.Key.Ticket, Month = g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
+            var quarterdata = VM.SearchResults.GroupBy(c => new {c.Ticket, c.StartTime.Month }).Select(g => new {g.Key.Ticket, g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
 
             // Display it.
             if (quarterdata.Count() > 0)
@@ -90,7 +89,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
         /// </returns>
         static string FormatLongTime(TimeSpan time, bool fraction = false)
         {
-            StringBuilder result = new StringBuilder();
+            var result = new StringBuilder();
             if (time.Ticks == 0)
                 result.Append("-");
             else
@@ -103,7 +102,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 {
                     result.Append(" ");
                 }
-                TimeSpan abs = time.Duration();
+                var abs = time.Duration();
                 if (fraction)
                     result.AppendFormat("{0:0.00}", abs.TotalHours);
                 else

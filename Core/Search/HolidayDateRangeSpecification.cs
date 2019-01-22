@@ -1,9 +1,5 @@
-﻿using AssimilationSoftware.TimeKeeper.Core.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Search
 {
@@ -11,8 +7,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Search
     {
         public HolidayDateRangeSpecification(DateTime from, DateTime to)
         {
-            this.Start = from;
-            this.End = to;
+            Start = from;
+            End = to;
         }
 
         public DateTime Start { get; set; }

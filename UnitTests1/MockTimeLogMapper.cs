@@ -1,9 +1,8 @@
-﻿using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.PimData.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.PimData.Model;
 
 namespace UnitTests1
 {
@@ -26,10 +25,8 @@ namespace UnitTests1
             {
                 return search.First();
             }
-            else
-            {
-                return null;
-            }
+
+            return null;
         }
 
         public List<TimeLogEntry> LoadAll()

@@ -1,12 +1,7 @@
-﻿using AssimilationSoftware.PimData.Model;
+﻿using System;
+using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {

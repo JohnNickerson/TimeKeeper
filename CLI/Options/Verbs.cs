@@ -1,11 +1,5 @@
-﻿using AssimilationSoftware.TimeKeeper.CLI.Options;
-using CommandLine;
+﻿using CommandLine;
 using CommandLine.Text;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
@@ -45,7 +39,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
 
 
-        [HelpVerbOption()]
+        [HelpVerbOption]
         public string GetUsage(string verb)
         {
             return HelpText.AutoBuild(this, verb);

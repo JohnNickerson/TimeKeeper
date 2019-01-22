@@ -1,8 +1,9 @@
-using AssimilationSoftware.PimData.Model;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
+using AssimilationSoftware.TimeKeeper.Core.Model;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace UnitTests1
 {
@@ -31,13 +32,13 @@ namespace UnitTests1
                 Ticket = "Ticket"
             };
             tmap.Save(tlog);
-            for (int x = 0; x < 3; x++)
+            for (var x = 0; x < 3; x++)
             {
                 tlog.StartTime = tlog.StartTime.AddDays(1);
                 tlog.EndTime = tlog.EndTime.AddDays(1);
             }
 
-            hmap.Save(new AssimilationSoftware.TimeKeeper.Core.Model.Holiday { Date = startdate.GoForthTo(DayOfWeek.Friday), ID = Guid.NewGuid(), Title = "Holiday" });
+            hmap.Save(new Holiday { Date = startdate.GoForthTo(DayOfWeek.Friday), ID = Guid.NewGuid(), Title = "Holiday" });
             vm.Refresh();
 
             // Act

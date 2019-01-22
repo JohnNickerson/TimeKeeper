@@ -1,10 +1,10 @@
-﻿using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.TimeKeeper.Core.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
@@ -70,7 +70,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void SaveAll(List<Holiday> allhols)
         {
-            StringBuilder contents = new StringBuilder();
+            var contents = new StringBuilder();
             contents.AppendLine("Date,Name,ID");
             foreach (var h in allhols)
             {

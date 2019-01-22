@@ -1,12 +1,7 @@
-﻿using AssimilationSoftware.TimeKeeper.Core.Model;
+﻿using System;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
-using CommandLine.Text;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
@@ -21,7 +16,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('e', "end", HelpText = "The end date to search for")]
         public DateTime? EndDate { get; set; }
 
-        public Core.Search.ISearchSpecification<Holiday> SearchSpecification
+        public ISearchSpecification<Holiday> SearchSpecification
         {
             get
             {

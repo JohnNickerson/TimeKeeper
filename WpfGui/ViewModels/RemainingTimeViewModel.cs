@@ -13,7 +13,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public RemainingTimeViewModel(MainViewModel baseVm)
         {
             _baseVm = baseVm;
-            System.Timers.Timer ticker = new Timer(1000);
+            var ticker = new Timer(1000);
             ticker.Enabled = true;
             ticker.AutoReset = true;
             ticker.Elapsed += (sender, args) =>

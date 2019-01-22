@@ -8,14 +8,20 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+using System;
+using System.CodeDom.Compiler;
+using System.Configuration;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+
 namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
     
     
-    [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "15.9.0.0")]
-    internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
+    [CompilerGenerated()]
+    [GeneratedCode("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "15.9.0.0")]
+    internal sealed partial class Settings : ApplicationSettingsBase {
         
-        private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
+        private static Settings defaultInstance = ((Settings)(Synchronized(new Settings())));
         
         public static Settings Default {
             get {
@@ -23,9 +29,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("C:\\Users\\john.nickerson\\Dropbox\\Work\\time.csv")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("C:\\Users\\john.nickerson\\Dropbox\\Work\\time.csv")]
         public string TimeLogFileName {
             get {
                 return ((string)(this["TimeLogFileName"]));
@@ -35,9 +41,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("False")]
         public bool Configured {
             get {
                 return ((bool)(this["Configured"]));
@@ -47,21 +53,21 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("1979-07-10")]
-        public global::System.DateTime LastStart {
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("1979-07-10")]
+        public DateTime LastStart {
             get {
-                return ((global::System.DateTime)(this["LastStart"]));
+                return ((DateTime)(this["LastStart"]));
             }
             set {
                 this["LastStart"] = value;
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("{Dropbox}\\Work\\holidays.csv")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("{Dropbox}\\Work\\holidays.csv")]
         public string HolidaysFile {
             get {
                 return ((string)(this["HolidaysFile"]));
@@ -71,9 +77,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("0")]
         public double WindowX {
             get {
                 return ((double)(this["WindowX"]));
@@ -83,9 +89,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("0")]
         public double WindowY {
             get {
                 return ((double)(this["WindowY"]));
@@ -95,9 +101,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("0")]
         public double WindowWidth {
             get {
                 return ((double)(this["WindowWidth"]));
@@ -107,9 +113,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("0")]
         public float SunHours {
             get {
                 return ((float)(this["SunHours"]));
@@ -119,9 +125,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("7.5")]
         public float MonHours {
             get {
                 return ((float)(this["MonHours"]));
@@ -131,9 +137,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("7.5")]
         public float TueHours {
             get {
                 return ((float)(this["TueHours"]));
@@ -143,9 +149,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("7.5")]
         public float WedHours {
             get {
                 return ((float)(this["WedHours"]));
@@ -155,9 +161,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("7.5")]
         public float ThuHours {
             get {
                 return ((float)(this["ThuHours"]));
@@ -167,9 +173,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("7.5")]
         public float FriHours {
             get {
                 return ((float)(this["FriHours"]));
@@ -179,9 +185,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
             }
         }
         
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [UserScopedSetting()]
+        [DebuggerNonUserCode()]
+        [DefaultSettingValue("0")]
         public float SatHours {
             get {
                 return ((float)(this["SatHours"]));

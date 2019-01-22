@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using AssimilationSoftware.PimData.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace UnitTests1
 {
-    public class MockHolidaysMapper : AssimilationSoftware.PimData.Interfaces.IPimDataMapper<AssimilationSoftware.TimeKeeper.Core.Model.Holiday>
+    public class MockHolidaysMapper : IPimDataMapper<Holiday>
     {
         private List<Holiday> _tempHols = new List<Holiday>();
 

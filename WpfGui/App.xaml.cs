@@ -32,7 +32,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 else
                 {
                     // Refused to set preferences. Either default or shut down.
-                    Application.Current.Shutdown();
+                    Current.Shutdown();
                 }
             }
 
@@ -62,7 +62,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         public void OnQuit(object sender, ExitEventArgs e)
         {
-            Wpf.Properties.Settings.Default.Save();
+            Settings.Default.Save();
         }
     }
 }

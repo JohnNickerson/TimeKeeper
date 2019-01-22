@@ -1,7 +1,7 @@
-﻿using AssimilationSoftware.TimeKeeper.Core.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -14,8 +14,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The sum of all TimeSpans in the list.</returns>
         public static TimeSpan Sum(this IEnumerable<TimeSpan> timelist)
         {
-            TimeSpan result = new TimeSpan(0);
-            foreach (TimeSpan n in timelist)
+            var result = new TimeSpan(0);
+            foreach (var n in timelist)
             {
                 result = result.Add(n);
             }
@@ -33,7 +33,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public static string[] ToCsv(this Holiday item)
         {
-            return new string[]
+            return new[]
             {
                 string.Format("{0:yyyy-MM-dd},{1},{2}", item.Date.Date, item.Title, item.ID)
             };
@@ -41,8 +41,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public static TimeSpan HoursToTimeSpan(this float f)
         {
-            int hrs = (int)f;
-            int mins = (int)(60 * (f - hrs));
+            var hrs = (int)f;
+            var mins = (int)(60 * (f - hrs));
             return new TimeSpan(hrs, mins, 0);
         }
         

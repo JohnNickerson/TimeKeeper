@@ -1,8 +1,5 @@
-﻿using CommandLine;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System;
+using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
@@ -18,10 +15,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
                 {
                     return DateTime.Now.Year;
                 }
-                else
-                {
-                    return _year;
-                }
+
+                return _year;
             }
             set
             {

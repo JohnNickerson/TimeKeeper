@@ -40,7 +40,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         private void NowButton_Click(object sender, RoutedEventArgs e)
         {
-            DateTime now = DateTime.Now;
+            var now = DateTime.Now;
             YearBox.Text = now.Year.ToString();
             MonthBox.Text = now.Month.ToString();
             DayBox.Text = now.Day.ToString();
@@ -83,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             {
                 if (dtstack.Peek() is DateTime)
                 {
-                    DateTime first = (DateTime)dtstack.Pop();
+                    var first = (DateTime)dtstack.Pop();
                     if (dtstack.Peek() is DateTime)
                     {
                         // Cannot do this. Ignore op.
@@ -91,30 +91,30 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                     }
                     else
                     {
-                        TimeSpan second = (TimeSpan)dtstack.Pop();
+                        var second = (TimeSpan)dtstack.Pop();
                         dtstack.Push(first + second);
                     }
                 }
                 else if (dtstack.Peek() is TimeSpan)
                 {
-                    TimeSpan first = (TimeSpan)dtstack.Pop();
+                    var first = (TimeSpan)dtstack.Pop();
                     if (dtstack.Peek() is DateTime)
                     {
-                        DateTime second = (DateTime)dtstack.Pop();
+                        var second = (DateTime)dtstack.Pop();
                         dtstack.Push(second + first);
                     }
                     else
                     {
-                        TimeSpan second = (TimeSpan)dtstack.Pop();
+                        var second = (TimeSpan)dtstack.Pop();
                         dtstack.Push(first + second);
                     }
                 }
                 else // Decimal
                 {
-                    Decimal first = (Decimal)dtstack.Pop();
+                    var first = (Decimal)dtstack.Pop();
                     if (dtstack.Peek() is Decimal)
                     {
-                        Decimal second = (Decimal)dtstack.Pop();
+                        var second = (Decimal)dtstack.Pop();
                         dtstack.Push(second + first);
                     }
                     else
@@ -132,38 +132,38 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             {
                 if (dtstack.Peek() is DateTime)
                 {
-                    DateTime first = (DateTime)dtstack.Pop();
+                    var first = (DateTime)dtstack.Pop();
                     if (dtstack.Peek() is DateTime)
                     {
-                        DateTime second = (DateTime)dtstack.Pop();
+                        var second = (DateTime)dtstack.Pop();
                         dtstack.Push(first - second);
                     }
                     else
                     {
-                        TimeSpan second = (TimeSpan)dtstack.Pop();
+                        var second = (TimeSpan)dtstack.Pop();
                         dtstack.Push(first - second);
                     }
                 }
                 else if (dtstack.Peek() is TimeSpan)
                 {
-                    TimeSpan first = (TimeSpan)dtstack.Pop();
+                    var first = (TimeSpan)dtstack.Pop();
                     if (dtstack.Peek() is DateTime)
                     {
-                        DateTime second = (DateTime)dtstack.Pop();
+                        var second = (DateTime)dtstack.Pop();
                         dtstack.Push(second - first);
                     }
                     else
                     {
-                        TimeSpan second = (TimeSpan)dtstack.Pop();
+                        var second = (TimeSpan)dtstack.Pop();
                         dtstack.Push(first - second);
                     }
                 }
                 else // Decimal
                 {
-                    Decimal a = (Decimal)dtstack.Pop();
+                    var a = (Decimal)dtstack.Pop();
                     if (dtstack.Peek() is decimal)
                     {
-                        Decimal b = (Decimal)dtstack.Pop();
+                        var b = (Decimal)dtstack.Pop();
                         dtstack.Push(b - a);
                     }
                     else
@@ -181,7 +181,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             {
                 if (dtstack.Peek() is DateTime)
                 {
-                    DateTime d = (DateTime)dtstack.Pop();
+                    var d = (DateTime)dtstack.Pop();
                     YearBox.Text = d.Year.ToString();
                     MonthBox.Text = d.Month.ToString();
                     DayBox.Text = d.Day.ToString();
@@ -191,7 +191,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
                 else if (dtstack.Peek() is TimeSpan)
                 {
-                    TimeSpan t = (TimeSpan)dtstack.Pop();
+                    var t = (TimeSpan)dtstack.Pop();
                     TimeDayBox.Text = t.Days.ToString();
                     TimeHourBox.Text = t.Hours.ToString();
                     TimeMinuteBox.Text = t.Minutes.ToString();
@@ -199,7 +199,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
                 else
                 {
-                    Decimal s = (Decimal)dtstack.Pop();
+                    var s = (Decimal)dtstack.Pop();
                     ScalarBox.Text = s.ToString();
                 }
                 UpdateStackBox();
@@ -241,7 +241,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 var b = dtstack.Pop();
                 if (a is TimeSpan && b is TimeSpan)
                 {
-                    dtstack.Push(((Decimal)((TimeSpan)b).Ticks) / ((Decimal)((TimeSpan)a).Ticks));
+                    dtstack.Push(((TimeSpan)b).Ticks / ((Decimal)((TimeSpan)a).Ticks));
                 }
                 else if (a is decimal && b is TimeSpan && (Decimal)a != 0)
                 {
@@ -267,9 +267,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         private void UpdateStackBox()
         {
-            this.StackBox.Items.Clear();
+            StackBox.Items.Clear();
 
-            foreach (object d in dtstack)
+            foreach (var d in dtstack)
             {
                 StackBox.Items.Add(d.ToString());
             }

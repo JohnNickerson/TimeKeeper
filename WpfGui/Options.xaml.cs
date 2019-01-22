@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
+using Microsoft.Win32;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf
 {
@@ -15,7 +16,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         private void BrowseTimeFile(object sender, RoutedEventArgs e)
         {
-            Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
+            var dlg = new OpenFileDialog();
             dlg.FileName = "time"; // Default file name
             dlg.DefaultExt = ".csv"; // Default file extension
             dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
@@ -30,7 +31,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         private void BrowseHolidaysFile(object sender, RoutedEventArgs e)
         {
-            Microsoft.Win32.OpenFileDialog dlg = new Microsoft.Win32.OpenFileDialog();
+            var dlg = new OpenFileDialog();
             dlg.FileName = "holidays"; // Default file name
             dlg.DefaultExt = ".csv"; // Default file extension
             dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension

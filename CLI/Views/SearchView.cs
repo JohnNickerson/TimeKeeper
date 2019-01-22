@@ -2,11 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Search;
-using AssimilationSoftware.Cuneiform;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
@@ -71,7 +70,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
         /// </returns>
         static string FormatLongTime(TimeSpan time)
         {
-            StringBuilder result = new StringBuilder();
+            var result = new StringBuilder();
             if (time.Ticks == 0)
                 result.Append("-");
             else
@@ -84,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 {
                     result.Append(" ");
                 }
-                TimeSpan abs = time.Duration();
+                var abs = time.Duration();
                 result.AppendFormat("{0:0}:{1:00}", abs.Hours + 24 * abs.Days, abs.Minutes);
             }
             return result.ToString();

@@ -1,9 +1,4 @@
-﻿using AssimilationSoftware.PimData.Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Search
 {
@@ -19,7 +14,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Search
 
         public bool IsSatisfiedBy(T b)
         {
-            bool sat = true;
+            var sat = true;
             foreach (var cond in _conditions)
             {
                 sat &= cond.IsSatisfiedBy(b);

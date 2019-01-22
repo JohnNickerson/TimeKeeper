@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.ComponentModel;
-using AssimilationSoftware.PimData.Model;
-using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.TimeKeeper.Core.Search;
-using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using System.Linq;
 using System.Text;
+using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -57,7 +57,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected void OnPropertiesChanged(params string[] props)
         {
-            foreach (string prop in props)
+            foreach (var prop in props)
             {
                 OnPropertyChanged(new PropertyChangedEventArgs(prop));
             }
@@ -150,7 +150,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>A Timespan representing the full work week hours.</returns>
         public TimeSpan ExpectedTotal(DateTime start, DateTime end)
         {
-            TimeSpan t = new TimeSpan();
+            var t = new TimeSpan();
             for (var d = start.Date; d <= end.Date; d = d.AddDays(1))
             {
                 var xp = _expectedHours.GetExpectedHours(d);
@@ -182,10 +182,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 return daytime.Sum() + _flex_time[day];
             }
-            else
-            {
-                return daytime.Sum();
-            }
+
+            return daytime.Sum();
         }
 
         /// <summary>
@@ -216,10 +214,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 return start.Min();
             }
-            else
-            {
-                return null;
-            }
+
+            return null;
         }
 
         /// <summary>
@@ -229,10 +225,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>Total amount of non-productive time for the given day.</returns>
         public TimeSpan GetBreakTotal(DayOfWeek day)
         {
-            TimeSpan total = new TimeSpan(0);
+            var total = new TimeSpan(0);
 
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day orderby t.StartTime select t;
-            for (int i = 0; i < daytime.Count() - 1; i++)
+            for (var i = 0; i < daytime.Count() - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
                 // If not, it's unrecorded time - a break - and the difference is added.
@@ -310,26 +306,23 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 return _end_today;
             }
-            else
+
+            var result = from t in _pastEntries
+                where t.StartTime >= min_date
+                      && t.EndTime <= max_date
+                      && t.EndTime.DayOfWeek == day
+                select t.EndTime;
+            if (result.Count() > 0)
             {
-                var result = from t in _pastEntries
-                             where t.StartTime >= min_date
-                             && t.EndTime <= max_date
-                             && t.EndTime.DayOfWeek == day
-                             select t.EndTime;
-                if (result.Count() > 0)
-                {
-                    return result.Max();
-                }
-                else if (StartDateTime.DayOfWeek == day)
-                {
-                    return StartDateTime;
-                }
-                else
-                {
-                    return null;
-                }
+                return result.Max();
             }
+
+            if (StartDateTime.DayOfWeek == day)
+            {
+                return StartDateTime;
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -341,7 +334,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             _flex_project = project;
             ClearFlexTime();
 
-            int daysleft = 0;
+            var daysleft = 0;
             // Subtract count of future days already at quota.
             for (var futureday = Date; futureday <= max_date; futureday = futureday.AddDays(1))
             {
@@ -351,8 +344,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 }
             }
 
-            DateTime from = min_date;
-            TimeSpan overtime = new TimeSpan();
+            var from = min_date;
+            var overtime = new TimeSpan();
             // Gather distributable overtime and count days left.
             // Sometimes there might be a public holiday pre-scheduled.
             while (from < Date)
@@ -393,11 +386,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>A list of hash tags representing parts of the client and ticket.</returns>
         public string GenerateTags()
         {
-            string client = Client ?? string.Empty;
-            string ticket = Project ?? string.Empty;
+            var client = Client ?? string.Empty;
+            var ticket = Project ?? string.Empty;
             var tagstring = new StringBuilder();
             tagstring.AppendFormat("#{0} ", client.Replace(" ", ""));
-            foreach (string otherpart in ticket.Replace("[", "").Split(']', ':', '-'))
+            foreach (var otherpart in ticket.Replace("[", "").Split(']', ':', '-'))
             {
                 tagstring.AppendFormat("#{0} ", otherpart.Replace(" ", string.Empty));
             }
@@ -463,7 +456,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                TimeSpan duration = EndTime - StartTime;
+                var duration = EndTime - StartTime;
                 return duration;
             }
         }
@@ -480,7 +473,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 var entrylist = (from entry in _pastEntries where entry.Ticket.Equals(value) select entry);
                 if (entrylist.Count() > 0)
                 {
-                    TimeLogEntry t = entrylist.Last();
+                    var t = entrylist.Last();
                     Client = t.Client;
                     Billable = t.Billable;
                 }
@@ -518,7 +511,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                return this.GenerateTags();
+                return GenerateTags();
             }
         }
 
@@ -544,10 +537,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 {
                     return recent.Last();
                 }
-                else
-                {
-                    return DateTime.Now;
-                }
+
+                return DateTime.Now;
             }
         }
 
