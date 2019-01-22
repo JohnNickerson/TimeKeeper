@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace AssimilationSoftware.Cuneiform
+namespace AssimilationSoftware.TimeKeeper.CLI.Cuneiform
 {
     public class Column
     {

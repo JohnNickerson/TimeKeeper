@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace AssimilationSoftware.Cuneiform
+namespace AssimilationSoftware.TimeKeeper.CLI.Cuneiform
 {
     public class Row
     {

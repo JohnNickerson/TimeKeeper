@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace AssimilationSoftware.Cuneiform
+namespace AssimilationSoftware.TimeKeeper.CLI.Cuneiform
 {
     public class Table
     {
