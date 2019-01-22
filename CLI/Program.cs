@@ -115,7 +115,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var startday = endDay.AddDays(-7);
                         var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec);
                         alltimes.Refresh();
-                        var diffTotal = new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour));
+                        var diffTotal = new TimeSpan(0L);
                         var t = new Table
                         {
                             Columns = new List<Column>
@@ -148,10 +148,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         // The Big Show - total for all weeks.
                         t.Rows.Add(new Row());
-                        if (flexOptions.AdjustmentHours != 0)
-                        {
-                            t.Rows.Add(new Row("Leave", FormatLongTime(new TimeSpan((long)(flexOptions.AdjustmentHours * TimeSpan.TicksPerHour)))));
-                        }
                         t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(diffTotal)));
 
                         Console.WriteLine(t.ToDisplayString());
