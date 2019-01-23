@@ -6,6 +6,7 @@ using System.Text;
 using AssimilationSoftware.PimData.Interfaces;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Reports;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core
@@ -596,6 +597,34 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 }
                 return _pastEntries.Where(t => SearchSpecification.IsSatisfiedBy(t)).ToArray();
             }
+        }
+
+        public FlexReport GetFlexReport(DateTime startDay, DateTime endDay)
+        {
+            var result = new FlexReport();
+
+            result.StartDate = startDay;
+            var weekStart = startDay;
+            var weekEnd = startDay.GoForthTo(DayOfWeek.Saturday);
+            while (weekEnd <= endDay)
+            {
+                // Fix the total.
+                SearchSpecification = new MinDateSpecification(weekStart).And(new MaxDateSpecification(weekEnd));
+                var wktot = new TimeSpan(SearchResults.Sum(log => log.Duration.Ticks));
+                // Set targetTotal for this particular week, from the expected hours service.
+                var targetTotal = new TimeSpan((long)(_expectedHours.GetExpectedHours(weekStart, weekEnd) * TimeSpan.TicksPerHour));
+                result.TotalFlexTime = result.TotalFlexTime + wktot - targetTotal;
+                result.FlexTimes.Add(new FlexWeeklyTime
+                {
+                    ExpectedHours = wktot,
+                    WeekEndDate = weekEnd,
+                    WorkedHours = wktot-targetTotal
+                });
+                weekStart = weekStart.AddDays(7);
+                weekEnd = weekEnd.AddDays(7);
+            }
+
+            return result;
         }
     }
 

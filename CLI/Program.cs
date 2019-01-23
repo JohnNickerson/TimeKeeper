@@ -112,7 +112,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
-                        var startday = endDay.AddDays(-7);
+                        var startday = endDay.AddDays(-7 * flexOptions.Weeks);
                         var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec);
                         alltimes.Refresh();
                         var diffTotal = new TimeSpan(0L);
@@ -125,30 +125,22 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 new Column { Heading = "Overtime", Alignment = ColumnAlignment.Right }
                             }
                         };
-
-                        for (var wks = 0; wks < flexOptions.Weeks; wks++)
+                        var flexTime = alltimes.GetFlexReport(startday, endDay);
+                        foreach (var wks in flexTime.FlexTimes.OrderBy(tm => tm.WeekEndDate))
                         {
-                            // Fix the total.
-                            alltimes.SearchSpecification = new MinDateSpecification(startday).And(new MaxDateSpecification(endDay));
-                            var wktot = new TimeSpan(alltimes.SearchResults.Sum(log => log.Duration.Ticks));
-                            // Set targetTotal for this particular week, from the expected hours service.
-                            var targetTotal = new TimeSpan((long)(xpec.GetExpectedHours(startday, endDay) * TimeSpan.TicksPerHour));
-                            diffTotal = diffTotal + wktot - targetTotal;
                             t.Rows.Add(new Row
                             {
                                 Data = new List<object>
                             {
-                                endDay,
-                                FormatLongTime(wktot),
-                                FormatLongTime(wktot - targetTotal)
+                                wks.WeekEndDate,
+                                FormatLongTime(wks.WorkedHours),
+                                FormatLongTime(wks.FlexTime)
                             }
                             });
-                            startday = startday.AddDays(-7);
-                            endDay = endDay.AddDays(-7);
                         }
                         // The Big Show - total for all weeks.
                         t.Rows.Add(new Row());
-                        t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(diffTotal)));
+                        t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(flexTime.TotalFlexTime)));
 
                         Console.WriteLine(t.ToDisplayString());
                         #endregion
