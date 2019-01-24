@@ -1,16 +1,73 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using AssimilationSoftware.TimeKeeper.Core.Annotations;
+using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Reports
 {
-    public class FlexReport
+    public class FlexReport : INotifyPropertyChanged
     {
-        public DateTime StartDate { get; set; }
+        private ViewModel _api;
+        private DateTime _startDate;
+
+        public FlexReport(ViewModel api)
+        {
+            _api = api;
+        }
+
+        public DateTime StartDate
+        {
+            get => _startDate;
+            set
+            {
+                if (_startDate == value) return;
+                _startDate = value;
+                OnPropertyChanged();
+                Refresh();
+            }
+        }
+
+        public void Refresh()
+        {
+            var weekStart = StartDate.GoBackTo(DayOfWeek.Monday);
+            var weekEnd = weekStart.AddDays(6);
+            FlexTimes = new List<FlexWeeklyTime>();
+            _api.Refresh();
+            while (weekEnd <= DateTime.Today.GoBackTo(DayOfWeek.Sunday))
+            {
+                // Fix the total.
+                _api.SearchSpecification = new MinDateSpecification(weekStart).And(new MaxDateSpecification(weekEnd));
+                var wktot = new TimeSpan(_api.SearchResults.Sum(log => log.Duration.Ticks));
+                // Set targetTotal for this particular week, from the expected hours service.
+                var targetTotal = _api.GetExpectedHours(weekStart, weekEnd);
+                //result.TotalFlexTime = result.TotalFlexTime + wktot - targetTotal;
+                FlexTimes.Add(new FlexWeeklyTime
+                {
+                    ExpectedHours = targetTotal,
+                    WeekEndDate = weekEnd,
+                    WorkedHours = wktot
+                });
+                weekStart = weekStart.AddDays(7);
+                weekEnd = weekEnd.AddDays(7);
+            }
+            OnPropertyChanged(nameof(FlexTimes));
+            OnPropertyChanged(nameof(TotalFlexTime));
+        }
+
         public List<FlexWeeklyTime> FlexTimes { get; set; }
-        public TimeSpan TotalFlexTime { get; set; }
+        public TimeSpan TotalFlexTime => new TimeSpan(FlexTimes?.Sum(t => t.FlexTime.Ticks) ?? 0);
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        [NotifyPropertyChangedInvocator]
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 
     public class FlexWeeklyTime

@@ -52,6 +52,7 @@
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\IExpectedHoursService.cs" />
     <Compile Include="Model\Holiday.cs" />
+    <Compile Include="Properties\Annotations.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Reports\FlexReport.cs" />
     <Compile Include="Search\AndSpecification.cs" />

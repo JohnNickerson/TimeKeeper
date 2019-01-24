@@ -309,10 +309,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
 
             var result = from t in _pastEntries
-                where t.StartTime >= min_date
-                      && t.EndTime <= max_date
-                      && t.EndTime.DayOfWeek == day
-                select t.EndTime;
+                         where t.StartTime >= min_date
+                               && t.EndTime <= max_date
+                               && t.EndTime.DayOfWeek == day
+                         select t.EndTime;
             if (result.Count() > 0)
             {
                 return result.Max();
@@ -601,30 +601,16 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public FlexReport GetFlexReport(DateTime startDay, DateTime endDay)
         {
-            var result = new FlexReport();
-
+            var result = new FlexReport(this);
             result.StartDate = startDay;
-            var weekStart = startDay;
-            var weekEnd = startDay.GoForthTo(DayOfWeek.Saturday);
-            while (weekEnd <= endDay)
-            {
-                // Fix the total.
-                SearchSpecification = new MinDateSpecification(weekStart).And(new MaxDateSpecification(weekEnd));
-                var wktot = new TimeSpan(SearchResults.Sum(log => log.Duration.Ticks));
-                // Set targetTotal for this particular week, from the expected hours service.
-                var targetTotal = new TimeSpan((long)(_expectedHours.GetExpectedHours(weekStart, weekEnd) * TimeSpan.TicksPerHour));
-                result.TotalFlexTime = result.TotalFlexTime + wktot - targetTotal;
-                result.FlexTimes.Add(new FlexWeeklyTime
-                {
-                    ExpectedHours = wktot,
-                    WeekEndDate = weekEnd,
-                    WorkedHours = wktot-targetTotal
-                });
-                weekStart = weekStart.AddDays(7);
-                weekEnd = weekEnd.AddDays(7);
-            }
+            result.Refresh();
 
             return result;
+        }
+
+        public TimeSpan GetExpectedHours(DateTime startDate, DateTime endDate)
+        {
+            return new TimeSpan((long)(_expectedHours.GetExpectedHours(startDate, endDate) * TimeSpan.TicksPerHour));
         }
     }
 
