@@ -25,7 +25,8 @@
         </Style>
     </Window.Resources>
     <Window.InputBindings>
-        <KeyBinding Command="{Binding CopyTagsCommand}" Key="T" Modifiers="Ctrl" />
+        <KeyBinding Command="{Binding CopyTagsCommand}" Key="T" Modifiers="Control" />
+        <KeyBinding Command="{Binding SaveCommand}" Key="S" Modifiers="Control"/>
     </Window.InputBindings>
     <Grid Width="Auto" Height="Auto" Margin="3">
         <Grid.ColumnDefinitions>
@@ -46,13 +47,13 @@
         </Grid.RowDefinitions>
         <Menu Grid.ColumnSpan="6" Width="Auto" Background="Transparent">
             <MenuItem Header="_File">
-                <MenuItem Header="_Save" Command="{Binding SaveCommand}" />
+                <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
                 <Separator />
-                <MenuItem Header="E_xit" Command="{Binding CloseCommand}" />
+                <MenuItem Header="E_xit" Command="{Binding CloseCommand}" InputGestureText="Alt+F4" />
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Options" Command="{Binding PreferencesCommand}" />
-                <MenuItem Header="Copy _Tags to clipboard" Command="{Binding CopyTagsCommand}" />
+                <MenuItem Header="Copy _Tags to clipboard" Command="{Binding CopyTagsCommand}" InputGestureText="Ctrl+T" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Remaining time summary" Command="{Binding RemainingTimeCommand}" />
