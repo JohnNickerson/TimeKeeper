@@ -156,6 +156,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             flexWindow.DataContext = flexVm;
             flexWindow.ShowDialog();
         }
+
+        private void SaveExecuted()
+        {
+            base.SaveEntry();
+            EndNow = true;
+        }
         #endregion
 
         #region Properties
@@ -189,7 +195,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         #region Commands
 
-        public ICommand SaveCommand => _saveCommand ?? (_saveCommand = new RelayCommand(SaveEntry));
+        public ICommand SaveCommand => _saveCommand ?? (_saveCommand = new RelayCommand(SaveExecuted));
 
         public ICommand PreferencesCommand => _preferencesCommand ?? (_preferencesCommand = new RelayCommand(EditPreferencesExecuted));
 

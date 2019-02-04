@@ -37,13 +37,13 @@
             <TextBlock Text="Fri"/>
             <TextBlock Text="Sat"/>
 
-            <TextBox Text="{Binding SunHours}"/>
-            <TextBox Text="{Binding MonHours}"/>
-            <TextBox Text="{Binding TueHours}"/>
-            <TextBox Text="{Binding WedHours}"/>
-            <TextBox Text="{Binding ThuHours}"/>
-            <TextBox Text="{Binding FriHours}"/>
-            <TextBox Text="{Binding SatHours}"/>
+            <TextBox Text="{Binding SunHours}" Margin="1"/>
+            <TextBox Text="{Binding MonHours}" Margin="1"/>
+            <TextBox Text="{Binding TueHours}" Margin="1"/>
+            <TextBox Text="{Binding WedHours}" Margin="1"/>
+            <TextBox Text="{Binding ThuHours}" Margin="1"/>
+            <TextBox Text="{Binding FriHours}" Margin="1"/>
+            <TextBox Text="{Binding SatHours}" Margin="1"/>
         </UniformGrid>
 
         <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">

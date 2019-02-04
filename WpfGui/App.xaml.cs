@@ -57,7 +57,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             vm.Window = view;
             view.DataContext = vm;
 
-            view.Show();
+            view.ShowDialog();
         }
 
         public void OnQuit(object sender, ExitEventArgs e)
