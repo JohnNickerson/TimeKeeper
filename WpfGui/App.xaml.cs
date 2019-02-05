@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using AssimilationSoftware.PimData.Mappers;
+using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
 using AssimilationSoftware.TimeKeeper.Wpf.ViewModels;
 
@@ -16,6 +18,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
     {
         public void OnStartup(object sender, StartupEventArgs e)
         {
+            // Note: WPF closes the application if a single window is created, shown, then closed before any other windows are created.
+            // To work around this, we need to create the main window first, before the configuration window is shown.
+            var view = new MainWindow();
             if (!Settings.Default.Configured || !File.Exists(Settings.Default.TimeLogFileName))
             {
                 var opts = new Options
@@ -43,8 +48,24 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 Settings.Default.SatHours
             };
 
-            var vm = new MainViewModel(new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName), DateTime.Today,
-                new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), xph.ToArray()));
+
+            var timeMapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
+            var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray());
+
+            if (!File.Exists(Settings.Default.TimeLogFileName))
+            {
+                timeMapper.SaveAll(new List<TimeLogEntry>());
+                timeMapper.LoadAll();
+            }
+
+            if (!File.Exists(Settings.Default.HolidaysFile))
+            {
+                holidaysMapper.SaveAll(new List<Holiday>());
+                holidaysMapper.LoadAll();
+            }
+
+            var vm = new MainViewModel(timeMapper, DateTime.Today, expectedHoursService);
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
@@ -53,7 +74,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             }
 
             vm.StartTime = Settings.Default.LastStart;
-            var view = new MainWindow();
             vm.Window = view;
             view.DataContext = vm;
 
