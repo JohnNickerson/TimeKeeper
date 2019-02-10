@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper"
         xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
         mc:Ignorable="d"
         Title="RemainingTimeView" Height="200" Width="400"
-        SizeToContent="WidthAndHeight">
+        SizeToContent="WidthAndHeight"
+        FocusManager.FocusedElement="{Binding ElementName=OkButton}">
     <Window.Resources>
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
@@ -38,7 +38,7 @@
         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CalculatedFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
 
         <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
-            <Button Content="OK" MinWidth="80" Margin="3" Click="CloseWindow"/>
+            <Button Content="OK" MinWidth="80" Margin="3" Click="CloseWindow" Name="OkButton"/>
         </Border>
     </Grid>
 </Window>

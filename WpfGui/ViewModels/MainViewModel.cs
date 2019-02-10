@@ -104,7 +104,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             //MessageBox.Show(result.ToString(), "Remaining Time Summary");
 
             var remVm = new RemainingTimeViewModel(this);
-            var remView = new RemainingTimeView { DataContext = remVm };
+            var remView = new RemainingTimeView { DataContext = remVm, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
             remView.Show();
         }
 
@@ -151,8 +151,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void ShowFlexTimeExecuted()
         {
-            var flexWindow = new FlexTimeView();
-            var flexVm = GetFlexReport(DateTime.Today.GoBackTo(DayOfWeek.Sunday), DateTime.Today);
+            var flexWindow = new FlexTimeView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            var flexVm = GetFlexReport(null, DateTime.Today);
             flexWindow.DataContext = flexVm;
             flexWindow.ShowDialog();
         }

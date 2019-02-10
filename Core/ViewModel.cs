@@ -6,6 +6,7 @@ using System.Text;
 using AssimilationSoftware.PimData.Interfaces;
 using AssimilationSoftware.PimData.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Properties;
 using AssimilationSoftware.TimeKeeper.Core.Reports;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 
@@ -599,10 +600,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public FlexReport GetFlexReport(DateTime startDay, DateTime endDay)
+        public FlexReport GetFlexReport(DateTime? startDay, DateTime endDay)
         {
             var result = new FlexReport(this);
-            result.StartDate = startDay;
+            result.StartDate = startDay ?? Settings.Default.StartDate;
             result.Refresh();
 
             return result;
