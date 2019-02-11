@@ -544,12 +544,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public List<string> NoteHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow orderby t.Note select t.Note).Distinct().ToList();
+        public List<string> NoteHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
 
-        public List<string> ClientHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow orderby t.Client select t.Client).Distinct().ToList();
+        public List<string> ClientHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
 
-        public List<string> ProjectHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow orderby t.Ticket select t.Ticket).Distinct().ToList();
-
+        public List<string> ProjectHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Ticket) orderby t.Ticket select t.Ticket).Distinct().ToList();
+        
         public TimeLogEntry[] WeekTime
         {
             get
