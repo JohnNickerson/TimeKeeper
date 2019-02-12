@@ -23,5 +23,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
         {
             InitializeComponent();
         }
+
+        private void CloseWindow(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
     }
 }

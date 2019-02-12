@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf"
         xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
         mc:Ignorable="d"
-        Title="Flex Time Report" Height="100" Width="250" SizeToContent="WidthAndHeight">
+        Title="Flex Time Report" Height="100" MinWidth="280" SizeToContent="WidthAndHeight">
     <Window.Resources>
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
         <Style TargetType="TextBlock">
@@ -18,14 +18,19 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Row="0" Grid.Column="0" Text="Start date:"/>
         <DatePicker Grid.Row="0" Grid.Column="1" SelectedDate="{Binding StartDate, UpdateSourceTrigger=PropertyChanged}"/>
         <TextBlock Grid.Row="1" Grid.Column="0" Text="Total flex time:"/>
         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TotalFlexTime, Converter={StaticResource TimeSpanVerbaliseConverter}}"/>
+
+        <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
+            <Button Content="OK" MinWidth="80" Margin="3" Click="CloseWindow" Name="OkButton"/>
+        </Border>
     </Grid>
 </Window>

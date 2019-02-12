@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:helpers="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Helpers"
         mc:Ignorable="d"
-        Title="RemainingTimeView" Height="200" Width="400"
+        Title="Remaining Time" Height="200" MinWidth="280"
         SizeToContent="WidthAndHeight"
         FocusManager.FocusedElement="{Binding ElementName=OkButton}">
     <Window.Resources>
