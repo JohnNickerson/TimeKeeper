@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Windows;
-using AssimilationSoftware.PimData.Mappers;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Mappers.Csv;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
@@ -49,7 +49,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             };
 
 
-            var timeMapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+            var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
             var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray());
 
@@ -65,6 +65,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 holidaysMapper.LoadAll();
             }
 
+            // TODO: Separate core API class and main view model.
             var vm = new MainViewModel(timeMapper, DateTime.Today, expectedHoursService);
 
             // Set start time - either default to now or to the last used end time.

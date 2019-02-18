@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
@@ -33,8 +34,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public WeeklyTimesheet(TimeLogEntry[] WeekTime) : this()
         {
-            ProjectTimes = WeekTime.GroupBy(i => new { i.Ticket, i.StartTime.Date }).Select(g => new ProjectTime { Project = g.Key.Ticket, Date = g.Key.Date, Duration = new TimeSpan(g.Sum(i => i.Duration.Ticks)) }).ToList();
-            DayTimes = WeekTime.GroupBy(i => i.StartTime.Date).Select(g => new DayTimes{ Date = g.Key, StartTime = g.Min(i => i.StartTime), EndTime = g.Max(i => i.EndTime), Breaks = g.Max(i => i.EndTime) - g.Min(i => i.StartTime) - new TimeSpan(g.Sum(i => i.Duration.Ticks)) }).ToList();
+            ProjectTimes = WeekTime.GroupBy(i => new { i.Project, i.StartTime.Date }).Select(g => new ProjectTime { Project = g.Key.Project, Date = g.Key.Date, Duration = new TimeSpan(g.Sum(i => i.Duration().Ticks)) }).ToList();
+            DayTimes = WeekTime.GroupBy(i => i.StartTime.Date).Select(g => new DayTimes{ Date = g.Key, StartTime = g.Min(i => i.StartTime), EndTime = g.Max(i => i.EndTime), Breaks = g.Max(i => i.EndTime) - g.Min(i => i.StartTime) - new TimeSpan(g.Sum(i => i.Duration().Ticks)) }).ToList();
         }
 
         public TimeSpan RemainingTime

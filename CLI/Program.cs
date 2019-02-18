@@ -4,7 +4,7 @@ using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using AssimilationSoftware.PimData.Mappers;
+using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.TimeKeeper.CLI.Cuneiform;
 using AssimilationSoftware.TimeKeeper.CLI.Options;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
@@ -113,7 +113,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
                         var startday = endDay.AddDays(-7 * flexOptions.Weeks);
-                        var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), endDay, xpec);
+                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), endDay, xpec);
                         alltimes.Refresh();
                         var diffTotal = new TimeSpan(0L);
                         var t = new Table
@@ -162,7 +162,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         fraction = weeklyOptions.Decimal;
 
-                        var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), targetday, xpec);
+                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), targetday, xpec);
 
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
@@ -310,7 +310,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -327,7 +327,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
-                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Ticket, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new {g.Key.Ticket, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new {g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) });
 
                         if (monthdata.Count() > 0)
                         {
@@ -342,16 +342,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
-                            foreach (var i in monthdata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
+                            foreach (var i in monthdata.Select(v => v.Project).OrderBy(v => v).Distinct())
                             {
                                 var projRow = new Row();
                                 projRow.Data.Add(i);
                                 foreach (var v in monthdata.Select(k => k.Week).Distinct())
                                 {
-                                    var d = monthdata.Where(k => k.Ticket == i && k.Week == v).Select(k => k.Duration);
+                                    var d = monthdata.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
                                     projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                 }
-                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
+                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(projRow);
                             }
 
@@ -376,7 +376,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "quarterly":
                     {
-                        var vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var vm = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
                         var qo = (QuarterlyOptions)argsubs;
                         var qv = new QuarterlyView
                         {
@@ -389,7 +389,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "search":
                     {
-                        var vm = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), xpec);
+                        var vm = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), xpec);
                         var so = (SearchOptions)argsubs;
                         var sv = new SearchView
                         {
@@ -403,14 +403,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
-                        var alltimes = new ViewModel(new TimeLogEntryDiskMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
                         alltimes.Refresh();
                         var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
                         var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new {c.Ticket, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new {g.Key.Ticket, g.Key.Quarter, Duration = g.Sum(a => a.Duration.Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new {c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new {g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
@@ -428,16 +428,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
-                            foreach (var i in yeardata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
+                            foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())
                             {
                                 var row = new Row();
                                 row.Data.Add(i);
                                 foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                                 {
-                                    var d = yeardata.Where(k => k.Ticket == i && k.Quarter == v).Select(k => k.Duration);
+                                    var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
                                     row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                 }
-                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
+                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(row);
                             }
 

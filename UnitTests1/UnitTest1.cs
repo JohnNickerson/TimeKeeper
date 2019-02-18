@@ -1,5 +1,5 @@
 using System;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
@@ -29,7 +29,7 @@ namespace UnitTests1
                 ID = Guid.NewGuid(),
                 Note = "Note",
                 StartTime = startdate,
-                Ticket = "Ticket"
+                Project = "Ticket"
             };
             tmap.Save(tlog);
             for (var x = 0; x < 3; x++)

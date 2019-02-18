@@ -33,9 +33,8 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="PimData, Version=0.3.2.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Library\PimData.dll</HintPath>
+    <Reference Include="Maroon">
+      <HintPath>..\Library\Maroon.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
@@ -52,6 +51,7 @@
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\IExpectedHoursService.cs" />
     <Compile Include="Model\Holiday.cs" />
+    <Compile Include="Model\TimeLogEntryExtensions.cs" />
     <Compile Include="Properties\Annotations.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Settings.Designer.cs">
@@ -71,7 +71,6 @@
     <Compile Include="Search\MinDateSpecification.cs" />
     <Compile Include="Search\NotSpecification.cs" />
     <Compile Include="Search\OrSpecification.cs" />
-    <Compile Include="Search\PartialPropertyValueSpecification.cs" />
     <Compile Include="Search\ProjectSpecification.cs" />
     <Compile Include="Search\SpecificationExtensionMethods.cs" />
     <Compile Include="Search\TrueSpecification.cs" />

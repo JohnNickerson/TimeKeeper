@@ -5,6 +5,7 @@ using System.Text;
 using AssimilationSoftware.TimeKeeper.CLI.Cuneiform;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Search;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
@@ -27,7 +28,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             VM.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
             // Pivot the data by month.
-            var quarterdata = VM.SearchResults.GroupBy(c => new {c.Ticket, c.StartTime.Month }).Select(g => new {g.Key.Ticket, g.Key.Month, Duration = g.Sum(a => a.Duration.Ticks) });
+            var quarterdata = VM.SearchResults.GroupBy(c => new {c.Project, c.StartTime.Month }).Select(g => new {g.Key.Project, g.Key.Month, Duration = g.Sum(a => a.Duration().Ticks) });
 
             // Display it.
             if (quarterdata.Count() > 0)
@@ -46,16 +47,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                 // Table data.
-                foreach (var i in quarterdata.Select(v => v.Ticket).OrderBy(v => v).Distinct())
+                foreach (var i in quarterdata.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
                     var row = new Row();
                     row.Data.Add(i);
                     foreach (var v in quarterdata.Select(k => k.Month).Distinct())
                     {
-                        var d = quarterdata.Where(k => k.Ticket == i && k.Month == v).Select(k => k.Duration);
+                        var d = quarterdata.Where(k => k.Project == i && k.Month == v).Select(k => k.Duration);
                         row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                     }
-                    row.Data.Add(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Ticket == i).Select(k => k.Duration).Sum())));
+                    row.Data.Add(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
                     tab.Rows.Add(row);
                 }
 

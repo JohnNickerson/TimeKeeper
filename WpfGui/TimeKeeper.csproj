@@ -44,8 +44,8 @@
     <ApplicationIcon>Images\player-time-2.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="PimData">
-      <HintPath>..\Library\PimData.dll</HintPath>
+    <Reference Include="Maroon">
+      <HintPath>..\Library\Maroon.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />

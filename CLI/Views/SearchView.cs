@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.CLI.Cuneiform;
 using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
@@ -38,9 +39,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 {
                     e.StartTime,
                     e.Client,
-                    e.Ticket,
+                    e.Project,
                     e.Note,
-                    FormatLongTime(e.Duration)
+                    FormatLongTime(e.Duration())
                 }
                 });
             }
@@ -53,7 +54,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                     string.Empty,
                     string.Empty,
                     string.Empty,
-                    FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration.Ticks)))
+                    FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks)))
                 }
             });
             Console.WriteLine(display.ToDisplayString());

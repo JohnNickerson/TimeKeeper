@@ -1,4 +1,4 @@
-﻿using AssimilationSoftware.PimData.Model;
+﻿using AssimilationSoftware.Maroon.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Search
 {
@@ -13,7 +13,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Search
 
         public bool IsSatisfiedBy(TimeLogEntry b)
         {
-            return b.Ticket.ToLower() == project;
+            return b.Project.ToLower() == project;
         }
     }
 }

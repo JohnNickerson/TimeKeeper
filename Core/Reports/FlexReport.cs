@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using AssimilationSoftware.TimeKeeper.Core.Annotations;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Properties;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 
@@ -42,7 +41,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
             {
                 // Fix the total.
                 _api.SearchSpecification = new MinDateSpecification(weekStart).And(new MaxDateSpecification(weekEnd));
-                var wktot = new TimeSpan(_api.SearchResults.Sum(log => log.Duration.Ticks));
+                var wktot = new TimeSpan(_api.SearchResults.Sum(log => log.Duration().Ticks));
                 // Set targetTotal for this particular week, from the expected hours service.
                 var targetTotal = _api.GetExpectedHours(weekStart, weekEnd);
                 //result.TotalFlexTime = result.TotalFlexTime + wktot - targetTotal;

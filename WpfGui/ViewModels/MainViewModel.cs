@@ -5,9 +5,9 @@ using System.Reflection;
 using System.Timers;
 using System.Windows;
 using System.Windows.Input;
-using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.PimData.Mappers;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Interfaces;
+using AssimilationSoftware.Maroon.Mappers.Csv;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
@@ -34,7 +34,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #endregion
 
         #region Constructors
-        public MainViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
+        public MainViewModel(IMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
         {
             IsPaused = false;
             EndNow = true;
@@ -71,14 +71,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var hours = new List<float> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
             var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
-            _mapper = new TimeLogEntryDiskMapper(Settings.Default.TimeLogFileName);
+            _mapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             _expectedHours = xph;
             Refresh();
         }
 
         private void CopyTagsExecuted()
         {
-            var tags = TimeLogEntry.GenerateTags(Client, Project);
+            var tags = GenerateTags(Client, Project);
             try
             {
                 Clipboard.SetText(tags, TextDataFormat.Text);
@@ -88,6 +88,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 Trace.TraceError(x.Message);
                 MessageBox.Show(tags, "Could not access clipboard");
             }
+        }
+
+        private string GenerateTags(string client, string project)
+        {
+            throw new NotImplementedException();
         }
 
         private void RemainingTimeExecuted()

@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
-    public class HolidaysCsvMapper : IPimDataMapper<Holiday>
+    public class HolidaysCsvMapper : IMapper<Holiday>
     {
         private readonly string _filename;
 
@@ -31,7 +31,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        public List<Holiday> LoadAll()
+        public IEnumerable<Holiday> LoadAll()
         {
             if (!File.Exists(_filename)) return new List<Holiday>();
             var skip1 = true;
@@ -68,7 +68,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             SaveAll(allhols.ToList());
         }
 
-        public void SaveAll(List<Holiday> allhols)
+        public void SaveAll(IEnumerable<Holiday> allhols)
         {
             var contents = new StringBuilder();
             contents.AppendLine("Date,Name,ID");

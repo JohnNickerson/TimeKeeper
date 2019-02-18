@@ -1,5 +1,5 @@
 ﻿using System;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Model
 {

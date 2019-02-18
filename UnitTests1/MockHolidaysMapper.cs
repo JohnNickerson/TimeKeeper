@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace UnitTests1
 {
-    public class MockHolidaysMapper : IPimDataMapper<Holiday>
+    public class MockHolidaysMapper : IMapper<Holiday>
     {
         private List<Holiday> _tempHols = new List<Holiday>();
 
@@ -15,7 +15,7 @@ namespace UnitTests1
             return _tempHols.FirstOrDefault(h => h.ID == id);
         }
 
-        public List<Holiday> LoadAll()
+        public IEnumerable<Holiday> LoadAll()
         {
             return _tempHols;
         }
@@ -25,9 +25,9 @@ namespace UnitTests1
             _tempHols.Add(item);
         }
 
-        public void SaveAll(List<Holiday> items)
+        public void SaveAll(IEnumerable<Holiday> items)
         {
-            _tempHols = items;
+            _tempHols = items.ToList();
         }
 
         public void Delete(Holiday item)

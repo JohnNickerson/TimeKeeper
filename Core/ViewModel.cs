@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
-using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.PimData.Model;
+using AssimilationSoftware.Maroon.Interfaces;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Properties;
 using AssimilationSoftware.TimeKeeper.Core.Reports;
 using AssimilationSoftware.TimeKeeper.Core.Search;
@@ -25,7 +26,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         protected List<TimeLogEntry> _pastEntries;
 
-        protected IPimDataMapper<TimeLogEntry> _mapper;
+        protected IMapper<TimeLogEntry> _mapper;
 
         /// <summary>
         /// The total time expected to work for each day.
@@ -70,7 +71,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
+        public ViewModel(IMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
         {
             Refresh();
 
@@ -98,7 +99,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Creates a new timesheet for a given week with configurable daily expected hours.
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
-        public ViewModel(IPimDataMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
+        public ViewModel(IMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
         {
             _model = new TimeLogEntry();
             _mapper = mapper;
@@ -125,7 +126,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         public void Refresh()
         {
-            _pastEntries = _mapper.LoadAll();
+            _pastEntries = _mapper.LoadAll().ToList();
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
 
@@ -133,7 +134,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             _mapper.Save(_model);
             Refresh();
-            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Ticket = Project };
+            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Project = Project };
             OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
@@ -143,7 +144,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of all productive time for the week.</returns>
         public TimeSpan GetTotal()
         {
-            return (from t in WeekTime select t.Duration).Sum();
+            return (from t in WeekTime select t.Duration()).Sum();
         }
 
         /// <summary>
@@ -179,7 +180,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
         public TimeSpan GetTime(DayOfWeek day, string project)
         {
-            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Ticket == project select t.Duration;
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Project == project select t.Duration();
             if (project == _flex_project)
             {
                 return daytime.Sum() + _flex_time[day];
@@ -195,7 +196,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total amount of time worked on the given project.</returns>
         public TimeSpan GetTotal(string project)
         {
-            var projtime = from t in WeekTime where t.Ticket == project select t.Duration;
+            var projtime = from t in WeekTime where t.Project == project select t.Duration();
 
             return projtime.Sum();
         }
@@ -245,7 +246,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         public void LoadTime()
         {
-            _pastEntries = _mapper.LoadAll();
+            _pastEntries = _mapper.LoadAll().ToList();
         }
 
         /// <summary>
@@ -256,7 +257,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             // Unpleasant to mess with the raw records this way, but that's what it means.
-            currentPeriod = new TimeLogEntry { Ticket = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now, Client = Client };
+            currentPeriod = new TimeLogEntry { Project = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now, Client = Client };
             _pastEntries.Add(currentPeriod);
         }
 
@@ -282,7 +283,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of productive hours for the given day.</returns>
         public TimeSpan GetTotal(DayOfWeek day)
         {
-            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration;
+            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration();
             return daytime.Sum() + _flex_time[day];
         }
 
@@ -467,12 +468,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                return _model.Ticket;
+                return _model.Project;
             }
             set
             {
-                _model.Ticket = value;
-                var entrylist = (from entry in _pastEntries where entry.Ticket.Equals(value) select entry);
+                _model.Project = value;
+                var entrylist = (from entry in _pastEntries where entry.Project.Equals(value) select entry);
                 if (entrylist.Count() > 0)
                 {
                     var t = entrylist.Last();
@@ -548,7 +549,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public List<string> ClientHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
 
-        public List<string> ProjectHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Ticket) orderby t.Ticket select t.Ticket).Distinct().ToList();
+        public List<string> ProjectHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
         
         public TimeLogEntry[] WeekTime
         {
@@ -578,7 +579,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                var proj = (from t in WeekTime select t.Ticket).Distinct();
+                var proj = (from t in WeekTime select t.Project).Distinct();
                 return proj.ToList();
             }
         }

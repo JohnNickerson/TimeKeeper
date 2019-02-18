@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using AssimilationSoftware.PimData.Interfaces;
+using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
@@ -12,7 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         private readonly List<Holiday> _holidays;
         private readonly Dictionary<DayOfWeek, float> _defaultHours;
 
-        public ExpectedHoursService(IPimDataMapper<Holiday> holidays, params float[] defaultHours)
+        public ExpectedHoursService(IMapper<Holiday> holidays, params float[] defaultHours)
         {
             _holidays = holidays.LoadAll().ToList();
             _defaultHours = new Dictionary<DayOfWeek, float>
