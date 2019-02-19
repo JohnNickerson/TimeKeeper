@@ -30,6 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _startNowCommand;
         private ICommand _showCalcCommand;
         private ICommand _flexTimeCommand;
+        private ICommand _commitCommand;
         private bool? _endNow;
         private bool? _isPaused;
 
@@ -119,7 +120,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             Refresh();
             StartDateTime = LastEntryTime;
-
         }
 
         private void StartNowExecuted()
@@ -162,6 +162,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var flexVm = GetFlexReport(null, DateTime.Today);
             flexWindow.DataContext = flexVm;
             flexWindow.ShowDialog();
+        }
+
+        private void CommitExecuted()
+        {
+            ((MergeDiskRepository<TimeLogEntry>) _repository).CommitChanges();
         }
 
         private void SaveExecuted()
@@ -219,6 +224,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand ShowCalcCommand => _showCalcCommand ?? (_showCalcCommand = new RelayCommand(ShowCalcExecuted));
 
         public ICommand FlexTimeCommand => _flexTimeCommand ?? (_flexTimeCommand = new RelayCommand(ShowFlexTimeExecuted));
+
+        public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new RelayCommand(CommitExecuted));
+
         #endregion
     }
 }

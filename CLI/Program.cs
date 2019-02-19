@@ -487,7 +487,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             new TimeLogCsvMapper(Settings.Default.LocalFile),
                             Path.GetDirectoryName(Settings.Default.LocalFile));
                         // TODO: Check for conflicts.
-                        repository.FindAll();
                         repository.CommitChanges();
                     }
                     break;
