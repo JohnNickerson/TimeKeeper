@@ -14,7 +14,7 @@ namespace UnitTests1
         public void Check_Friday_Holiday_Zero_Time()
         {
             // Arrange
-            var tmap = new MockTimeLogMapper();
+            var tmap = new MockTimeLogRepository();
             var hmap = new MockHolidaysMapper();
             var xps = new ExpectedHoursService(hmap, 0, 7.5f, 7.5f, 7.5f, 7.5f, 7.5f, 0);
             var vm = new ViewModel(tmap, xps);
@@ -31,7 +31,8 @@ namespace UnitTests1
                 StartTime = startdate,
                 Project = "Ticket"
             };
-            tmap.Save(tlog);
+            tmap.Create(tlog);
+            tmap.SaveChanges();
             for (var x = 0; x < 3; x++)
             {
                 tlog.StartTime = tlog.StartTime.AddDays(1);

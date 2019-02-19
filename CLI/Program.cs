@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using AssimilationSoftware.Maroon.Mappers.Csv;
+using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.CLI.Cuneiform;
 using AssimilationSoftware.TimeKeeper.CLI.Options;
 using AssimilationSoftware.TimeKeeper.CLI.Properties;
@@ -113,7 +116,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
                         var startday = endDay.AddDays(-7 * flexOptions.Weeks);
-                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), endDay, xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
                         alltimes.Refresh();
                         var diffTotal = new TimeSpan(0L);
                         var t = new Table
@@ -162,7 +168,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         fraction = weeklyOptions.Decimal;
 
-                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), targetday, xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
 
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
@@ -310,7 +319,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
                         var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -376,7 +388,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "quarterly":
                     {
-                        var vm = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         var qo = (QuarterlyOptions)argsubs;
                         var qv = new QuarterlyView
                         {
@@ -389,7 +404,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "search":
                     {
-                        var vm = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var vm = new ViewModel(repository, xpec);
                         var so = (SearchOptions)argsubs;
                         var sv = new SearchView
                         {
@@ -403,7 +421,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
-                        var alltimes = new ViewModel(new TimeLogCsvMapper(Settings.Default.LocalFile), DateTime.Today, xpec);
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
                         var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
                         var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);

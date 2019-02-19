@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Properties;
@@ -26,13 +27,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         protected List<TimeLogEntry> _pastEntries;
 
+        [Obsolete("Use repository instead.")]
         protected IMapper<TimeLogEntry> _mapper;
 
-        /// <summary>
-        /// The total time expected to work for each day.
-        /// </summary>
-        [Obsolete("Use expected hours service.")]
-        protected Dictionary<DayOfWeek, TimeSpan> _work_hours;
+        protected IRepository<TimeLogEntry> _repository;
 
         protected IExpectedHoursService _expectedHours;
 
@@ -71,7 +69,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IMapper<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
+        public ViewModel(IRepository<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
         {
             Refresh();
 
@@ -99,10 +97,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Creates a new timesheet for a given week with configurable daily expected hours.
         /// </summary>
         /// <param name="midweek">The date around which the week centres.</param>
-        public ViewModel(IMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHours)
+        public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
             _model = new TimeLogEntry();
-            _mapper = mapper;
+            _repository = repository;
             Date = midweek;
 
             midweek = midweek.GoBackTo(DayOfWeek.Monday);
@@ -126,13 +124,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         public void Refresh()
         {
-            _pastEntries = _mapper.LoadAll().ToList();
+            _pastEntries = _repository.FindAll().ToList();
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
 
         public void SaveEntry()
         {
-            _mapper.Save(_model);
+            _repository.Update(_model);
+            _repository.SaveChanges();
             Refresh();
             _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Project = Project };
             OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
@@ -246,7 +245,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         public void LoadTime()
         {
-            _pastEntries = _mapper.LoadAll().ToList();
+            _pastEntries = _repository.FindAll().ToList();
         }
 
         /// <summary>
@@ -384,8 +383,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Generates hash tags for a given client and ticket.
         /// </summary>
-        /// <param name="client">The client string.</param>
-        /// <param name="ticket">The ticket string.</param>
         /// <returns>A list of hash tags representing parts of the client and ticket.</returns>
         public string GenerateTags()
         {

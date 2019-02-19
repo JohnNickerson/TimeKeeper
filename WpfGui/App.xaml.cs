@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
@@ -52,6 +53,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
             var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray());
+            var repository =
+                new MergeDiskRepository<TimeLogEntry>(timeMapper,
+                    Path.GetDirectoryName(Settings.Default.TimeLogFileName));
 
             if (!File.Exists(Settings.Default.TimeLogFileName))
             {
@@ -66,7 +70,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             }
 
             // TODO: Separate core API class and main view model.
-            var vm = new MainViewModel(timeMapper, DateTime.Today, expectedHoursService);
+            var vm = new MainViewModel(repository, DateTime.Today, expectedHoursService);
 
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)

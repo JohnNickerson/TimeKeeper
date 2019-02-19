@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Timers;
 using System.Windows;
@@ -8,6 +9,7 @@ using System.Windows.Input;
 using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
@@ -34,7 +36,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #endregion
 
         #region Constructors
-        public MainViewModel(IMapper<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
+        public MainViewModel(IRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
         {
             IsPaused = false;
             EndNow = true;
@@ -71,7 +73,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var hours = new List<float> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
             var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
-            _mapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
+            _repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.TimeLogFileName), Path.GetDirectoryName(Settings.Default.TimeLogFileName));
             _expectedHours = xph;
             Refresh();
         }
