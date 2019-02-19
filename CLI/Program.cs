@@ -339,7 +339,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
-                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new {g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) });
+                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) });
 
                         if (monthdata.Count() > 0)
                         {
@@ -431,7 +431,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new {c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new {g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) });
 
                         if (yeardata.Count() > 0)
                         {
@@ -479,6 +479,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             Console.WriteLine("No data to summarise.");
                         }
                         #endregion
+                    }
+                    break;
+                case "commit":
+                    {
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        // TODO: Check for conflicts.
+                        repository.FindAll();
+                        repository.CommitChanges();
                     }
                     break;
             }

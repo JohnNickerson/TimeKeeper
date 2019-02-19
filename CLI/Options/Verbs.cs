@@ -35,6 +35,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [VerbOption("flex", HelpText = "Summarises a number of previous weeks' over and undertime, with total.")]
         public FlexOptions FlexVerb { get; set; }
+
+        [VerbOption("commit", HelpText = "Commits in-progress changes and updates the primary data file.")]
+        public CommitOptions CommitVerb { get; set; }
         #endregion
 
 

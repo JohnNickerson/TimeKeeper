@@ -27,9 +27,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         protected List<TimeLogEntry> _pastEntries;
 
-        [Obsolete("Use repository instead.")]
-        protected IMapper<TimeLogEntry> _mapper;
-
         protected IRepository<TimeLogEntry> _repository;
 
         protected IExpectedHoursService _expectedHours;
@@ -99,7 +96,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="midweek">The date around which the week centres.</param>
         public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
-            _model = new TimeLogEntry();
+            _model = new TimeLogEntry { ID = Guid.NewGuid(), Revision = 0 };
             _repository = repository;
             Date = midweek;
 
@@ -133,7 +130,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             _repository.Update(_model);
             _repository.SaveChanges();
             Refresh();
-            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Project = Project };
+            _model = new TimeLogEntry { StartTime = EndTime, Client = Client, Billable = Billable, Project = Project, ID = Guid.NewGuid(), Revision = 0 };
             OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
@@ -547,7 +544,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public List<string> ClientHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
 
         public List<string> ProjectHistory => (from t in _pastEntries.ToList() where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
-        
+
         public TimeLogEntry[] WeekTime
         {
             get
