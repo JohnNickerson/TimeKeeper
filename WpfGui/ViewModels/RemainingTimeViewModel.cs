@@ -2,15 +2,16 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Timers;
+using AssimilationSoftware.TimeKeeper.Core;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class RemainingTimeViewModel : INotifyPropertyChanged
     {
-        private MainViewModel _baseVm;
+        private ViewModel _baseVm;
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public RemainingTimeViewModel(MainViewModel baseVm)
+        public RemainingTimeViewModel(ViewModel baseVm)
         {
             _baseVm = baseVm;
             var ticker = new Timer(1000);

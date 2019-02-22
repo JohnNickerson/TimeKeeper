@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text;
 using System.Timers;
 using System.Windows;
 using System.Windows.Input;
@@ -11,6 +14,7 @@ using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.TimeKeeper.Core.Annotations;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
@@ -18,9 +22,11 @@ using AssimilationSoftware.TimeKeeper.Wpf.Properties;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
-    public class MainViewModel : ViewModel
+    public class MainViewModel : INotifyPropertyChanged
     {
         #region Fields
+
+        private ViewModel _api;
         private ICommand _saveCommand;
         private ICommand _preferencesCommand;
         private ICommand _closeCommand;
@@ -33,12 +39,20 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _commitCommand;
         private bool? _endNow;
         private bool? _isPaused;
+        private DateTime _currentDate;
+        private DateTime _startTime;
+        private DateTime _endTime;
+        private bool _billable;
+        private string _note;
+        private string _client;
+        private string _project;
 
         #endregion
 
         #region Constructors
-        public MainViewModel(IRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService) : base(mapper, midweek, expectedHoursService)
+        public MainViewModel(IRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
         {
+            _api = new ViewModel(mapper, midweek, expectedHoursService);
             IsPaused = false;
             EndNow = true;
 
@@ -74,9 +88,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var hours = new List<float> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
             var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
-            _repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.TimeLogFileName), Path.GetDirectoryName(Settings.Default.TimeLogFileName));
-            _expectedHours = xph;
-            Refresh();
+            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.TimeLogFileName), Path.GetDirectoryName(Settings.Default.TimeLogFileName)), DateTime.Now, xph);
+            _api.Refresh();
+            UpdateHistories();
         }
 
         private void CopyTagsExecuted()
@@ -95,14 +109,20 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private string GenerateTags(string client, string project)
         {
-            throw new NotImplementedException();
+            var tagstring = new StringBuilder();
+            tagstring.AppendFormat("#{0} ", client.Replace(" ", ""));
+            foreach (var otherpart in project.Replace("[", "").Split(']', ':', '-'))
+            {
+                tagstring.AppendFormat("#{0} ", otherpart.Replace(" ", string.Empty));
+            }
+            return tagstring.ToString().ToLower().Trim();
         }
 
         private void RemainingTimeExecuted()
         {
-            Refresh();
-            SetCurrentWorkProject(Project, true);
-            DistributeOvertime(Project);
+            _api.Refresh();
+            _api.SetCurrentWorkProject(Project, true);
+            _api.DistributeOvertime(Project);
 
             // Show calculation results: daily time remaining, daily time remaining with flex time, weekly time remaining.
             //var result = new StringBuilder();
@@ -111,20 +131,22 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             //result.AppendLine($"Finish Time Today:\t\t{GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
             //MessageBox.Show(result.ToString(), "Remaining Time Summary");
 
-            var remVm = new RemainingTimeViewModel(this);
+            var remVm = new RemainingTimeViewModel(_api);
             var remView = new RemainingTimeView { DataContext = remVm, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
             remView.Show();
         }
 
         private void LastEndExecuted()
         {
-            Refresh();
-            StartDateTime = LastEntryTime;
+            _api.Refresh();
+            StartTime = _api.LastEntryTime;
+            Date = StartTime;
         }
 
         private void StartNowExecuted()
         {
-            StartDateTime = DateTime.Now;
+            StartTime = DateTime.Now;
+            Date = StartTime;
         }
 
         public void UpdateEndTimes()
@@ -159,20 +181,55 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void ShowFlexTimeExecuted()
         {
             var flexWindow = new FlexTimeView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
-            var flexVm = GetFlexReport(null, DateTime.Today);
+            var flexVm = _api.GetFlexReport(null, DateTime.Today);
             flexWindow.DataContext = flexVm;
             flexWindow.ShowDialog();
         }
 
         private void CommitExecuted()
         {
-            ((MergeDiskRepository<TimeLogEntry>) _repository).CommitChanges();
+            _api.CommitChanges();
         }
 
         private void SaveExecuted()
         {
-            base.SaveEntry();
+            _api.SaveEntry(new TimeLogEntry
+            {
+                Project = Project,
+                StartTime = new DateTime(Date.Year,Date.Month,Date.Day,StartTime.Hour,StartTime.Minute, StartTime.Second),
+                EndTime = new DateTime(Date.Year,Date.Month,Date.Day,EndTime.Hour,EndTime.Minute,EndTime.Second),
+                Revision = 0,
+                ID = Guid.NewGuid(),
+                Billable = Billable,
+                Client = Client,
+                Note = Note,
+                LastModified = DateTime.Now
+            });
+            StartTime = EndTime;
             EndNow = true;
+            UpdateHistories();
+        }
+
+        private void UpdateHistories()
+        {
+            ProjectHistory = _api.ProjectHistory;
+            ClientHistory = _api.ClientHistory;
+            NoteHistory = _api.NoteHistory;
+            OnPropertyChanged(nameof(ProjectHistory));
+            OnPropertyChanged(nameof(ClientHistory));
+            OnPropertyChanged(nameof(NoteHistory));
+        }
+
+        [NotifyPropertyChangedInvocator]
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+            // Calculated properties
+            if (propertyName == nameof(StartTime) || propertyName == nameof(EndTime))
+            {
+                OnPropertyChanged(nameof(Interval));
+            }
         }
         #endregion
 
@@ -187,7 +244,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (_endNow == value) return;
                 _endNow = value;
-                OnPropertiesChanged(nameof(EndNow));
+                OnPropertyChanged(nameof(EndNow));
             }
         }
 
@@ -198,11 +255,98 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (_isPaused == value) return;
                 _isPaused = value;
-                OnPropertiesChanged(nameof(IsPaused));
+                OnPropertyChanged(nameof(IsPaused));
             }
         }
 
         public string WindowTitle => "TimeKeeper " + Assembly.GetExecutingAssembly().GetName().Version;
+
+        public DateTime Date
+        {
+            get => _currentDate;
+            set
+            {
+                if (_currentDate == value) return;
+                _currentDate = value;
+                OnPropertyChanged(nameof(Date));
+            }
+        }
+
+        public DateTime StartTime
+        {
+            get => _startTime;
+            set
+            {
+                if (_startTime == value) return;
+                _startTime = value;
+                OnPropertyChanged(nameof(StartTime));
+            }
+        }
+
+        public DateTime EndTime
+        {
+            get => _endTime;
+            set
+            {
+                if (_endTime == value) return;
+                _endTime = value;
+                OnPropertyChanged(nameof(EndTime));
+            }
+        }
+
+        public TimeSpan Interval => EndTime - StartTime;
+
+        public string Project
+        {
+            get => _project;
+            set
+            {
+                if (_project == value) return;
+                _project = value;
+                OnPropertyChanged(nameof(Project));
+            }
+        }
+
+        public string Client
+        {
+            get => _client;
+            set
+            {
+                if (_client == value) return;
+                _client = value;
+                OnPropertyChanged(nameof(Client));
+            }
+        }
+
+        public string Note
+        {
+            get => _note;
+            set
+            {
+                if (_note == value) return;
+                _note = value;
+                OnPropertyChanged(nameof(Note));
+            }
+        }
+
+        public bool Billable
+        {
+            get => _billable;
+            set
+            {
+                if (_billable == value) return;
+                _billable = value;
+                OnPropertyChanged(nameof(Billable));
+            }
+        }
+
+
+        public List<string> NoteHistory { get; set; }
+
+        public List<string> ClientHistory { get; set; }
+
+        public List<string> ProjectHistory { get; set; }
+
         #endregion
 
         #region Commands
@@ -228,5 +372,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new RelayCommand(CommitExecuted));
 
         #endregion
+
+        public event PropertyChangedEventHandler PropertyChanged;
     }
 }
