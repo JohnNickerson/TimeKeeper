@@ -8,25 +8,37 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class RemainingTimeViewModel : INotifyPropertyChanged
     {
-        private ViewModel _baseVm;
+        private ViewModel _api;
+        private readonly MainViewModel _parentVm;
         public event PropertyChangedEventHandler PropertyChanged;
 
-        public RemainingTimeViewModel(ViewModel baseVm)
+        public RemainingTimeViewModel(ViewModel api, MainViewModel parentVm)
         {
-            _baseVm = baseVm;
-            var ticker = new Timer(1000);
-            ticker.Enabled = true;
-            ticker.AutoReset = true;
-            ticker.Elapsed += (sender, args) =>
-            {
-                _baseVm.Refresh();
-                _baseVm.SetCurrentWorkProject("", true);
-                _baseVm.DistributeOvertime("");
-                OnPropertyChanged(nameof(WeeklyTimeRemaining));
-                OnPropertyChanged(nameof(DailyTimeRemaining));
-                OnPropertyChanged(nameof(CalculatedFinishTime));
-            };
+            _api = api;
+            _parentVm = parentVm;
+            _parentVm.PropertyChanged += UpdateStartTime;
+
+            var ticker = new Timer(1000) { Enabled = true, AutoReset = true };
+            ticker.Elapsed += Refresh;
             ticker.Start();
+        }
+
+        private void UpdateStartTime(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.StartTime))
+            {
+                Refresh(null, null);
+            }
+        }
+
+        private void Refresh(object sender, ElapsedEventArgs args)
+        {
+            _api.Refresh();
+            _api.SetCurrentWorkProject("", true);
+            _api.DistributeOvertime("");
+            OnPropertyChanged(nameof(WeeklyTimeRemaining));
+            OnPropertyChanged(nameof(DailyTimeRemaining));
+            OnPropertyChanged(nameof(CalculatedFinishTime));
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -36,10 +48,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         // Calculated properties.
 
-        public TimeSpan WeeklyTimeRemaining => _baseVm.GetRemainingTime();
+        public TimeSpan WeeklyTimeRemaining => _api.GetRemainingTime();
 
-        public TimeSpan DailyTimeRemaining => _baseVm.GetRemainingTime(DateTime.Today.DayOfWeek);
+        public TimeSpan DailyTimeRemaining => _api.GetRemainingTime(DateTime.Today.DayOfWeek);
 
-        public DateTime CalculatedFinishTime => _baseVm.GetProjectedEndTime(DateTime.Today.DayOfWeek);
+        public DateTime CalculatedFinishTime => _api.GetProjectedEndTime(DateTime.Today.DayOfWeek);
+
+
     }
 }
