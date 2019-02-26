@@ -58,6 +58,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
             var timer1 = new Timer(1000) { Enabled = true };
             timer1.Elapsed += timer1_Tick;
+
+            // Set defaults.
+            Date = _api.StartDateTime;
+            StartTime = _api.StartDateTime;
         }
         #endregion
 
@@ -131,7 +135,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             //result.AppendLine($"Finish Time Today:\t\t{GetProjectedEndTime(DateTime.Today.DayOfWeek):h:mm tt}");
             //MessageBox.Show(result.ToString(), "Remaining Time Summary");
 
-            var remVm = new RemainingTimeViewModel(_api);
+            var remVm = new RemainingTimeViewModel(_api, this);
             var remView = new RemainingTimeView { DataContext = remVm, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
             remView.Show();
         }
@@ -280,6 +284,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_startTime == value) return;
                 _startTime = value;
                 OnPropertyChanged(nameof(StartTime));
+                Settings.Default.LastStart = value;
+                Settings.Default.Save();
             }
         }
 

@@ -62,19 +62,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         public ViewModel(IRepository<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
         {
-            Refresh();
-
-            TimeLogEntry lastEntry;
-            if (Repository.Items != null && Repository.Items.Any())
-            {
-                lastEntry = Repository.Items.OrderBy(i => i.StartTime).LastOrDefault();
-            }
-            else
-            {
-                lastEntry = new TimeLogEntry { StartTime = DateTime.Now };
-            }
-            // Set defaults.
-            _model.StartTime = lastEntry != null && lastEntry.EndTime.Day == DateTime.Now.Day ? lastEntry.EndTime : DateTime.Now;
         }
 
         /// <summary>
@@ -101,6 +88,17 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 FlexTime[t] = new TimeSpan(0);
             }
             Refresh();
+            TimeLogEntry lastEntry;
+            if (Repository.Items != null && Repository.Items.Any())
+            {
+                lastEntry = Repository.Items.OrderBy(i => i.StartTime).LastOrDefault();
+            }
+            else
+            {
+                lastEntry = new TimeLogEntry { StartTime = DateTime.Now };
+            }
+            // Set defaults.
+            _model.StartTime = lastEntry != null && lastEntry.EndTime.Day == DateTime.Now.Day ? lastEntry.EndTime : DateTime.Now;
         }
         #endregion
 
@@ -128,7 +126,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of all productive time for the week.</returns>
         public TimeSpan GetTotal()
         {
-            return (from t in WeekTime select t.Duration()).Sum();
+            return WeekTime.Select(t => t.Duration()).Sum();
         }
 
         /// <summary>
@@ -137,13 +135,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>A Timespan representing the full work week hours.</returns>
         public TimeSpan ExpectedTotal(DateTime start, DateTime end)
         {
-            var t = new TimeSpan();
-            for (var d = start.Date; d <= end.Date; d = d.AddDays(1))
-            {
-                var xp = ExpectedHours.GetExpectedHours(d);
-                t = t.Add(xp.HoursToTimeSpan());
-            }
-            return t;
+            return ExpectedHours.GetExpectedHours(start, end).HoursToTimeSpan();
         }
 
         /// <summary>
@@ -314,6 +306,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Spreads worked overtime so far 
         /// </summary>
         /// <param name="project">The project code to receive overtime distributions.</param>
+        [Obsolete("This should be a query function.")]
         public void DistributeOvertime(string project)
         {
             FlexProject = project;
@@ -415,13 +408,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public List<string> ProjectHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
 
-        public TimeLogEntry[] WeekTime
-        {
-            get
-            {
-                return (from t in Repository.Items where t.StartTime >= MinDate && t.EndTime <= MaxDate select t).ToArray();
-            }
-        }
+        public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate).ToArray();
 
         /// <summary>
         /// Gets a list of the currently-recorded projects.
