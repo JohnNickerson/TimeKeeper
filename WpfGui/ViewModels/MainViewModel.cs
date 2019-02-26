@@ -211,6 +211,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             });
             StartTime = EndTime;
             EndNow = true;
+            Note = string.Empty;
             UpdateHistories();
         }
 
@@ -310,6 +311,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_project == value) return;
                 _project = value;
                 OnPropertyChanged(nameof(Project));
+                Client = _api.GetClientForProject(value);
             }
         }
 

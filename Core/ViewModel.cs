@@ -88,17 +88,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 FlexTime[t] = new TimeSpan(0);
             }
             Refresh();
-            TimeLogEntry lastEntry;
-            if (Repository.Items != null && Repository.Items.Any())
-            {
-                lastEntry = Repository.Items.OrderBy(i => i.StartTime).LastOrDefault();
-            }
-            else
-            {
-                lastEntry = new TimeLogEntry { StartTime = DateTime.Now };
-            }
-            // Set defaults.
-            _model.StartTime = lastEntry != null && lastEntry.EndTime.Day == DateTime.Now.Day ? lastEntry.EndTime : DateTime.Now;
         }
         #endregion
 
@@ -117,7 +106,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             Repository.Update(model);
             Repository.SaveChanges();
             Refresh();
-            OnPropertiesChanged("ID", "Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
+            OnPropertiesChanged("Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
         /// <summary>
@@ -204,12 +193,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var total = new TimeSpan(0);
 
-            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day orderby t.StartTime select t;
-            for (var i = 0; i < daytime.Count() - 1; i++)
+            var daytime = WeekTime.Where(t => t.StartTime.DayOfWeek == day).OrderBy(t => t.StartTime).ToArray();
+            for (var i = 0; i < daytime.Length - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
                 // If not, it's unrecorded time - a break - and the difference is added.
-                total = total.Add(daytime.ElementAt(i + 1).StartTime - daytime.ElementAt(i).EndTime);
+                total = total.Add(daytime[i + 1].StartTime - daytime[i].EndTime);
             }
 
             return total;
@@ -226,9 +215,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Records time for today from the last recorded time today up to now.
         /// </summary>
-        /// <param name="surplus_proj">The project against which to record the time.</param>
+        /// <param name="surplusProj">The project against which to record the time.</param>
+        /// <param name="useStart"></param>
         [Obsolete("Need a new way to manage a hypothetical entry from last end to now.")]
-        public void SetCurrentWorkProject(string surplus_proj, bool use_start)
+        public void SetCurrentWorkProject(string surplusProj, bool useStart)
         {
             //var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
             //new TimeLogEntry { Project = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now, Client = Client };
@@ -247,7 +237,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public DateTime GetProjectedEndTime(DayOfWeek dayOfWeek)
         {
-            return GetEndTime(dayOfWeek).Value + GetRemainingTime(dayOfWeek);
+            var endTime = GetEndTime(dayOfWeek);
+            if (endTime != null)
+            {
+                return endTime.Value + GetRemainingTime(dayOfWeek);
+            }
+
+            return DateTime.Today + GetRemainingTime(dayOfWeek);
         }
 
         /// <summary>
@@ -456,6 +452,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void CommitChanges()
         {
             ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
+        }
+
+        public string GetClientForProject(string project)
+        {
+            return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
         }
     }
 
