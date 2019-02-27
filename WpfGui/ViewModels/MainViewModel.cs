@@ -62,6 +62,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             // Set defaults.
             Date = _api.StartDateTime;
             StartTime = _api.StartDateTime;
+
+            UpdateHistories();
         }
         #endregion
 
