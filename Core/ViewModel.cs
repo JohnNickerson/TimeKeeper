@@ -459,11 +459,4 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
         }
     }
-
-    public struct ProjectTime
-    {
-        public string Project;
-        public TimeSpan Duration;
-        public DateTime Date;
-    }
 }

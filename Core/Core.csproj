@@ -45,9 +45,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DAL\CsvImporter.cs" />
     <Compile Include="DAL\ExpectedHoursService.cs" />
     <Compile Include="DAL\HolidaysCsvMapper.cs" />
-    <Compile Include="DayTimesRow.cs" />
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\IExpectedHoursService.cs" />
     <Compile Include="Model\Holiday.cs" />
@@ -77,7 +77,7 @@
     <Compile Include="Search\SpecificationExtensionMethods.cs" />
     <Compile Include="Search\TrueSpecification.cs" />
     <Compile Include="ViewModel.cs" />
-    <Compile Include="WeeklyTimesheet.cs" />
+    <Compile Include="Model\WeeklyTimesheet.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

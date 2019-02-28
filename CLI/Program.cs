@@ -4,6 +4,7 @@ using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
@@ -487,9 +488,37 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             new TimeLogCsvMapper(Settings.Default.LocalFile),
                             Path.GetDirectoryName(Settings.Default.LocalFile));
                         // TODO: Check for conflicts.
+                        repository.FindAll();
                         repository.CommitChanges();
+                        // TODO: Report number of changes committed.
                     }
                     break;
+                case "import":
+                    {
+                        var repository = new MergeDiskRepository<TimeLogEntry>(
+                            new TimeLogCsvMapper(Settings.Default.LocalFile),
+                            Path.GetDirectoryName(Settings.Default.LocalFile));
+                        var importer = new CsvImporter(((ImportOptions)argsubs).FileName);
+                        try
+                        {
+                            var i = 0;
+                            foreach (var t in importer.LoadAll())
+                            {
+                                repository.Create(t);
+                                i++;
+                            }
+
+                            repository.SaveChanges();
+                            Console.WriteLine($"{i} record(s) imported.");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine("Error while importing:");
+                            Console.WriteLine(ex.Message);
+                        }
+
+                        break;
+                    }
             }
 
             if (argsubs.PauseAtEnd)

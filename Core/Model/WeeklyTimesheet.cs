@@ -2,20 +2,20 @@
 using System.Collections.Generic;
 using System.Linq;
 using AssimilationSoftware.Maroon.Model;
-using AssimilationSoftware.TimeKeeper.Core.Model;
 
-namespace AssimilationSoftware.TimeKeeper.Core
+namespace AssimilationSoftware.TimeKeeper.Core.Model
 {
+    [Obsolete("Merge into WeeklyQuery.")]
     public class WeeklyTimesheet
     {
         public DateTime FromDate { get; set; }
         public DateTime ToDate { get; set; }
-        public DateTime FocusDate { get; set; }
 
         public List<DayTimes> DayTimes { get; set; }
         
         public List<ProjectTime> ProjectTimes { get; set; }
 
+        [Obsolete("Use expected time service.")]
         public Dictionary<DayOfWeek, TimeSpan> RequiredTime { get; set; }
 
         public WeeklyTimesheet()
@@ -38,13 +38,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             DayTimes = WeekTime.GroupBy(i => i.StartTime.Date).Select(g => new DayTimes{ Date = g.Key, StartTime = g.Min(i => i.StartTime), EndTime = g.Max(i => i.EndTime), Breaks = g.Max(i => i.EndTime) - g.Min(i => i.StartTime) - new TimeSpan(g.Sum(i => i.Duration().Ticks)) }).ToList();
         }
 
-        public TimeSpan RemainingTime
-        {
-            get
-            {
-                return TotalRequiredTime - TotalTime;
-            }
-        }
+        public TimeSpan RemainingTime => TotalRequiredTime - TotalTime;
 
         public TimeSpan TotalTime
         {
@@ -82,22 +76,31 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public DateTime ExpectedFinishTime
+        public DateTime? ExpectedFinishTime
         {
             get
             {
                 // Last end time for today plus today's remaining hours.
-                return DayTimes.Where(i => i.Date == DateTime.Today).FirstOrDefault().EndTime + DailyRemainingTime[DateTime.Today.DayOfWeek];
+                if (DayTimes == null) return null;
+                DayTimes first = null;
+                foreach (var i in DayTimes)
+                {
+                    if (i.Date == DateTime.Today)
+                    {
+                        first = i;
+                        break;
+                    }
+                }
+
+                if (first != null)
+                    return first.EndTime +
+                           DailyRemainingTime[DateTime.Today.DayOfWeek];
+
+                return null;
             }
         }
 
-        public TimeSpan TotalRequiredTime
-        {
-            get
-            {
-                return (from i in RequiredTime select i.Value).Sum();
-            }
-        }
+        public TimeSpan TotalRequiredTime => RequiredTime.Select(i => i.Value).Sum();
 
         public void FlexTime(string project)
         {
@@ -123,5 +126,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 }
             }
         }
+    }
+
+    public struct ProjectTime
+    {
+        public string Project;
+        public TimeSpan Duration;
+        public DateTime Date;
     }
 }

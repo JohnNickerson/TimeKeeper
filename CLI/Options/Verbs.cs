@@ -38,6 +38,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [VerbOption("commit", HelpText = "Commits in-progress changes and updates the primary data file.")]
         public CommitOptions CommitVerb { get; set; }
+
+        [VerbOption("import", HelpText = "Imports data from TimeKeeper v0.7 files.")]
+        public ImportOptions ImportVerb { get; set; }
         #endregion
 
 

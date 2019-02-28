@@ -83,6 +83,7 @@
     <Compile Include="Options\CommitOptions.cs" />
     <Compile Include="Options\DeleteHolidayOptions.cs" />
     <Compile Include="Options\FlexOptions.cs" />
+    <Compile Include="Options\ImportOptions.cs" />
     <Compile Include="Options\MonthlySubOptions.cs" />
     <Compile Include="Options\SearchHolidayOptions.cs" />
     <Compile Include="Options\SearchOptions.cs" />
