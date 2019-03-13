@@ -1,14 +1,18 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Timers;
+using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class RemainingTimeViewModel : INotifyPropertyChanged
     {
-        private ViewModel _api;
+        private readonly ViewModel _api;
         private readonly MainViewModel _parentVm;
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -34,8 +38,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void Refresh(object sender, ElapsedEventArgs args)
         {
             _api.Refresh();
-            _api.SetCurrentWorkProject("", true);
-            _api.DistributeOvertime("");
             OnPropertyChanged(nameof(WeeklyTimeRemaining));
             OnPropertyChanged(nameof(DailyTimeRemaining));
             OnPropertyChanged(nameof(CalculatedFinishTime));
@@ -48,12 +50,51 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         // Calculated properties.
 
-        public TimeSpan WeeklyTimeRemaining => _api.GetRemainingTime();
+        public TimeSpan WeeklyTimeRemaining => ExpectedTotal - WeekTotal;
 
-        public TimeSpan DailyTimeRemaining => _api.GetRemainingTime(DateTime.Today.DayOfWeek);
+        public TimeSpan DailyTimeRemaining => ExpectedToday - TodayTime - CurrentActivity;
 
-        public DateTime CalculatedFinishTime => _api.GetProjectedEndTime(DateTime.Today.DayOfWeek);
+        public DateTime CalculatedFinishTime => _parentVm.StartTime + ExpectedToday - TodayTime + new TimeSpan((_api.GetExpectedHours(MinDate, Yesterday) - _api.Find(t => t.StartTime >= MinDate && t.EndTime < Today).Select(t => t.Duration()).Sum()).Ticks / DaysLeft);
 
+        private DateTime Today => DateTime.Today;
 
+        private DateTime Yesterday => Today.AddDays(-1);
+
+        private DateTime MinDate => Today.GoBackTo(DayOfWeek.Sunday);
+
+        private DateTime MaxDate => Today.GoForthTo(DayOfWeek.Saturday);
+
+        private IEnumerable<TimeLogEntry> WeekTime => _api.Find(t => t.StartTime >= MinDate && t.EndTime <= MaxDate);
+
+        private TimeSpan CurrentActivity => (DateTime.Now - _parentVm.StartTime);
+
+        private TimeSpan WeekTotal => WeekTime.Select(t => t.Duration()).Sum() + CurrentActivity;
+
+        private TimeSpan ExpectedToday => _api.GetExpectedHours(Today, Today);
+
+        private TimeSpan TodayTime => _api.Find(t => t.StartTime.Date == Today).Select(t => t.Duration()).Sum();
+
+        // DaysLeft = Count days from Today to MaxDate with ExpectedHours > 0.
+        private int DaysLeft => Math.Max(RemainingDays.Count(r => _api.GetExpectedHours(r, r).Ticks > 0), 1);
+        
+        private DateTime[] RemainingDays
+        {
+            get
+            {
+                var currentDate = Today;
+                var result = new List<DateTime>();
+                while (currentDate <= MaxDate)
+                {
+                    result.Add(currentDate);
+                    currentDate = currentDate.AddDays(1);
+                }
+
+                return result.ToArray();
+            }
+        }
+
+        // Constant properties.
+
+        private TimeSpan ExpectedTotal => _api.GetExpectedHours(MinDate, MaxDate); // TODO: This should be constant. Just calculate on load and keep the value.
     }
 }

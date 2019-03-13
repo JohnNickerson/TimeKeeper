@@ -119,22 +119,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Gets the total expected work hours for the week.
-        /// </summary>
-        /// <returns>A Timespan representing the full work week hours.</returns>
-        public TimeSpan ExpectedTotal(DateTime start, DateTime end)
-        {
-            return ExpectedHours.GetExpectedHours(start, end).HoursToTimeSpan();
-        }
-
-        /// <summary>
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
         public TimeSpan GetRemainingTime()
         {
             // Expected weekly total minus time worked.
-            return ExpectedTotal(Date.GoBackTo(DayOfWeek.Sunday), Date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
+            return GetExpectedHours(Date.GoBackTo(DayOfWeek.Sunday), Date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
         }
 
         /// <summary>
@@ -280,11 +271,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 return EndToday;
             }
 
-            var result = from t in Repository.Items
-                         where t.StartTime >= MinDate
-                               && t.EndTime <= MaxDate
-                               && t.EndTime.DayOfWeek == day
-                         select t.EndTime;
+            var result = Repository.Items
+                .Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate && t.EndTime.DayOfWeek == day)
+                .Select(t => t.EndTime).ToList();
             if (result.Any())
             {
                 return result.Max();
@@ -457,6 +446,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public string GetClientForProject(string project)
         {
             return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
+        }
+
+        public IEnumerable<TimeLogEntry> Find(Func<TimeLogEntry, bool> func)
+        {
+            return Repository.Items.Where(func);
         }
     }
 }
