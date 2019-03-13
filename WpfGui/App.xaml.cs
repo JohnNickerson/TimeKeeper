@@ -69,16 +69,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 holidaysMapper.LoadAll();
             }
 
-            // TODO: Separate core API class and main view model.
-            var vm = new MainViewModel(repository, DateTime.Today, expectedHoursService);
-
             // Set start time - either default to now or to the last used end time.
             if (Settings.Default.LastStart.DayOfYear != DateTime.Now.DayOfYear)
             {
                 Settings.Default.LastStart = DateTime.Now;
             }
 
-            vm.StartTime = Settings.Default.LastStart;
+            var vm = new MainViewModel(repository, Settings.Default.LastStart, expectedHoursService);
+
             vm.Window = view;
             view.DataContext = vm;
 
