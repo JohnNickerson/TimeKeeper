@@ -52,7 +52,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public TimeSpan WeeklyTimeRemaining => ExpectedTotal - WeekTotal;
 
-        public TimeSpan DailyTimeRemaining => ExpectedToday - TodayTime - CurrentActivity;
+        public TimeSpan DailyTimeRemaining => CalculatedFinishTime - DateTime.Now; // or "ExpectedToday - TodayTime - CurrentActivity;"
 
         public DateTime CalculatedFinishTime => _parentVm.StartTime + ExpectedToday - TodayTime + new TimeSpan((_api.GetExpectedHours(MinDate, Yesterday) - _api.Find(t => t.StartTime >= MinDate && t.EndTime < Today).Select(t => t.Duration()).Sum()).Ticks / DaysLeft);
 
