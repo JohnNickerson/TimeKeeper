@@ -46,11 +46,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _note;
         private string _client;
         private string _project;
+        private const int CommitLimit = 15;
 
         #endregion
 
         #region Constructors
-        public MainViewModel(IRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
+        public MainViewModel(IMergeRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
         {
             _api = new ViewModel(mapper, midweek, expectedHoursService);
             IsPaused = false;
@@ -64,6 +65,15 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             StartTime = midweek;
 
             UpdateHistories();
+            var pendingCount = mapper.GetPendingChanges().Count;
+            if (pendingCount > CommitLimit)
+            {
+                var response = MessageBox.Show($"{pendingCount} changes are pending. Commit now?", "Commit Changes", MessageBoxButton.YesNo);
+                if (response == MessageBoxResult.Yes)
+                {
+                    CommitExecuted();
+                }
+            }
         }
         #endregion
 
