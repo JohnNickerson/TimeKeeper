@@ -4,14 +4,17 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Timers;
+using System.Windows.Input;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class RemainingTimeViewModel : INotifyPropertyChanged
     {
+        private RelayCommand _closeCommand;
         private readonly ViewModel _api;
         private readonly MainViewModel _parentVm;
         public event PropertyChangedEventHandler PropertyChanged;
@@ -96,5 +99,15 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         // Constant properties.
 
         private TimeSpan ExpectedTotal => _api.GetExpectedHours(MinDate, MaxDate); // TODO: This should be constant. Just calculate on load and keep the value.
+
+
+        public RemainingTimeView Window { get; set; }
+
+        public ICommand CloseCommand => _closeCommand ?? (_closeCommand = new RelayCommand(CloseExecuted));
+
+        private void CloseExecuted()
+        {
+            Window.Close();
+        }
     }
 }

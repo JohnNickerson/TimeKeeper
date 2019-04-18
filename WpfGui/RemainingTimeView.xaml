@@ -11,6 +11,9 @@
     <Window.Resources>
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
     </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Command="{Binding CloseCommand}" Key="Escape"/>
+    </Window.InputBindings>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -38,7 +41,7 @@
         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CalculatedFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
 
         <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
-            <Button Content="OK" MinWidth="80" Margin="3" Click="CloseWindow" Name="OkButton"/>
+            <Button Content="OK" MinWidth="80" Margin="3" Command="{Binding CloseCommand}" Name="OkButton"/>
         </Border>
     </Grid>
 </Window>

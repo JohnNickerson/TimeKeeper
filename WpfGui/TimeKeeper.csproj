@@ -75,6 +75,7 @@
     <Compile Include="TimeCalculator.xaml.cs">
       <DependentUpon>TimeCalculator.xaml</DependentUpon>
     </Compile>
+    <Compile Include="ViewModels\FlexViewModel.cs" />
     <Compile Include="ViewModels\MainViewModel.cs" />
     <Compile Include="Options.xaml.cs">
       <DependentUpon>Options.xaml</DependentUpon>

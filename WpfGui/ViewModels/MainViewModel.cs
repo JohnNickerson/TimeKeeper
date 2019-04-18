@@ -139,6 +139,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _api.Refresh();
             var remVm = new RemainingTimeViewModel(_api, this);
             var remView = new RemainingTimeView { DataContext = remVm, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            remVm.Window = remView;
             remView.Show();
         }
 
@@ -187,7 +188,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void ShowFlexTimeExecuted()
         {
             var flexWindow = new FlexTimeView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
-            var flexVm = _api.GetFlexReport(null, DateTime.Today);
+            var flexReport = _api.GetFlexReport(null, DateTime.Today);
+            // Can't cast directly to FlexViewModel, and I don't want Windows references in the Core project. This works to add the View reference and Close command.
+            var flexVm = new FlexViewModel(_api)
+            {
+                View = flexWindow,
+                FlexTimes = flexReport.FlexTimes,
+                StartDate = flexReport.StartDate
+            };
             flexWindow.DataContext = flexVm;
             flexWindow.ShowDialog();
         }
