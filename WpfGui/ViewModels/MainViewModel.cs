@@ -27,6 +27,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #region Fields
 
         private ViewModel _api;
+        private readonly IMergeRepository<TimeLogEntry> _repository;
+
         private ICommand _saveCommand;
         private ICommand _preferencesCommand;
         private ICommand _closeCommand;
@@ -42,7 +44,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private DateTime _currentDate;
         private DateTime _startTime;
         private DateTime _endTime;
-        private bool _billable;
+        private bool _billable = true;
         private string _note;
         private string _client;
         private string _project;
@@ -54,6 +56,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public MainViewModel(IMergeRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
         {
             _api = new ViewModel(mapper, midweek, expectedHoursService);
+            _repository = mapper;
             IsPaused = false;
             EndNow = true;
 
@@ -65,16 +68,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             StartTime = midweek;
 
             UpdateHistories();
-            var pendingCount = mapper.GetPendingChanges().Count;
-            if (pendingCount > CommitLimit)
-            {
-                var response = MessageBox.Show($"{pendingCount} changes are pending. Commit now?", "Commit Changes", MessageBoxButton.YesNo);
-                if (response == MessageBoxResult.Yes)
-                {
-                    CommitExecuted();
-                }
-            }
+            CheckForCommit();
         }
+
         #endregion
 
         #region Methods
@@ -244,6 +240,20 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             if (propertyName == nameof(StartTime) || propertyName == nameof(EndTime))
             {
                 OnPropertyChanged(nameof(Interval));
+            }
+        }
+
+        public void CheckForCommit()
+        {
+            var pendingCount = _repository.GetPendingChanges().Count;
+            if (pendingCount > CommitLimit)
+            {
+                var response = MessageBox.Show($"{pendingCount} changes are pending. Commit now?", "Commit Changes",
+                    MessageBoxButton.YesNo);
+                if (response == MessageBoxResult.Yes)
+                {
+                    CommitExecuted();
+                }
             }
         }
         #endregion

@@ -10,7 +10,8 @@
         Icon="/TimeKeeper;component/Images/player-time-2.ico" 
         Width="{Binding Path=WindowWidth, Mode=TwoWay, Source={x:Static properties:Settings.Default}}" 
         Left="{Binding Path=WindowX, Mode=TwoWay, Source={x:Static properties:Settings.Default}}"
-        Top="{Binding Path=WindowY, Mode=TwoWay, Source={x:Static properties:Settings.Default}}">
+        Top="{Binding Path=WindowY, Mode=TwoWay, Source={x:Static properties:Settings.Default}}"
+        Activated="MainWindow_OnGotFocus">
     <Window.Resources>
         <helpers:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
