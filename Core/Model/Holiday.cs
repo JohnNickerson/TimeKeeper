@@ -7,6 +7,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
     {
         public string Title { get; set; }
         public DateTime Date { get; set; }
+        public float WorkHours { get; set; }
         public override object Clone()
         {
             return new Holiday()
@@ -16,7 +17,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
                 Revision = Revision,
                 ID = ID,
                 LastModified = LastModified,
-                RevisionGuid = RevisionGuid
+                RevisionGuid = RevisionGuid,
+                WorkHours = WorkHours
             };
         }
     }

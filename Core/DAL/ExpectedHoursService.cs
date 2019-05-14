@@ -29,13 +29,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public float GetExpectedHours(DateTime date)
         {
-            if (_holidays.Any(h => h.Date.Date == date.Date))
-            {
-                return 0;
-				// TODO: return holidays.Where(h => h.Date.Date == date.Date).Multiplier * defaultHours[date.DayOfWeek];
-            }
-
-            return _defaultHours[date.DayOfWeek];
+            var foundHoliday = _holidays.Where(h => h.Date.Date == date.Date).ToList();
+            return foundHoliday.Any() ? foundHoliday.First().WorkHours : _defaultHours[date.DayOfWeek];
         }
 
         public float GetExpectedHours(DateTime start, DayOfWeek day)

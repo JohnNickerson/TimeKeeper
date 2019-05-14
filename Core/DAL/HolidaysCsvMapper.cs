@@ -27,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             if (!File.Exists(_filename))
             {
-                File.AppendAllLines(_filename, new[] { "Date,Name,ID" });
+                File.AppendAllLines(_filename, new[] { "Date,Name,ID,Hours" });
             }
         }
 
@@ -49,7 +49,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                     {
                         Date = DateTime.Parse(bits[0]),
                         Title = bits[1],
-                        ID = new Guid(bits[2])
+                        ID = new Guid(bits[2]),
+                        WorkHours = bits.Length >= 4 ? float.Parse(bits[3]) : 0
                     });
                 }
             }
@@ -71,7 +72,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public void SaveAll(IEnumerable<Holiday> allhols)
         {
             var contents = new StringBuilder();
-            contents.AppendLine("Date,Name,ID");
+            contents.AppendLine("Date,Name,ID,Hours");
             foreach (var h in allhols)
             {
                 contents.AppendLine(string.Join(",", h.ToCsv()));

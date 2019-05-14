@@ -83,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             // Avoid adding two holidays for the same day.
                             if (xpec.GetExpectedHours(d) > 0)
                             {
-                                holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid() });
+                                holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid(), WorkHours = addHolOpts.WorkHours });
                             }
                         }
                     }
@@ -106,7 +106,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var results = holmapper.LoadAll().Where(h => schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
-                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8));
+                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{3}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8), h.WorkHours);
                         }
                     }
                     break;

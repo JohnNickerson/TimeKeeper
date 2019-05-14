@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Net;
 using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
@@ -13,5 +14,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [Option("name", HelpText = "The name of the holiday, if appropriate.", DefaultValue = "Personal Leave")]
         public string Name { get; set; }
+
+        [Option("hours", HelpText = "The number of work hours (0 = full day off)", DefaultValue = 0)]
+        public float WorkHours { get; set; }
     }
 }

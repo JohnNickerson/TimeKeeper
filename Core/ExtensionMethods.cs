@@ -35,7 +35,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             return new[]
             {
-                string.Format("{0:yyyy-MM-dd},{1},{2}", item.Date.Date, item.Title, item.ID)
+                $"{item.Date.Date:yyyy-MM-dd},{item.Title},{item.ID},{item.WorkHours}"
             };
         }
 
