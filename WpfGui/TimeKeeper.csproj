@@ -71,6 +71,7 @@
     <Compile Include="FlexTimeView.xaml.cs">
       <DependentUpon>FlexTimeView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\FlashWindowHelper.cs" />
     <Compile Include="Helpers\InverseBooleanConverter.cs" />
     <Compile Include="TimeCalculator.xaml.cs">
       <DependentUpon>TimeCalculator.xaml</DependentUpon>

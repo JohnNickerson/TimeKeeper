@@ -9,6 +9,7 @@ using System.Text;
 using System.Timers;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
@@ -48,6 +49,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _note;
         private string _client;
         private string _project;
+        private RemainingTimeViewModel _remainingTimeViewModel;
+        private Dispatcher _dispatcher;
+        private RemainingTimeView _remainingTimeView;
         private const int CommitLimit = 15;
 
         #endregion
@@ -57,6 +61,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             _api = new ViewModel(mapper, midweek, expectedHoursService);
             _repository = mapper;
+            _dispatcher = Dispatcher.CurrentDispatcher;
             IsPaused = false;
             EndNow = true;
 
@@ -69,6 +74,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
             UpdateHistories();
             CheckForCommit();
+
+            _remainingTimeViewModel = new RemainingTimeViewModel(_api, this);
+            _remainingTimeViewModel.EndOfDay += EndOfDayAlert;
         }
 
         #endregion
@@ -132,11 +140,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void RemainingTimeExecuted()
         {
-            _api.Refresh();
-            var remVm = new RemainingTimeViewModel(_api, this);
-            var remView = new RemainingTimeView { DataContext = remVm, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
-            remVm.Window = remView;
-            remView.Show();
+            _remainingTimeViewModel.Refresh(null, null);
+            _remainingTimeView = new RemainingTimeView { DataContext = _remainingTimeViewModel, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            _remainingTimeViewModel.Window = _remainingTimeView;
+            _remainingTimeView.Show();
         }
 
         private void LastEndExecuted()
@@ -161,6 +168,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
             // Problem: Over time, this causes the gap between the times to lengthen.
             // TODO: Keep a list of start and finish times in memory, preserving gaps when the timer was paused. Save a separate interval for each one when saving.
+            // Quicker: Keep a timestamp of when paused, then set StartTime to ... something. TBA.
             if (IsPaused.HasValue && IsPaused.Value)
             {
                 StartTime = StartTime + new TimeSpan(0, 0, 1);
@@ -256,6 +264,17 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
+
+        private void EndOfDayAlert(object sender, EventArgs e)
+        {
+            // Flash the window if today's remaining time just reached zero.
+            _dispatcher.Invoke(() =>
+            {
+                var flasher = new FlashWindowHelper(Application.Current);
+                flasher.FlashApplicationWindow();
+            });
+        }
+
         #endregion
 
         #region Properties
