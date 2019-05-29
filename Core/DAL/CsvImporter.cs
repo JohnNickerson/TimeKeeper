@@ -45,9 +45,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                             Project = tokens[5].Replace("\"", ""),
                             Note = tokens[6].Replace("\"", ""),
                             Billable = tokens[7].ToLower().Equals("true"),
-                            Revision = 0,
+                            PrevRevision = null,
                             ID = Guid.NewGuid(),
-                            LastModified = DateTime.Now
+                            LastModified = DateTime.Now,
+                            IsDeleted = false,
+                            RevisionGuid = Guid.NewGuid()
                         };
                         // Add the entry object to the log.
                         log.Add(t);

@@ -216,12 +216,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 Project = Project,
                 StartTime = new DateTime(Date.Year,Date.Month,Date.Day,StartTime.Hour,StartTime.Minute, StartTime.Second),
                 EndTime = new DateTime(Date.Year,Date.Month,Date.Day,EndTime.Hour,EndTime.Minute,EndTime.Second),
-                Revision = 0,
+                RevisionGuid = Guid.NewGuid(),
                 ID = Guid.NewGuid(),
                 Billable = Billable,
                 Client = Client,
                 Note = Note,
-                LastModified = DateTime.Now
+                LastModified = DateTime.Now,
+                PrevRevision = null,
+                IsDeleted = false
             });
             StartTime = EndTime;
             EndNow = true;

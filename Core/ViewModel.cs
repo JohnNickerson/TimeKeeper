@@ -72,7 +72,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="expectedHours">A service giving the expected working hours for a given historical date.</param>
         public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
-            _model = new TimeLogEntry { ID = Guid.NewGuid(), Revision = 0 };
+            _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
             Repository = repository;
             Date = midweek;
 
