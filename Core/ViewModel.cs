@@ -103,7 +103,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public void SaveEntry(TimeLogEntry model)
         {
-            Repository.Update(model);
+            Repository.Create(model);
             Repository.SaveChanges();
             Refresh();
             OnPropertiesChanged("Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
