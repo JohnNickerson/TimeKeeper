@@ -236,6 +236,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             ProjectHistory = _api.ProjectHistory;
             ClientHistory = _api.ClientHistory;
             NoteHistory = _api.NoteHistory;
+            _remainingTimeViewModel?.FullRefresh(null, null);
             OnPropertyChanged(nameof(ProjectHistory));
             OnPropertyChanged(nameof(ClientHistory));
             OnPropertyChanged(nameof(NoteHistory));
@@ -352,7 +353,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_project == value) return;
                 _project = value;
                 OnPropertyChanged(nameof(Project));
-                Client = _api.GetClientForProject(value);
+                Client = _api.GetClientForProject(value) ?? Client;
             }
         }
 

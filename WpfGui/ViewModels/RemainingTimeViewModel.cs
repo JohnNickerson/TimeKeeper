@@ -41,7 +41,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public void Refresh(object sender, ElapsedEventArgs args)
         {
-            _api.Refresh();
             OnPropertyChanged(nameof(WeeklyTimeRemaining));
             OnPropertyChanged(nameof(DailyTimeRemaining));
             OnPropertyChanged(nameof(CalculatedFinishTime));
@@ -49,6 +48,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 EndOfDay?.Invoke(this, new EventArgs());
             }
+        }
+
+        public void FullRefresh(object sender, ElapsedEventArgs args)
+        {
+            _api.Refresh();
+            Refresh(sender, args);
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
