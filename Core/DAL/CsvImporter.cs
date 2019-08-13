@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
@@ -33,24 +34,33 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 foreach (var line in File.ReadAllLines(FileName))
                 {
                     var tokens = line.Split(',');
-                    // If the start date is less than two weeks ago
                     if (DateTime.TryParse(tokens[0], out _))
                     {
                         // Parse out the details.
                         var t = new TimeLogEntry
                         {
-                            StartTime = DateTime.Parse($"{tokens[0]} {tokens[1]}"),
-                            EndTime = DateTime.Parse($"{tokens[2]} {tokens[3]}"),
-                            Client = tokens[4].Replace("\"", ""),
-                            Project = tokens[5].Replace("\"", ""),
-                            Note = tokens[6].Replace("\"", ""),
-                            Billable = tokens[7].ToLower().Equals("true"),
-                            PrevRevision = null,
+                            StartTime = DateTime.Parse(tokens[0]),
+                            EndTime = DateTime.Parse(tokens[1]),
+                            Client = tokens[2].Replace("\"", ""),
+                            Project = tokens[3].Replace("\"", ""),
+                            Note = tokens[4].Replace("\"", ""),
+                            Billable = tokens[5].ToLower().Equals("true"),
                             ID = Guid.NewGuid(),
+                            //RevisionGuid = tokens.Length > 6 ? Guid.TryParse(tokens[6], out RevisionGuid) : Guid.NewGuid(),
+                            ImportHash = line.CalculateHash(),
+
+                            PrevRevision = null,
                             LastModified = DateTime.Now,
                             IsDeleted = false,
-                            RevisionGuid = Guid.NewGuid()
                         };
+                        if (tokens.Length > 6 && Guid.TryParse(tokens[6], out var revGuid))
+                        {
+                            t.RevisionGuid = revGuid;
+                        }
+                        else
+                        {
+                            t.RevisionGuid = Guid.NewGuid();
+                        }
                         // Add the entry object to the log.
                         log.Add(t);
                     }
