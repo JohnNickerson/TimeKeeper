@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Model;
-using AssimilationSoftware.TimeKeeper.CLI.Cuneiform;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;

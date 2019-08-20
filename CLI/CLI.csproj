@@ -57,6 +57,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Library\CommandLine.dll</HintPath>
     </Reference>
+    <Reference Include="Cuneiform">
+      <HintPath>..\Library\Cuneiform.dll</HintPath>
+    </Reference>
     <Reference Include="Maroon">
       <HintPath>..\Library\Maroon.dll</HintPath>
     </Reference>
@@ -76,9 +79,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Cuneiform\Column.cs" />
-    <Compile Include="Cuneiform\Row.cs" />
-    <Compile Include="Cuneiform\Table.cs" />
     <Compile Include="Options\AddHolidayOptions.cs" />
     <Compile Include="Options\CommitOptions.cs" />
     <Compile Include="Options\DeleteHolidayOptions.cs" />
