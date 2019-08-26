@@ -98,6 +98,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void Refresh()
         {
             Repository.FindAll();
+            ExpectedHours.Refresh();
             OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
         }
 

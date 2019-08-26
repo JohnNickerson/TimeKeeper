@@ -9,12 +9,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class ExpectedHoursService : IExpectedHoursService
     {
-        private readonly List<Holiday> _holidays;
+        private List<Holiday> _holidays;
+        private readonly IMapper<Holiday> _holidayMapper;
         private readonly Dictionary<DayOfWeek, float> _defaultHours;
 
         public ExpectedHoursService(IMapper<Holiday> holidays, params float[] defaultHours)
         {
-            _holidays = holidays.LoadAll().ToList();
+            _holidayMapper = holidays;
+            _holidays = _holidayMapper.LoadAll().ToList();
             _defaultHours = new Dictionary<DayOfWeek, float>
             {
                 [DayOfWeek.Sunday] = defaultHours[0],
@@ -49,5 +51,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 			}
 			return result;
 		}
+
+        public void Refresh()
+        {
+            _holidays = _holidayMapper.LoadAll().ToList();
+        }
     }
 }

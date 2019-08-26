@@ -9,5 +9,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
         float GetExpectedHours(DateTime start, DayOfWeek day);
 
         float GetExpectedHours(DateTime start, DateTime end);
+
+        void Refresh();
     }
 }
