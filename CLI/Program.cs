@@ -221,13 +221,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             new Column {Heading="Project" },
                             new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Total", Alignment= ColumnAlignment.Right }
+                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Total", Alignment= ColumnAlignment.Right  }
                         }
                         };
 
@@ -301,6 +301,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         remainrow.Data.Add(FormatLongTime(remain));
                         tab.Rows.Add(remainrow);
+                        tab.MaxWidth = Console.WindowWidth - 2;
 
                         Console.WriteLine(tab.ToDisplayString());
 
