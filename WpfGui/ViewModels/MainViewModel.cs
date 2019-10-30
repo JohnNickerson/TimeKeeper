@@ -49,7 +49,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _note;
         private string _client;
         private string _project;
-        private RemainingTimeViewModel _remainingTimeViewModel;
         private Dispatcher _dispatcher;
         private RemainingTimeView _remainingTimeView;
         private const int CommitLimit = 15;
@@ -75,8 +74,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             UpdateHistories();
             CheckForCommit();
 
-            _remainingTimeViewModel = new RemainingTimeViewModel(_api, this);
-            _remainingTimeViewModel.EndOfDay += EndOfDayAlert;
+            RemainingTime = new RemainingTimeViewModel(_api, this);
+            RemainingTime.EndOfDay += EndOfDayAlert;
         }
 
         #endregion
@@ -140,9 +139,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void RemainingTimeExecuted()
         {
-            _remainingTimeViewModel.Refresh(null, null);
-            _remainingTimeView = new RemainingTimeView { DataContext = _remainingTimeViewModel, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
-            _remainingTimeViewModel.Window = _remainingTimeView;
+            RemainingTime.Refresh(null, null);
+            _remainingTimeView = new RemainingTimeView { DataContext = RemainingTime, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            RemainingTime.Window = _remainingTimeView;
             _remainingTimeView.Show();
         }
 
@@ -236,7 +235,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             ProjectHistory = _api.ProjectHistory;
             ClientHistory = _api.ClientHistory;
             NoteHistory = _api.NoteHistory;
-            _remainingTimeViewModel?.FullRefresh(null, null);
+            RemainingTime?.FullRefresh(null, null);
             OnPropertyChanged(nameof(ProjectHistory));
             OnPropertyChanged(nameof(ClientHistory));
             OnPropertyChanged(nameof(NoteHistory));
@@ -390,6 +389,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
+        public RemainingTimeViewModel RemainingTime { get; }
 
         public List<string> NoteHistory { get; set; }
 

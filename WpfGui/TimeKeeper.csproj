@@ -71,6 +71,7 @@
     <Compile Include="FlexTimeView.xaml.cs">
       <DependentUpon>FlexTimeView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\BooleanVisibilityConverter.cs" />
     <Compile Include="Helpers\FlashWindowHelper.cs" />
     <Compile Include="Helpers\InverseBooleanConverter.cs" />
     <Compile Include="TimeCalculator.xaml.cs">
@@ -164,6 +165,9 @@
       <Project>{c76d937b-d84b-4679-bb67-746f25f071a6}</Project>
       <Name>Core</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Tick-48.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

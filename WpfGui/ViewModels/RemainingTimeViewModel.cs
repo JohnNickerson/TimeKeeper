@@ -17,6 +17,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private RelayCommand _closeCommand;
         private readonly ViewModel _api;
         private readonly MainViewModel _parentVm;
+        private bool _isDayFinished;
         public event PropertyChangedEventHandler PropertyChanged;
         public event EventHandler EndOfDay;
 
@@ -47,6 +48,18 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             if (Math.Abs(DailyTimeRemaining.TotalSeconds) < 1)
             {
                 EndOfDay?.Invoke(this, new EventArgs());
+                IsDayFinished = true;
+            }
+        }
+
+        public bool IsDayFinished
+        {
+            get => _isDayFinished;
+            set
+            {
+                if (_isDayFinished == value) return;
+                _isDayFinished = value;
+                OnPropertyChanged();
             }
         }
 

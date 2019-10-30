@@ -15,6 +15,7 @@
     <Window.Resources>
         <helpers:InverseBooleanConverter x:Key="InverseBooleanConverter" />
         <helpers:TimeSpanVerbaliseConverter x:Key="TimeSpanVerbaliseConverter" />
+        <helpers:BooleanVisibilityConverter x:Key="BoolVisibilityConverter" />
         <Style TargetType="Button">
             <Setter Property="MaxHeight" Value="24"/>
         </Style>
@@ -85,6 +86,7 @@
                 <Image Source="/TimeKeeper;component/Images/media-playback-pause-8.png" />
             </ToggleButton>
             <Label HorizontalAlignment="Center" Width="150" Content="{Binding Path=Interval, Mode=OneWay, Converter={StaticResource TimeSpanVerbaliseConverter}}" />
+            <Image Source="/TimeKeeper;component/Images/Tick-48.png" Visibility="{Binding RemainingTime.IsDayFinished, Converter={StaticResource BoolVisibilityConverter}}" ToolTip="Finished for the day!"/>
         </StackPanel>
 
         <Label Content="Project:" Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="2" />
