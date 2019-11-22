@@ -157,6 +157,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             StartTime = DateTime.Now;
             Date = StartTime;
+            RemainingTime.IsDayFinished = false;
         }
 
         public void UpdateEndTimes()

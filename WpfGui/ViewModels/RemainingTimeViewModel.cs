@@ -50,6 +50,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 EndOfDay?.Invoke(this, new EventArgs());
                 IsDayFinished = true;
             }
+            else
+            {
+                IsDayFinished = false; // Needs to reset for new day.
+            }
         }
 
         public bool IsDayFinished
