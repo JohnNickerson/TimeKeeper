@@ -200,11 +200,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             alltimes.DistributeOvertime(weeklyOptions.FlexOvertime);
                         }
 
+                        var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
+                        var saturday = targetday.GoForthTo(DayOfWeek.Saturday);
                         // Print the results.
                         if (targetday != DateTime.Today)
                         {
-                            var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
-                            var saturday = targetday.GoForthTo(DayOfWeek.Saturday);
                             Console.WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
                             Console.WriteLine();
                         }
@@ -286,7 +286,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         remainrow.Data.Add("Remaining");
                         var friday = DateTime.Today.GoForthTo(DayOfWeek.Friday);
                         var daysremaining = (friday - DateTime.Today).Days + 1;
-                        var lefttoday = new TimeSpan(0);
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             var today = DateTime.Today.DayOfWeek;
@@ -304,6 +303,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         tab.MaxWidth = Console.WindowWidth - 2;
 
                         Console.WriteLine(tab.ToDisplayString());
+
+                        // Write any holiday names that occur in this week.
+                        var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday);
+                        foreach (var h in holidays.OrderBy(m => m.Date))
+                        {
+                            Console.WriteLine($"{h.Date.DayOfWeek}\t\t{h.Title}\t({h.WorkHours})");
+                        }
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
                         {
