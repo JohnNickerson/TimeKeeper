@@ -20,6 +20,7 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
+using AssimilationSoftware.TimeKeeper.Wpf.Views;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
@@ -40,6 +41,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _showCalcCommand;
         private ICommand _flexTimeCommand;
         private ICommand _commitCommand;
+        private RelayCommand _searchProjectsCommand;
         private bool? _endNow;
         private bool? _isPaused;
         private DateTime _currentDate;
@@ -52,6 +54,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private Dispatcher _dispatcher;
         private RemainingTimeView _remainingTimeView;
         private const int CommitLimit = 15;
+
+        public event PropertyChangedEventHandler PropertyChanged;
 
         #endregion
 
@@ -279,6 +283,22 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             });
         }
 
+        private void SearchProjectsExecuted()
+        {
+            // Show a project search window. Copy the result back to the main window.
+            var searchWindow = new SearchProjectsView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            var searchVm = new SearchProjectsViewModel(_api)
+            {
+                View = searchWindow
+            };
+            searchWindow.DataContext = searchVm;
+            searchWindow.ShowDialog();
+            if (searchVm.Result)
+            {
+                Project = searchVm.SelectedProject;
+            }
+        }
+
         #endregion
 
         #region Properties
@@ -423,8 +443,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new RelayCommand(CommitExecuted));
 
-        #endregion
+        public ICommand SearchProjectsCommand => _searchProjectsCommand ?? (_searchProjectsCommand = new RelayCommand(SearchProjectsExecuted));
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        #endregion
     }
 }

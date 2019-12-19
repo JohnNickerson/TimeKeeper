@@ -394,6 +394,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public List<string> ProjectHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
 
+        public IEnumerable<string> AllProjectHistory => (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
+
         public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate).ToArray();
 
         /// <summary>

@@ -1,0 +1,30 @@
+﻿<Window x:Class="AssimilationSoftware.TimeKeeper.Wpf.Views.SearchProjectsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Views"
+        mc:Ignorable="d"
+        Title="SearchProjectsView" Height="450" Width="800">
+    <Grid HorizontalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Search:" Margin="3" Padding="3"/>
+        <TextBox Grid.Row="0" Grid.Column="1" Margin="3" Padding="3" HorizontalAlignment="Stretch" Text="{Binding Path=SearchTerms, UpdateSourceTrigger=PropertyChanged}" Name="KeywordSearchBox" IsVisibleChanged="SearchBoxVisibleChanged" />
+
+        <ListBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" Padding="3" ItemsSource="{Binding Path=SearchResults}" SelectedItem="{Binding Path=SelectedProject}"/>
+
+        <StackPanel Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="OK" Margin="3" Padding="3" MinWidth="50" Command="{Binding Path=OkCommand}"/>
+            <Button Content="Cancel" Margin="3" Padding="3" MinWidth="50" Command="{Binding Path=CancelCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>

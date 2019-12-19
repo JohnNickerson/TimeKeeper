@@ -88,6 +88,10 @@
     </Compile>
     <Compile Include="ViewModels\RemainingTimeViewModel.cs" />
     <Compile Include="Helpers\TimeSpanVerbaliseConverter.cs" />
+    <Compile Include="ViewModels\SearchProjectsViewModel.cs" />
+    <Compile Include="Views\SearchProjectsView.xaml.cs">
+      <DependentUpon>SearchProjectsView.xaml</DependentUpon>
+    </Compile>
     <Page Include="FlexTimeView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -115,6 +119,10 @@
     <Page Include="TimeCalculator.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\SearchProjectsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
   <ItemGroup>
@@ -169,6 +177,7 @@
   <ItemGroup>
     <Resource Include="Images\Tick-48.png" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
