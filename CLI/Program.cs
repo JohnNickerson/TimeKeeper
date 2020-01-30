@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
 using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Mappers.Csv;
@@ -23,7 +21,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 {
     class Program
     {
-        static bool fraction;
+        static bool _fraction;
 
         static void Main(string[] args)
         {
@@ -45,6 +43,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (argverb == "init")
             {
                 var configOptions = argsubs as ConfigureSubOptions;
+                if (configOptions == null || !configOptions.IsValid) Environment.Exit(Parser.DefaultExitCodeFail);
                 Settings.Default.LocalFile = configOptions.FileName;
                 Settings.Default.HolidayFile = configOptions.HolidaysFileName;
 
@@ -92,7 +91,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         var delHolOpts = argsubs as DeleteHolidayOptions;
                         // Remove the holiday with the given ID.
-                        var found = holmapper.LoadAll().Where(h => h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower()));
+                        var found = holmapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
                         // Only perform the deletion if it's a unique match.
                         if (found.Count() == 1)
                         {
@@ -103,7 +102,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 case "search-holidays":
                     {
                         var schHolOpts = argsubs as SearchHolidayOptions;
-                        var results = holmapper.LoadAll().Where(h => schHolOpts.SearchSpecification.IsSatisfiedBy(h));
+                        var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
                             Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{3}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8), h.WorkHours);
@@ -122,7 +121,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
                         alltimes.Refresh();
-                        var diffTotal = new TimeSpan(0L);
                         var t = new Table
                         {
                             Columns = new List<Column>
@@ -167,7 +165,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         {
                             Console.WriteLine("Parse error: can't go back {0} weeks.", weeklyOptions.WeeksAgo);
                         }
-                        fraction = weeklyOptions.Decimal;
+                        _fraction = weeklyOptions.Decimal;
 
                         var repository = new MergeDiskRepository<TimeLogEntry>(
                             new TimeLogCsvMapper(Settings.Default.LocalFile),
@@ -177,10 +175,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
 
-                        var filename = Settings.Default.LocalFile;
                         alltimes.LoadTime();
 
-                        var last_time = alltimes.GetEndTime(targetday.DayOfWeek);
+                        var lastTime = alltimes.GetEndTime(targetday.DayOfWeek);
 
                         if (weeklyOptions.EndAt != 0)
                         {
@@ -188,12 +185,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             int minutes;
                             var hours = Math.DivRem(changetime, 100, out minutes);
                             alltimes.SetTodayEndTime(hours, minutes);
-                        }
-                        if (last_time.HasValue && last_time.Value.Date.Equals(DateTime.Today) && !weeklyOptions.Finished)
-                        {
-                            // Add an "unknown" project for the remaining time.
-                            var surplus_proj = (weeklyOptions.FlexOvertime == null ? "???" : weeklyOptions.FlexOvertime);
-                            alltimes.SetCurrentWorkProject(surplus_proj, false);
                         }
                         if (weeklyOptions.FlexOvertime != null)
                         {
@@ -284,11 +275,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var remain = alltimes.GetRemainingTime();
                         var remainrow = new Row();
                         remainrow.Data.Add("Remaining");
-                        var friday = DateTime.Today.GoForthTo(DayOfWeek.Friday);
-                        var daysremaining = (friday - DateTime.Today).Days + 1;
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
-                            var today = DateTime.Today.DayOfWeek;
                             if (IsWeekend(day))
                             {
                                 remainrow.Data.Add("-");
@@ -333,45 +321,45 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
-                        var SearchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
+                        var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
                         // Include the full week from the beginning of the month.
-                        while (SearchStartDate.WeekNumber() == SearchStartDate.AddDays(-1).WeekNumber())
+                        while (searchStartDate.WeekNumber() == searchStartDate.AddDays(-1).WeekNumber())
                         {
-                            SearchStartDate = SearchStartDate.AddDays(-1);
+                            searchStartDate = searchStartDate.AddDays(-1);
                         }
-                        var SearchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
+                        var searchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
                         // And include the full final week, too.
-                        while (SearchEndDate.WeekNumber() == SearchEndDate.AddDays(1).WeekNumber())
+                        while (searchEndDate.WeekNumber() == searchEndDate.AddDays(1).WeekNumber())
                         {
-                            SearchEndDate = SearchEndDate.AddDays(1);
+                            searchEndDate = searchEndDate.AddDays(1);
                         }
-                        alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
+                        alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
-                        var monthdata = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) });
+                        var monthData = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
 
-                        if (monthdata.Count() > 0)
+                        if (monthData.Any())
                         {
                             var tab = new Table();
                             tab.Columns.Add(new Column { Heading = "Project" });
 
                             // Header row.
-                            foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
+                            foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                             {
                                 tab.Columns.Add(new Column { Heading = v.ToString(), Alignment = ColumnAlignment.Right });
                             }
                             tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
                             // Table data.
-                            foreach (var i in monthdata.Select(v => v.Project).OrderBy(v => v).Distinct())
+                            foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
                             {
                                 var projRow = new Row();
                                 projRow.Data.Add(i);
-                                foreach (var v in monthdata.Select(k => k.Week).Distinct())
+                                foreach (var v in monthData.Select(k => k.Week).Distinct())
                                 {
-                                    var d = monthdata.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
+                                    var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
                                     projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
                                 }
-                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
+                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
                                 tab.Rows.Add(projRow);
                             }
 
@@ -379,11 +367,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             tab.Rows.Add(new Row());
                             var totalrow = new Row();
                             totalrow.Data.Add("Total");
-                            foreach (var v in (from i in monthdata select i.Week).Distinct().OrderBy(i => i))
+                            foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                             {
-                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Where(k => k.Week == v).Select(k => k.Duration).Sum())));
+                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum())));
                             }
-                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthdata.Select(k => k.Duration).Sum())));
+                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthData.Select(k => k.Duration).Sum())));
                             tab.Rows.Add(totalrow);
                             Console.WriteLine(tab.ToDisplayString());
                         }
@@ -434,12 +422,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
-                        var SearchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
-                        var SearchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
-                        alltimes.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
+                        var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
+                        var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
+                        alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
                         // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) });
+                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
 
                         if (yeardata.Count() > 0)
                         {
@@ -535,17 +523,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
         }
 
-        private static void PrintHelp()
-        {
-            Console.WriteLine("TimeKeeper (CLI) v{0}", Assembly.GetExecutingAssembly().GetName().Version);
-            Console.WriteLine(@"
-usage: TimeKeeper [options]
-
-options:
-    help    ?   Display this help text.
-
-");
-        }
         /// <summary>
         /// Determines whether a day of the week is considered a weekend.
         /// </summary>
@@ -555,11 +532,11 @@ options:
         {
             return day == DayOfWeek.Saturday || day == DayOfWeek.Sunday;
         }
+
         /// <summary>
         /// Formats a timespan value for printing, with an option to pad it out with spaces as required.
         /// </summary>
         /// <param name="time">The timespan value to format.</param>
-        /// <param name="pad">True to pad out the hours value to two spaces if required, false to use just one character when hours are less than 10.</param>
         /// <returns>
         /// For a zero timespan: -
         /// When "pad" is false: h:mm (hours greater than 10 will be shown with two digits)
@@ -581,7 +558,7 @@ options:
                     result.Append(" ");
                 }
                 var abs = time.Duration();
-                if (fraction)
+                if (_fraction)
                     result.AppendFormat("{0:0.00}", abs.TotalHours);
                 else
                     result.AppendFormat("{0:0}:{1:00}", abs.Hours + 24 * abs.Days, abs.Minutes);

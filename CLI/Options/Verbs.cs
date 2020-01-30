@@ -65,6 +65,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [Option('h', "holidays", Required = true, HelpText = "The location of the holiday data file.")]
         public string HolidaysFileName { get; set; }
+
+        public bool IsValid => !string.IsNullOrEmpty(FileName) && !string.IsNullOrEmpty(HolidaysFileName);
     }
 
     public class WeeklySubOptions : GeneralOptions
