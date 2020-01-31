@@ -70,6 +70,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
             var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
             var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
+            var repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile));
 
             switch (argverb)
             {
@@ -116,9 +117,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
                         var startday = endDay.AddDays(-7 * flexOptions.Weeks);
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
                         alltimes.Refresh();
                         var t = new Table
@@ -167,17 +165,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         _fraction = weeklyOptions.Decimal;
 
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
 
                         // Add (optional) lunch duration.
                         alltimes.Lunch = weeklyOptions.LunchMinutes;
 
                         alltimes.LoadTime();
-
-                        var lastTime = alltimes.GetEndTime(targetday.DayOfWeek);
 
                         if (weeklyOptions.EndAt != 0)
                         {
@@ -315,9 +308,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Monthly report
                         var monthlyOptions = (MonthlySubOptions)argsubs;
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
                         // Centre on a calendar month, specified as an option.
@@ -384,9 +374,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "quarterly":
                     {
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         var qo = (QuarterlyOptions)argsubs;
                         var qv = new QuarterlyView
@@ -400,9 +387,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "search":
                     {
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var vm = new ViewModel(repository, xpec);
                         var so = (SearchOptions)argsubs;
                         var sv = new SearchView
@@ -417,9 +401,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         #region Yearly report
                         var yearlyOptions = (YearlySubOptions)argsubs;
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
                         alltimes.Refresh();
                         var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
@@ -479,9 +460,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "commit":
                     {
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         // TODO: Check for conflicts.
                         repository.FindAll();
                         repository.CommitChanges();
@@ -490,9 +468,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     break;
                 case "import":
                     {
-                        var repository = new MergeDiskRepository<TimeLogEntry>(
-                            new TimeLogCsvMapper(Settings.Default.LocalFile),
-                            Path.GetDirectoryName(Settings.Default.LocalFile));
                         var importer = new CsvImporter(((ImportOptions)argsubs).FileName);
                         try
                         {
@@ -539,8 +514,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         /// <param name="time">The timespan value to format.</param>
         /// <returns>
         /// For a zero timespan: -
-        /// When "pad" is false: h:mm (hours greater than 10 will be shown with two digits)
-        /// When "pad" is true: hh:mm (first "h" will be a space if hours are less than 10)
+        /// Otherwise: h:mm (hours greater than 10 will be shown with two digits)
         /// </returns>
         static string FormatLongTime(TimeSpan time)
         {
