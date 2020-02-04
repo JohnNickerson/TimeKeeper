@@ -104,5 +104,37 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
             return summary;
         }
+
+        /// <summary>
+        /// Formats a timespan value for printing, with an option to pad it out with spaces as required.
+        /// </summary>
+        /// <param name="time">The timespan value to format.</param>
+        /// <returns>
+        /// For a zero timespan: -
+        /// Otherwise: h:mm (hours greater than 10 will be shown with two digits)
+        /// </returns>
+        public static string FormatLongTime(this TimeSpan time, bool fraction = false)
+        {
+            var result = new StringBuilder();
+            if (time.Ticks == 0)
+                result.Append("-");
+            else
+            {
+                if (time.Ticks < 0)
+                {
+                    result.Append("-");
+                }
+                else if (time.TotalHours < 10 && time.TotalHours > 0)
+                {
+                    result.Append(" ");
+                }
+                var abs = time.Duration();
+                if (fraction)
+                    result.AppendFormat("{0:0.00}", abs.TotalHours);
+                else
+                    result.AppendFormat("{0:0}:{1:00}", abs.Hours + 24 * abs.Days, abs.Minutes);
+            }
+            return result.ToString();
+        }
     }
 }

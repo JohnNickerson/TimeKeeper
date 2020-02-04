@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
-using System.Text;
 using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
@@ -136,14 +135,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 Data = new List<object>
                             {
                                 wks.WeekEndDate,
-                                FormatLongTime(wks.WorkedHours),
-                                FormatLongTime(wks.FlexTime)
+                                wks.WorkedHours.FormatLongTime(_fraction),
+                                wks.FlexTime.FormatLongTime(_fraction)
                             }
                             });
                         }
                         // The Big Show - total for all weeks.
                         t.Rows.Add(new Row());
-                        t.Rows.Add(new Row("Total", string.Empty, FormatLongTime(flexTime.TotalFlexTime)));
+                        t.Rows.Add(new Row("Total", string.Empty, flexTime.TotalFlexTime.FormatLongTime(_fraction)));
 
                         Console.WriteLine(t.ToDisplayString());
                         #endregion
@@ -168,7 +167,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
 
                         // Add (optional) lunch duration.
-                        alltimes.Lunch = weeklyOptions.LunchMinutes;
 
                         alltimes.LoadTime();
 
@@ -181,7 +179,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         if (weeklyOptions.FlexOvertime != null)
                         {
-                            alltimes.DistributeOvertime(weeklyOptions.FlexOvertime);
+                            alltimes.DistributeOvertime();
                         }
 
                         var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
@@ -230,7 +228,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             {
                                 startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
                                 endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
-                                breakrow.Data.Add(FormatLongTime(alltimes.GetBreakTotal(day)));
+                                breakrow.Data.Add(alltimes.GetBreakTotal(day).FormatLongTime(_fraction));
                             }
                             tab.Rows.Add(startrow);
                             tab.Rows.Add(endrow);
@@ -246,10 +244,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                                 {
                                     var entry = alltimes.GetTime(day, project);
-                                    row.Data.Add(FormatLongTime(entry));
+                                    row.Data.Add(entry.FormatLongTime(_fraction));
                                 }
                                 var projtotal = alltimes.GetTotal(project);
-                                row.Data.Add(FormatLongTime(projtotal));
+                                row.Data.Add(projtotal.FormatLongTime(_fraction));
                                 tab.Rows.Add(row);
                             }
                         }
@@ -259,10 +257,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             var total = alltimes.GetTotal(day);
-                            totalrow.Data.Add(FormatLongTime(total));
+                            totalrow.Data.Add(total.FormatLongTime(_fraction));
                         }
                         var weektotal = alltimes.GetTotal();
-                        totalrow.Data.Add(FormatLongTime(weektotal));
+                        totalrow.Data.Add(weektotal.FormatLongTime(_fraction));
                         tab.Rows.Add(totalrow);
 
                         var remain = alltimes.GetRemainingTime();
@@ -276,10 +274,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             }
                             else
                             {
-                                remainrow.Data.Add(FormatLongTime(alltimes.GetRemainingTime(day)));
+                                remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
                             }
                         }
-                        remainrow.Data.Add(FormatLongTime(remain));
+                        remainrow.Data.Add(remain.FormatLongTime(_fraction));
                         tab.Rows.Add(remainrow);
                         tab.MaxWidth = Console.WindowWidth - 2;
 
@@ -347,9 +345,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (var v in monthData.Select(k => k.Week).Distinct())
                                 {
                                     var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
-                                    projRow.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
+                                    projRow.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
                                 }
-                                projRow.Data.Add(FormatLongTime(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
+                                projRow.Data.Add(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                                 tab.Rows.Add(projRow);
                             }
 
@@ -359,9 +357,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             totalrow.Data.Add("Total");
                             foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                             {
-                                totalrow.Data.Add(FormatLongTime(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum())));
+                                totalrow.Data.Add(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             }
-                            totalrow.Data.Add(FormatLongTime(new TimeSpan(monthData.Select(k => k.Duration).Sum())));
+                            totalrow.Data.Add(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             tab.Rows.Add(totalrow);
                             Console.WriteLine(tab.ToDisplayString());
                         }
@@ -433,9 +431,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                                 foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                                 {
                                     var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
-                                    row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
+                                    row.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
                                 }
-                                row.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
+                                row.Data.Add(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                                 tab.Rows.Add(row);
                             }
 
@@ -445,9 +443,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             totalrow.Data.Add("Total");
                             foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                             {
-                                totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum())));
+                                totalrow.Data.Add(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             }
-                            totalrow.Data.Add(FormatLongTime(new TimeSpan(yeardata.Select(k => k.Duration).Sum())));
+                            totalrow.Data.Add(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             tab.Rows.Add(totalrow);
                             Console.WriteLine(tab.ToDisplayString());
                         }
@@ -506,38 +504,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         private static bool IsWeekend(DayOfWeek day)
         {
             return day == DayOfWeek.Saturday || day == DayOfWeek.Sunday;
-        }
-
-        /// <summary>
-        /// Formats a timespan value for printing, with an option to pad it out with spaces as required.
-        /// </summary>
-        /// <param name="time">The timespan value to format.</param>
-        /// <returns>
-        /// For a zero timespan: -
-        /// Otherwise: h:mm (hours greater than 10 will be shown with two digits)
-        /// </returns>
-        static string FormatLongTime(TimeSpan time)
-        {
-            var result = new StringBuilder();
-            if (time.Ticks == 0)
-                result.Append("-");
-            else
-            {
-                if (time.Ticks < 0)
-                {
-                    result.Append("-");
-                }
-                else if (time.TotalHours < 10 && time.TotalHours > 0)
-                {
-                    result.Append(" ");
-                }
-                var abs = time.Duration();
-                if (_fraction)
-                    result.AppendFormat("{0:0.00}", abs.TotalHours);
-                else
-                    result.AppendFormat("{0:0}:{1:00}", abs.Hours + 24 * abs.Days, abs.Minutes);
-            }
-            return result.ToString();
         }
     }
 }

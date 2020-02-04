@@ -43,7 +43,7 @@ namespace UnitTests1
             vm.Refresh();
 
             // Act
-            vm.DistributeOvertime("Project");
+            vm.DistributeOvertime();
 
             // Assert
             Assert.AreEqual(0, vm.GetRemainingTime(DayOfWeek.Friday));

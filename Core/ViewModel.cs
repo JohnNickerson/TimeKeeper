@@ -31,8 +31,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         protected Dictionary<DayOfWeek, TimeSpan> FlexTime;
 
-        protected string FlexProject;
-
         protected DateTime? EndToday;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
@@ -43,8 +41,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
-            if (PropertyChanged != null)
-            { PropertyChanged(this, e); }
+            PropertyChanged?.Invoke(this, e);
+
+            // TODO: Dependent properties.
         }
 
         protected void OnPropertiesChanged(params string[] props)
@@ -72,6 +71,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="expectedHours">A service giving the expected working hours for a given historical date.</param>
         public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
+            // TODO: Remove the "midweek" value entirely. It's too stateful.
             _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
             Repository = repository;
             Date = midweek;
@@ -99,7 +99,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             Repository.FindAll();
             ExpectedHours.Refresh();
-            OnPropertiesChanged("NoteHistory", "ClientHistory", "ProjectHistory", "WeeklySummary");
+            OnPropertiesChanged(nameof(NoteHistory), nameof(ClientHistory), nameof(ProjectHistory));
         }
 
         public void SaveEntry(TimeLogEntry model)
@@ -134,11 +134,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day of interest.</param>
         /// <param name="project">The project of interest.</param>
+        /// <param name="flexProject">The project, if any, that is being used for flex time.</param>
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
-        public TimeSpan GetTime(DayOfWeek day, string project)
+        public TimeSpan GetTime(DayOfWeek day, string project, string flexProject = null)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Project == project select t.Duration();
-            if (project == FlexProject)
+            if (project == flexProject)
             {
                 return daytime.Sum() + FlexTime[day];
             }
@@ -202,19 +203,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void LoadTime()
         {
             Repository.FindAll();
-        }
-
-        /// <summary>
-        /// Records time for today from the last recorded time today up to now.
-        /// </summary>
-        /// <param name="surplusProj">The project against which to record the time.</param>
-        /// <param name="useStart"></param>
-        [Obsolete("Need a new way to manage a hypothetical entry from last end to now.")]
-        public void SetCurrentWorkProject(string surplusProj, bool useStart)
-        {
-            //var lasttime = GetEndTime(DateTime.Today.DayOfWeek).Value + new TimeSpan(0, Lunch, 0);
-            //new TimeLogEntry { Project = surplus_proj, StartTime = (use_start ? StartDateTime : lasttime), EndTime = DateTime.Now, Client = Client };
-            //_pastEntries.Add(currentPeriod);
         }
 
         /// <summary>
@@ -291,11 +279,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Spreads worked overtime so far 
         /// </summary>
-        /// <param name="project">The project code to receive overtime distributions.</param>
         [Obsolete("This should be a query function.")]
-        public void DistributeOvertime(string project)
+        public void DistributeOvertime()
         {
-            FlexProject = project;
             ClearFlexTime();
 
             var daysleft = 0;
@@ -410,7 +396,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public int Lunch { get; set; }
         #endregion
 
         public ISearchSpecification<TimeLogEntry> SearchSpecification { get; set; }
