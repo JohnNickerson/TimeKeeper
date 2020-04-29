@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Assimilation Software")]
 [assembly: AssemblyProduct("TimeKeeper")]
-[assembly: AssemblyCopyright("Copyright © Assimilation Software 2019")]
+[assembly: AssemblyCopyright("Copyright © Assimilation Software 2020")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

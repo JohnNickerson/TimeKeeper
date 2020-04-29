@@ -214,6 +214,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _api.CommitChanges();
         }
 
+        private bool CanSave()
+        {
+            return !string.IsNullOrWhiteSpace(Note);
+        }
+
         private void SaveExecuted()
         {
             _api.SaveEntry(new TimeLogEntry
@@ -423,7 +428,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         #region Commands
 
-        public ICommand SaveCommand => _saveCommand ?? (_saveCommand = new RelayCommand(SaveExecuted));
+        public ICommand SaveCommand => _saveCommand ?? (_saveCommand = new RelayCommand(SaveExecuted, CanSave));
 
         public ICommand PreferencesCommand => _preferencesCommand ?? (_preferencesCommand = new RelayCommand(EditPreferencesExecuted));
 
