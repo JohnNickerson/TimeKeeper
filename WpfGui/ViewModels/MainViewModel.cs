@@ -53,6 +53,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _project;
         private Dispatcher _dispatcher;
         private RemainingTimeView _remainingTimeView;
+        private int? _declinedCommitCount;
         private const int CommitLimit = 15;
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -262,13 +263,18 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public void CheckForCommit()
         {
             var pendingCount = _repository.GetPendingChanges().Count;
-            if (pendingCount > CommitLimit)
+            if (pendingCount > CommitLimit && _declinedCommitCount != pendingCount)
             {
                 var response = MessageBox.Show($"{pendingCount} changes are pending. Commit now?", "Commit Changes",
                     MessageBoxButton.YesNo);
                 if (response == MessageBoxResult.Yes)
                 {
                     CommitExecuted();
+                    _declinedCommitCount = null;
+                }
+                else
+                {
+                    _declinedCommitCount = pendingCount;
                 }
             }
         }

@@ -39,6 +39,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 {
                     // Refused to set preferences. Either default or shut down.
                     Current.Shutdown();
+                    return;
                 }
             }
 
@@ -49,13 +50,43 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 Settings.Default.SatHours
             };
 
+            var timeLogDirectory = Path.GetDirectoryName(Settings.Default.TimeLogFileName);
+            if (!Directory.Exists(timeLogDirectory))
+            {
+                // Prompt to create path.
+                var createDir = MessageBox.Show($"The folder {timeLogDirectory} does not exist. Create it now?", "Folder does not exist",
+                    MessageBoxButton.YesNo);
+                if (createDir == MessageBoxResult.Yes && timeLogDirectory != null)
+                {
+                    Directory.CreateDirectory(timeLogDirectory);
+                }
+                else
+                {
+                    Current?.Shutdown();
+                    return;
+                }
+            }
+
+            var holidaysDirectory = Path.GetDirectoryName(Settings.Default.HolidaysFile);
+            if (!Directory.Exists(holidaysDirectory))
+            {
+                var createDir = MessageBox.Show($"The folder {holidaysDirectory} does not exist. Create it now?", "Folder does not exist",
+                    MessageBoxButton.YesNo);
+                if (createDir == MessageBoxResult.Yes && timeLogDirectory != null)
+                {
+                    Directory.CreateDirectory(holidaysDirectory);
+                }
+                else
+                {
+                    Current.Shutdown();
+                    return;
+                }
+            }
 
             var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
             var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray());
-            var repository =
-                new MergeDiskRepository<TimeLogEntry>(timeMapper,
-                    Path.GetDirectoryName(Settings.Default.TimeLogFileName));
+            var repository = new MergeDiskRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
 
             if (!File.Exists(Settings.Default.TimeLogFileName))
             {
