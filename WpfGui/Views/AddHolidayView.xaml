@@ -1,0 +1,39 @@
+﻿<Window x:Class="AssimilationSoftware.TimeKeeper.Wpf.Views.AddHolidayView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Views"
+        mc:Ignorable="d"
+        Title="Add Holiday" SizeToContent="WidthAndHeight">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0">Start date:</TextBlock>
+        <DatePicker Grid.Row="1" SelectedDate="{Binding Path=StartDate}"/>
+
+        <TextBlock Grid.Row="2">End date (optional):</TextBlock>
+        <DatePicker Grid.Row="3" SelectedDate="{Binding Path=EndDate}"/>
+
+        <TextBlock Grid.Row="4">Name:</TextBlock>
+        <TextBox Grid.Row="5" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
+
+        <TextBlock Grid.Row="6">Work hours:</TextBlock>
+        <TextBox Grid.Row="7" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
+
+        <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button MinWidth="50" Margin="5" Command="{Binding Path=OkCommand}">OK</Button>
+            <Button MinWidth="50" Margin="5" Command="{Binding Path=CancelCommand}">Cancel</Button>
+        </StackPanel>
+    </Grid>
+</Window>

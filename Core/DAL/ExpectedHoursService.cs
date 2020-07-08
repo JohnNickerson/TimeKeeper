@@ -56,5 +56,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             _holidays = _holidayMapper.LoadAll().ToList();
         }
+
+        public void SetExpectedHoursOverride(string name, DateTime date, float workHours)
+        {
+            _holidayMapper.Save(new Holiday { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours });
+        }
     }
 }

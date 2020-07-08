@@ -42,6 +42,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _flexTimeCommand;
         private ICommand _commitCommand;
         private RelayCommand _searchProjectsCommand;
+        private RelayCommand _addHolidayCommand;
         private bool? _endNow;
         private bool? _isPaused;
         private DateTime _currentDate;
@@ -310,6 +311,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
+        private void AddHolidayExecuted()
+        {
+            var holidayWindow = new AddHolidayView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            var holidayVm = new AddHolidayViewModel(holidayWindow, _api);
+            holidayWindow.DataContext = holidayVm;
+            holidayWindow.ShowDialog();
+        }
         #endregion
 
         #region Properties
@@ -455,6 +463,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand CommitCommand => _commitCommand ?? (_commitCommand = new RelayCommand(CommitExecuted));
 
         public ICommand SearchProjectsCommand => _searchProjectsCommand ?? (_searchProjectsCommand = new RelayCommand(SearchProjectsExecuted));
+
+        public ICommand AddHolidayCommand => _addHolidayCommand ?? (_addHolidayCommand = new RelayCommand(AddHolidayExecuted));
 
         #endregion
     }

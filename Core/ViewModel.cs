@@ -328,6 +328,40 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
+        public void AddHoliday(string name, DateTime date, float workHours)
+        {
+            ExpectedHours.SetExpectedHoursOverride(name, date, workHours);
+        }
+
+        public FlexReport GetFlexReport(DateTime? startDay, DateTime endDay)
+        {
+            var result = new FlexReport(this);
+            result.StartDate = startDay ?? Settings.Default.StartDate;
+            result.Refresh();
+
+            return result;
+        }
+
+        public TimeSpan GetExpectedHours(DateTime startDate, DateTime endDate)
+        {
+            return new TimeSpan((long)(ExpectedHours.GetExpectedHours(startDate, endDate) * TimeSpan.TicksPerHour));
+        }
+
+        public void CommitChanges()
+        {
+            ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
+        }
+
+        public string GetClientForProject(string project)
+        {
+            return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
+        }
+
+        public IEnumerable<TimeLogEntry> Find(Func<TimeLogEntry, bool> func)
+        {
+            return Repository.Items.Where(func);
+        }
+
         #endregion
 
         #region Properties
@@ -396,8 +430,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        #endregion
-
         public ISearchSpecification<TimeLogEntry> SearchSpecification { get; set; }
 
         public TimeLogEntry[] SearchResults
@@ -412,33 +444,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public FlexReport GetFlexReport(DateTime? startDay, DateTime endDay)
-        {
-            var result = new FlexReport(this);
-            result.StartDate = startDay ?? Settings.Default.StartDate;
-            result.Refresh();
-
-            return result;
-        }
-
-        public TimeSpan GetExpectedHours(DateTime startDate, DateTime endDate)
-        {
-            return new TimeSpan((long)(ExpectedHours.GetExpectedHours(startDate, endDate) * TimeSpan.TicksPerHour));
-        }
-
-        public void CommitChanges()
-        {
-            ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
-        }
-
-        public string GetClientForProject(string project)
-        {
-            return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
-        }
-
-        public IEnumerable<TimeLogEntry> Find(Func<TimeLogEntry, bool> func)
-        {
-            return Repository.Items.Where(func);
-        }
+        #endregion
     }
 }

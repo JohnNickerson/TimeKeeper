@@ -11,5 +11,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
         float GetExpectedHours(DateTime start, DateTime end);
 
         void Refresh();
+
+        void SetExpectedHoursOverride(string name, DateTime date, float workHours);
     }
 }
