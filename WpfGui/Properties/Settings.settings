@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="TimeLogFileName" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%Dropbox%\Work\time.csv</Value>
+      <Value Profile="(Default)">%OneDrive%\Work\time.csv</Value>
     </Setting>
     <Setting Name="Configured" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
@@ -12,7 +12,7 @@
       <Value Profile="(Default)">1979-07-10</Value>
     </Setting>
     <Setting Name="HolidaysFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%Dropbox%\Work\holidays.csv</Value>
+      <Value Profile="(Default)">%OneDrive%\Work\holidays.csv</Value>
     </Setting>
     <Setting Name="WindowX" Type="System.Double" Scope="User">
       <Value Profile="(Default)">0</Value>

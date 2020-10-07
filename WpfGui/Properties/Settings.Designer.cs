@@ -12,7 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "16.6.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "16.7.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -25,7 +25,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("%Dropbox%\\Work\\time.csv")]
+        [global::System.Configuration.DefaultSettingValueAttribute("%OneDrive%\\Work\\time.csv")]
         public string TimeLogFileName {
             get {
                 return ((string)(this["TimeLogFileName"]));
@@ -61,7 +61,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("%Dropbox%\\Work\\holidays.csv")]
+        [global::System.Configuration.DefaultSettingValueAttribute("%OneDrive%\\Work\\holidays.csv")]
         public string HolidaysFile {
             get {
                 return ((string)(this["HolidaysFile"]));

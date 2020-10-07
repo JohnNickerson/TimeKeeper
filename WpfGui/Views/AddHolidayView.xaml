@@ -19,19 +19,19 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0">Start date:</TextBlock>
-        <DatePicker Grid.Row="1" SelectedDate="{Binding Path=StartDate}"/>
+        <TextBlock Grid.Row="0" Margin="3">Start date:</TextBlock>
+        <DatePicker Grid.Row="1" Margin="3" SelectedDate="{Binding Path=StartDate}"/>
 
-        <TextBlock Grid.Row="2">End date (optional):</TextBlock>
-        <DatePicker Grid.Row="3" SelectedDate="{Binding Path=EndDate}"/>
+        <CheckBox Grid.Row="2" Margin="3" IsChecked="{Binding Path=UseEndDate}">End date (optional):</CheckBox>
+        <DatePicker Grid.Row="3" Margin="3" IsEnabled="{Binding Path=UseEndDate}" SelectedDate="{Binding Path=EndDate}"/>
 
-        <TextBlock Grid.Row="4">Name:</TextBlock>
-        <TextBox Grid.Row="5" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
+        <TextBlock Grid.Row="4" Margin="3">Name:</TextBlock>
+        <TextBox Grid.Row="5" Margin="3" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
 
-        <TextBlock Grid.Row="6">Work hours:</TextBlock>
-        <TextBox Grid.Row="7" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
+        <TextBlock Grid.Row="6" Margin="3">Work hours:</TextBlock>
+        <TextBox Grid.Row="7" Margin="3" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
 
-        <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="8" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button MinWidth="50" Margin="5" Command="{Binding Path=OkCommand}">OK</Button>
             <Button MinWidth="50" Margin="5" Command="{Binding Path=CancelCommand}">Cancel</Button>
         </StackPanel>

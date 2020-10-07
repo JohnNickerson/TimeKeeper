@@ -14,10 +14,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private readonly AddHolidayView _window;
         private RelayCommand _okCommand;
         private DateTime _startDate;
-        private DateTime _endDate;
+        private DateTime? _endDate;
         private string _name;
         private float _workHours;
         private Core.ViewModel _api;
+        private bool _useEndDate;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -41,7 +42,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public void OkExecuted()
         {
-            for (var d = StartDate.Date; d <= EndDate; d = d.AddDays(1))
+            for (var d = StartDate.Date; d <= (EndDate ?? StartDate.Date); d = d.AddDays(1))
             {
                 // Avoid adding two holidays for the same day.
                 if (_api.GetExpectedHours(d, d).TotalHours > 0)
@@ -63,12 +64,25 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 OnPropertyChanged();
             }
         }
-        public DateTime EndDate
+        public DateTime? EndDate
         {
             get => _endDate;
             set
             {
                 _endDate = value;
+                if (_endDate != null) UseEndDate = true;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool UseEndDate
+        {
+            get => _useEndDate;
+            set
+            {
+                if (_useEndDate == value) return;
+                _useEndDate = value;
+                if (!value) EndDate = null;
                 OnPropertyChanged();
             }
         }

@@ -1,15 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 15
-VisualStudioVersion = 15.0.27703.2035
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.30225.117
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimeKeeper", "WpfGui\TimeKeeper.csproj", "{384CEB21-11C7-4166-8ACA-7024952C6FAA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{C76D937B-D84B-4679-BB67-746F25F071A6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLI", "CLI\CLI.csproj", "{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UnitTests1", "UnitTests1\UnitTests1.csproj", "{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -51,18 +49,6 @@ Global
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 		{13CAD5E4-960D-4163-BB4F-C0177A3D9CFD}.Release|x86.ActiveCfg = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Debug|x86.Build.0 = Debug|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|Mixed Platforms.Build.0 = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|x86.ActiveCfg = Release|Any CPU
-		{4FA6A8DF-B347-4F8C-9F34-20CBB10F7329}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

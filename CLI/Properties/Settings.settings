@@ -3,13 +3,13 @@
   <Profiles />
   <Settings>
     <Setting Name="LocalFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">{MyDocs}\Dropbox\Work\time.csv</Value>
+      <Value Profile="(Default)">%OneDrive%\Work\time.csv</Value>
     </Setting>
     <Setting Name="Configured" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="HolidayFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">{Dropbox}\Work\holidays.csv</Value>
+      <Value Profile="(Default)">%OneDrive%\Work\holidays.csv</Value>
     </Setting>
   </Settings>
 </SettingsFile>

@@ -287,7 +287,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday);
                         foreach (var h in holidays.OrderBy(m => m.Date))
                         {
-                            Console.WriteLine($"{h.Date.DayOfWeek}\t\t{h.Title}\t({h.WorkHours})");
+                            Console.WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours})");
                         }
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
