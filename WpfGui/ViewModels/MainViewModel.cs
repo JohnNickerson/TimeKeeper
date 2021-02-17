@@ -49,6 +49,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private DateTime _startTime;
         private DateTime _endTime;
         private bool _billable = true;
+        private bool _workedFromHome = true;
         private string _note;
         private string _client;
         private string _project;
@@ -427,6 +428,17 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_billable == value) return;
                 _billable = value;
                 OnPropertyChanged(nameof(Billable));
+            }
+        }
+
+        public bool WorkedFromHome
+        {
+            get => _workedFromHome;
+            set
+            {
+                if (_workedFromHome == value) return;
+                _workedFromHome = value;
+                OnPropertyChanged(nameof(WorkedFromHome));
             }
         }
 

@@ -42,12 +42,22 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public void OkExecuted()
         {
-            for (var d = StartDate.Date; d <= (EndDate ?? StartDate.Date); d = d.AddDays(1))
+            if (_useEndDate)
             {
-                // Avoid adding two holidays for the same day.
-                if (_api.GetExpectedHours(d, d).TotalHours > 0)
+                for (var d = StartDate.Date; d <= (EndDate ?? StartDate.Date); d = d.AddDays(1))
                 {
-                    _api.AddHoliday(Name, d, WorkHours);
+                    // Avoid adding two holidays for the same day.
+                    if (_api.GetExpectedHours(d, d).TotalHours > 0)
+                    {
+                        _api.AddHoliday(Name, d, WorkHours);
+                    }
+                }
+            }
+            else
+            {
+                if (_api.GetExpectedHours(StartDate.Date, StartDate.Date).TotalHours > 0)
+                {
+                    _api.AddHoliday(Name, StartDate.Date, WorkHours);
                 }
             }
             _window.Close();

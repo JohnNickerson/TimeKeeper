@@ -45,6 +45,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                             Project = tokens[3].Replace("\"", ""),
                             Note = tokens[4].Replace("\"", ""),
                             Billable = tokens[5].ToLower().Equals("true"),
+                            //WorkedFromHome = tokens[6].ToLower.Equals("true"),
                             ID = Guid.NewGuid(),
                             //RevisionGuid = tokens.Length > 6 ? Guid.TryParse(tokens[6], out RevisionGuid) : Guid.NewGuid(),
                             ImportHash = line.CalculateHash(),

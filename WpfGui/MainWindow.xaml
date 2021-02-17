@@ -99,7 +99,11 @@
         <Label Content="Note:" Grid.Column="0" Grid.Row="5" Grid.ColumnSpan="2"></Label>
         <ComboBox IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
 
-        <CheckBox Content="Chargeable"  Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
+        <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+            <CheckBox Content="Chargeable" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
+            <CheckBox Content="Worked From Home" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Visibility="Collapsed" />
+        </StackPanel>
+
         <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
     </Grid>
 </Window>
