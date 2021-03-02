@@ -22,6 +22,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             // Note: WPF closes the application if a single window is created, shown, then closed before any other windows are created.
             // To work around this, we need to create the main window first, before the configuration window is shown.
             var view = new MainWindow();
+
+            if (Settings.Default.UpgradeRequired)
+            {
+                Settings.Default.Upgrade();
+                Settings.Default.UpgradeRequired = false;
+                Settings.Default.Save();
+            }
+
             if (!Settings.Default.Configured || !File.Exists(Environment.ExpandEnvironmentVariables(Settings.Default.TimeLogFileName)))
             {
                 Settings.Default.TimeLogFileName = Environment.ExpandEnvironmentVariables(Settings.Default.TimeLogFileName);

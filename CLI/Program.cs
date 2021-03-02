@@ -53,6 +53,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
 
             // 3. If not configured at this point, ask for configuration first.
+            
+            if (Settings.Default.UpgradeRequired)
+            {
+                Settings.Default.Upgrade();
+                Settings.Default.UpgradeRequired = false;
+                Settings.Default.Save();
+            }
 
             if (!Settings.Default.Configured)
             {
