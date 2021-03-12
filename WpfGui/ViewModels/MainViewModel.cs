@@ -72,7 +72,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             EndNow = true;
 
             var timer1 = new Timer(1000) { Enabled = true };
-            timer1.Elapsed += timer1_Tick;
+            timer1.Elapsed += UpdateEndTimes;
 
             // Set defaults.
             Date = midweek;
@@ -167,8 +167,15 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             RemainingTime.IsDayFinished = false;
         }
 
-        public void UpdateEndTimes()
+        /// <summary>
+        /// Responds to the timer elapsed event.
+        /// </summary>
+        private void UpdateEndTimes(object sender, EventArgs e)
         {
+            if (DateTime.Today != StartTime.Date)
+            {
+                RemainingTime.IsDayFinished = false;
+            }
             if (EndNow.HasValue && EndNow.Value)
             {
                 EndTime = DateTime.Now;
@@ -181,14 +188,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 StartTime = StartTime + new TimeSpan(0, 0, 1);
             }
-        }
-
-        /// <summary>
-        /// Responds to the timer elapsed event.
-        /// </summary>
-        private void timer1_Tick(object sender, EventArgs e)
-        {
-            UpdateEndTimes();
         }
 
         private void ShowCalcExecuted()
