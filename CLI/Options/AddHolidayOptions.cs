@@ -17,5 +17,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [Option("hours", HelpText = "The number of work hours (0 = full day off)", DefaultValue = 0)]
         public float WorkHours { get; set; }
+
+        [Option("wfh", HelpText = "Set to true to indicate that the day was worked from home.", DefaultValue = false)]
+        public bool WorkedFromHome { get; set; }
     }
 }

@@ -9,14 +9,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class ExpectedHoursService : IExpectedHoursService
     {
-        private List<Holiday> _holidays;
+        private Dictionary<DateTime, Holiday> _holidays;
         private readonly IMapper<Holiday> _holidayMapper;
         private readonly Dictionary<DayOfWeek, float> _defaultHours;
 
         public ExpectedHoursService(IMapper<Holiday> holidays, params float[] defaultHours)
         {
             _holidayMapper = holidays;
-            _holidays = _holidayMapper.LoadAll().ToList();
+            Refresh();
             _defaultHours = new Dictionary<DayOfWeek, float>
             {
                 [DayOfWeek.Sunday] = defaultHours[0],
@@ -31,8 +31,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public float GetExpectedHours(DateTime date)
         {
-            var foundHoliday = _holidays.Where(h => h.Date.Date == date.Date).ToList();
-            return foundHoliday.Any() ? foundHoliday.First().WorkHours : _defaultHours[date.DayOfWeek];
+            return _holidays.TryGetValue(date.Date, out var foundHoliday)
+                ? foundHoliday.WorkHours
+                : _defaultHours[date.DayOfWeek];
         }
 
         public float GetExpectedHours(DateTime start, DayOfWeek day)
@@ -54,12 +55,30 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void Refresh()
         {
-            _holidays = _holidayMapper.LoadAll().ToList();
+            _holidays = new Dictionary<DateTime, Holiday>();
+            foreach (var h in _holidayMapper.LoadAll().ToList())
+            {
+                _holidays[h.Date] = h;
+            }
         }
 
-        public void SetExpectedHoursOverride(string name, DateTime date, float workHours)
+        public void SetExpectedHoursOverride(string name, DateTime date, float workHours, bool wfh = false)
         {
-            _holidayMapper.Save(new Holiday { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours });
+            if (_holidays.TryGetValue(date.Date, out _))
+            {
+                _holidays[date.Date] = new Holiday
+                    {Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh};
+                _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
+            }
+            else
+            {
+                _holidayMapper.Save(new Holiday { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh });
+            }
+        }
+
+        public bool WorkedFromHome(DateTime date)
+        {
+            return _holidays.TryGetValue(date.Date, out var foundHoliday) && foundHoliday.WorkedFromHome;
         }
     }
 }

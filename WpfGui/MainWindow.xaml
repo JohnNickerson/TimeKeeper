@@ -101,7 +101,6 @@
 
         <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
             <CheckBox Content="Chargeable" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
-            <CheckBox Content="Worked From Home" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Visibility="Collapsed" />
         </StackPanel>
 
         <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />

@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
 
@@ -7,7 +9,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
     public class SearchOptions : GeneralOptions
     {
-        [Option('f', "from", HelpText ="The date of the earliest records to return.")]
+        [Option('f', "from", HelpText = "The date of the earliest records to return.")]
         public DateTime? MinDate { get; set; }
 
         [Option('t', "to", HelpText = "The date of the latest records to return.")]
@@ -22,30 +24,44 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('d', "desc", HelpText = "A description to search for.")]
         public string Description { get; set; }
 
+        [Option("wfh", HelpText = "True to include only hours flagged as worked from home. Omit to include all hours.", DefaultValue = false)]
+        public bool WorkedFromHome { get; set; }
 
-        public ISearchSpecification<TimeLogEntry> SearchSpecification { get {
-                ISearchSpecification<TimeLogEntry> result = new TrueSpecification<TimeLogEntry>();
-                if (MinDate.HasValue)
-                {
-                    result = result.And(new MinDateSpecification(MinDate.Value));
-                }
-                if (MaxDate.HasValue)
-                {
-                    result = result.And(new MaxDateSpecification(MaxDate.Value));
-                }
-                if (!string.IsNullOrEmpty(Project))
-                {
-                    result = result.And(new ProjectSpecification(Project));
-                }
-                if (!string.IsNullOrEmpty(Client))
-                {
-                    result = result.And(new ClientSpecification(Client));
-                }
-                if (!string.IsNullOrEmpty(Description))
-                {
-                    result = result.And(new DescriptionSpecification(Description));
-                }
-                return result;
-            } }
+
+        public ISearchSpecification<TimeLogEntry> GetSearchSpecification(IExpectedHoursService expectedHoursService)
+        {
+            var result = new List<ISearchSpecification<TimeLogEntry>>();
+            if (MinDate.HasValue)
+            {
+                result.Add(new MinDateSpecification(MinDate.Value));
+            }
+
+            if (MaxDate.HasValue)
+            {
+                result.Add(new MaxDateSpecification(MaxDate.Value));
+            }
+
+            if (!string.IsNullOrEmpty(Project))
+            {
+                result.Add(new ProjectSpecification(Project));
+            }
+
+            if (!string.IsNullOrEmpty(Client))
+            {
+                result.Add(new ClientSpecification(Client));
+            }
+
+            if (!string.IsNullOrEmpty(Description))
+            {
+                result.Add(new DescriptionSpecification(Description));
+            }
+
+            if (WorkedFromHome)
+            {
+                result.Add(new WorkedFromHomeSpecification(WorkedFromHome, expectedHoursService));
+            }
+
+            return new AndSpecification<TimeLogEntry>(result.ToArray());
+        }
     }
 }

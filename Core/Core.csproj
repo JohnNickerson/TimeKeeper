@@ -76,6 +76,7 @@
     <Compile Include="Search\ProjectSpecification.cs" />
     <Compile Include="Search\SpecificationExtensionMethods.cs" />
     <Compile Include="Search\TrueSpecification.cs" />
+    <Compile Include="Search\WorkedFromHomeSpecification.cs" />
     <Compile Include="ViewModel.cs" />
     <Compile Include="Model\WeeklyTimesheet.cs" />
   </ItemGroup>

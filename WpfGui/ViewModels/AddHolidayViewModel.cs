@@ -19,6 +19,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private float _workHours;
         private Core.ViewModel _api;
         private bool _useEndDate;
+        private bool _workedFromHome;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -49,7 +50,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                     // Avoid adding two holidays for the same day.
                     if (_api.GetExpectedHours(d, d).TotalHours > 0)
                     {
-                        _api.AddHoliday(Name, d, WorkHours);
+                        _api.AddHoliday(Name, d, WorkHours, WorkedFromHome);
                     }
                 }
             }
@@ -57,7 +58,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (_api.GetExpectedHours(StartDate.Date, StartDate.Date).TotalHours > 0)
                 {
-                    _api.AddHoliday(Name, StartDate.Date, WorkHours);
+                    _api.AddHoliday(Name, StartDate.Date, WorkHours, WorkedFromHome);
                 }
             }
             _window.Close();
@@ -111,6 +112,17 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             set
             {
                 _workHours = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool WorkedFromHome
+        {
+            get => _workedFromHome;
+            set
+            {
+                if (_workedFromHome == value) return;
+                _workedFromHome = value;
                 OnPropertyChanged();
             }
         }

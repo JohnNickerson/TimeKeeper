@@ -328,9 +328,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public void AddHoliday(string name, DateTime date, float workHours)
+        public void AddHoliday(string name, DateTime date, float workHours, bool wfh)
         {
-            ExpectedHours.SetExpectedHoursOverride(name, date, workHours);
+            ExpectedHours.SetExpectedHoursOverride(name, date, workHours, wfh);
         }
 
         public FlexReport GetFlexReport(DateTime? startDay, DateTime endDay)

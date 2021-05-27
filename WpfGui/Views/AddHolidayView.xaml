@@ -17,6 +17,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Margin="3">Start date:</TextBlock>
@@ -31,7 +32,9 @@
         <TextBlock Grid.Row="6" Margin="3">Work hours:</TextBlock>
         <TextBox Grid.Row="7" Margin="3" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
 
-        <StackPanel Grid.Row="8" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
+        <CheckBox Grid.Row="8" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Content="Worked From Home"/>
+
+        <StackPanel Grid.Row="9" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button MinWidth="50" Margin="5" Command="{Binding Path=OkCommand}">OK</Button>
             <Button MinWidth="50" Margin="5" Command="{Binding Path=CancelCommand}">Cancel</Button>
         </StackPanel>

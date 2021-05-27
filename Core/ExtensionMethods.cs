@@ -35,7 +35,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             return new[]
             {
-                $"{item.Date.Date:yyyy-MM-dd},{item.Title},{item.ID},{item.WorkHours}"
+                $"{item.Date.Date:yyyy-MM-dd},{item.Title},{item.ID},{item.WorkHours},{item.WorkedFromHome}"
             };
         }
 

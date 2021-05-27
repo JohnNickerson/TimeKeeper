@@ -12,6 +12,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
 
         void Refresh();
 
-        void SetExpectedHoursOverride(string name, DateTime date, float workHours);
+        void SetExpectedHoursOverride(string name, DateTime date, float workHours, bool wfh);
+        
+        bool WorkedFromHome(DateTime date);
     }
 }

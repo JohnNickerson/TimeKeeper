@@ -53,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
 
             // 3. If not configured at this point, ask for configuration first.
-            
+
             if (Settings.Default.UpgradeRequired)
             {
                 Settings.Default.Upgrade();
@@ -82,14 +82,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 case "add-holiday":
                     {
-                        var addHolOpts = argsubs as AddHolidayOptions;
                         // Write a new holiday record (or records) to the holidays list.
-                        for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
+                        if (argsubs is AddHolidayOptions addHolOpts)
                         {
-                            // Avoid adding two holidays for the same day.
-                            if (xpec.GetExpectedHours(d) > 0)
+                            for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                             {
-                                holmapper.Save(new Holiday { Title = addHolOpts.Name, Date = d, ID = Guid.NewGuid(), WorkHours = addHolOpts.WorkHours });
+                                xpec.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
                             }
                         }
                     }
@@ -112,7 +110,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
-                            Console.WriteLine("{2}\t{0:yyyy-MM-dd}\t{3}\t{1}", h.Date, h.Title, h.ID.ToString().Substring(0, 8), h.WorkHours);
+                            var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
+                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours}\t{wfhTag}\t{h.Title}");
                         }
                     }
                     break;
@@ -396,7 +395,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var so = (SearchOptions)argsubs;
                         var sv = new SearchView
                         {
-                            Search = so.SearchSpecification,
+                            Search = so.GetSearchSpecification(xpec),
                             Model = vm
                         };
                         sv.Run();
@@ -467,8 +466,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     {
                         // TODO: Check for conflicts.
                         repository.FindAll();
-                        repository.CommitChanges();
-                        // TODO: Report number of changes committed.
+                        var committedCount = repository.CommitChanges();
+                        Console.WriteLine($"{committedCount} change(s) committed.");
                     }
                     break;
                 case "import":

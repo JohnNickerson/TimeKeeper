@@ -8,6 +8,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
         public string Title { get; set; }
         public DateTime Date { get; set; }
         public float WorkHours { get; set; }
+        public bool WorkedFromHome { get; set; }
         public override ModelObject Clone()
         {
             return new Holiday()
@@ -19,7 +20,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
                 LastModified = LastModified,
                 RevisionGuid = RevisionGuid,
                 WorkHours = WorkHours,
-                IsDeleted = IsDeleted
+                IsDeleted = IsDeleted,
+                WorkedFromHome = WorkedFromHome
             };
         }
     }
