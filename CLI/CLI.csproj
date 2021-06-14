@@ -70,6 +70,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Options\AddWfhOptions.cs" />
     <Compile Include="Options\AddHolidayOptions.cs" />
     <Compile Include="Options\CommitOptions.cs" />
     <Compile Include="Options\DeleteHolidayOptions.cs" />

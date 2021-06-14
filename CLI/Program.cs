@@ -92,6 +92,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                     }
                     break;
+                case "add-wfh":
+                {
+                    // Write a new WFH record (or records) to the holidays list.
+                    if (argsubs is AddWfhOptions addWfhOpts)
+                    {
+                        for (var d = addWfhOpts.StartDay.Date;
+                            d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);
+                            d = d.AddDays(1))
+                        {
+                            xpec.SetWfh(d, addWfhOpts.WorkedFromHome);
+                        }
+                    }
+                }
+                    break;
                 case "del-holiday":
                     {
                         var delHolOpts = argsubs as DeleteHolidayOptions;
@@ -121,7 +135,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var flexOptions = (FlexOptions)argsubs;
                         // Don't count this week. The end of last week is "one".
                         var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
-                        var startday = endDay.AddDays(-7 * flexOptions.Weeks);
+                        var startday = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
                         var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
                         alltimes.Refresh();
                         var t = new Table

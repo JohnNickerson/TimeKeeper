@@ -76,6 +76,24 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
+        public void SetWfh(DateTime date, bool wfh = true)
+        {
+            if (_holidays.TryGetValue(date.Date, out var currentHoliday))
+            {
+                _holidays[date.Date] = new Holiday
+                    { Title = currentHoliday.Title, Date = date, ID = Guid.NewGuid(), WorkHours = currentHoliday.WorkHours, WorkedFromHome = wfh };
+                _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
+            }
+            else
+            {
+                var workHours = GetExpectedHours(date);
+                if (workHours > 0)
+                {
+                    _holidayMapper.Save(new Holiday { Title = "WFH", Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh });
+                }
+            }
+        }
+
         public bool WorkedFromHome(DateTime date)
         {
             return _holidays.TryGetValue(date.Date, out var foundHoliday) && foundHoliday.WorkedFromHome;

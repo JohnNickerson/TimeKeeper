@@ -12,6 +12,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [VerbOption("add-holiday", HelpText = "Adds a new holiday to the list")]
         public AddHolidayOptions AddHolidayVerb { get; set; }
 
+        [VerbOption("add-wfh", HelpText = "Mark (or unmark) a day as Work From Home")]
+        public AddWfhOptions AddWfhVerb { get; set; }
+
         [VerbOption("del-holiday", HelpText = "Removes a holiday from the list")]
         public DeleteHolidayOptions DeleteHolidayVerb { get; set; }
 
