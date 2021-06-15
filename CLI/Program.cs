@@ -125,7 +125,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
                             var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
-                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours}\t{wfhTag}\t{h.Title}");
+                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours}\t{wfhTag}\t{h.Title}");
                         }
                     }
                     break;

@@ -56,6 +56,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private RemainingTimeView _remainingTimeView;
         private int? _declinedCommitCount;
         private const int CommitLimit = 15;
+        private string _statusMessage;
+        private Visibility _statusBarVisibility = Visibility.Collapsed;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -212,7 +214,19 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void CommitExecuted()
         {
-            _api.CommitChanges();
+            var commitCount = _api.CommitChanges();
+            if (commitCount == 0)
+            {
+                StatusMessage = "No changes committed!";
+            }
+            else if (commitCount == 1)
+            {
+                StatusMessage = "1 change committed";
+            }
+            else
+            {
+                StatusMessage = $"{commitCount} changes committed";
+            }
         }
 
         private bool CanSave()
@@ -239,6 +253,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             StartTime = EndTime;
             EndNow = true;
             Note = string.Empty;
+            StatusMessage = string.Empty;
             UpdateHistories();
         }
 
@@ -258,10 +273,15 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-            // Calculated properties
+            // Calculated/dependent properties
             if (propertyName == nameof(StartTime) || propertyName == nameof(EndTime))
             {
                 OnPropertyChanged(nameof(Interval));
+            }
+
+            if (propertyName == nameof(StatusMessage))
+            {
+                StatusBarVisibility = string.IsNullOrEmpty(StatusMessage) ? Visibility.Collapsed : Visibility.Visible;
             }
         }
 
@@ -270,17 +290,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var pendingCount = _repository.GetPendingChanges().Count;
             if (pendingCount > CommitLimit && _declinedCommitCount != pendingCount)
             {
-                var response = MessageBox.Show($"{pendingCount} changes are pending. Commit now?", "Commit Changes",
-                    MessageBoxButton.YesNo);
-                if (response == MessageBoxResult.Yes)
-                {
-                    CommitExecuted();
-                    _declinedCommitCount = null;
-                }
-                else
-                {
-                    _declinedCommitCount = pendingCount;
-                }
+                StatusMessage = $"{pendingCount} changes are pending. Consider committing.";
             }
         }
 
@@ -436,6 +446,31 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public List<string> ClientHistory { get; set; }
 
         public List<string> ProjectHistory { get; set; }
+
+        public string StatusMessage
+        {
+            get
+            {
+                return _statusMessage;
+            }
+            set
+            {
+                if (_statusMessage == value) return;
+                _statusMessage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public Visibility StatusBarVisibility
+        {
+            get => _statusBarVisibility;
+            set
+            {
+                if (value == _statusBarVisibility) return;
+                _statusBarVisibility = value;
+                OnPropertyChanged();
+            }
+        }
 
         #endregion
 

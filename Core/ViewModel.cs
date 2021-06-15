@@ -347,9 +347,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return new TimeSpan((long)(ExpectedHours.GetExpectedHours(startDate, endDate) * TimeSpan.TicksPerHour));
         }
 
-        public void CommitChanges()
+        public int CommitChanges()
         {
-            ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
+            return ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
         }
 
         public string GetClientForProject(string project)
