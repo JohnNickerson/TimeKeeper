@@ -58,6 +58,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private const int CommitLimit = 15;
         private string _statusMessage;
         private int _pendingCount;
+        private FileSystemWatcher _fileWatcher;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -248,8 +249,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _api.SaveEntry(new TimeLogEntry
             {
                 Project = Project,
-                StartTime = new DateTime(Date.Year,Date.Month,Date.Day,StartTime.Hour,StartTime.Minute, StartTime.Second),
-                EndTime = new DateTime(Date.Year,Date.Month,Date.Day,EndTime.Hour,EndTime.Minute,EndTime.Second),
+                StartTime = new DateTime(Date.Year, Date.Month, Date.Day, StartTime.Hour, StartTime.Minute, StartTime.Second),
+                EndTime = new DateTime(Date.Year, Date.Month, Date.Day, EndTime.Hour, EndTime.Minute, EndTime.Second),
                 RevisionGuid = Guid.NewGuid(),
                 ID = Guid.NewGuid(),
                 Billable = Billable,
@@ -266,7 +267,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             UpdateHistories();
         }
 
-        private void UpdateHistories()
+        private void UpdateHistories(object sender = null, FileSystemEventArgs e = null)
         {
             ProjectHistory = _api.ProjectHistory;
             ClientHistory = _api.ClientHistory;
@@ -491,9 +492,17 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public bool ShouldCommit => PendingCount >= CommitLimit;
 
-        public string WatchFolder { set {
-            // TODO: Set up a file watcher and trigger reload from disk.
-            } }
+        public string WatchFolder
+        {
+            set
+            {
+                _fileWatcher = new FileSystemWatcher(value, "*.xml");
+                _fileWatcher.NotifyFilter = NotifyFilters.LastWrite;
+                _fileWatcher.Deleted += UpdateHistories;
+                _fileWatcher.Created += UpdateHistories;
+                _fileWatcher.EnableRaisingEvents = true;
+            }
+        }
 
         #endregion
 
