@@ -120,6 +120,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
             vm.Window = view;
             view.DataContext = vm;
+            vm.WatchFolder = timeLogDirectory;
 
             view.ShowDialog();
         }

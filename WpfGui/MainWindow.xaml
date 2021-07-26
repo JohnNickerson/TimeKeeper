@@ -106,9 +106,12 @@
 
         <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
 
-        <StatusBar Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Visibility="{Binding StatusBarVisibility}">
+        <StatusBar Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolVisibilityConverter}}">
             <StatusBarItem>
-                <TextBlock Text="{Binding StatusMessage}"></TextBlock>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding StatusMessage}"/>
+                    <Button Content="Commit" Margin="10,0,0,0" Command="{Binding Path=CommitCommand}" Visibility="{Binding Path=ShouldCommit, Converter={StaticResource BoolVisibilityConverter}}"/>
+                </StackPanel>
             </StatusBarItem>
         </StatusBar>
     </Grid>
