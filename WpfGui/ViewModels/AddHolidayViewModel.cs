@@ -1,6 +1,4 @@
-﻿using AssimilationSoftware.TimeKeeper.Core.DAL;
-using AssimilationSoftware.TimeKeeper.Core.Model;
-using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
+﻿using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using AssimilationSoftware.TimeKeeper.Wpf.Views;
 using System;
 using System.ComponentModel;
@@ -16,8 +14,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private DateTime _startDate;
         private DateTime? _endDate;
         private string _name;
-        private float _workHours;
-        private Core.ViewModel _api;
+        private double _workHours;
+        private readonly Core.ViewModel _api;
         private bool _useEndDate;
         private bool _workedFromHome;
 
@@ -106,7 +104,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 OnPropertyChanged();
             }
         }
-        public float WorkHours
+        public double WorkHours
         {
             get => _workHours;
             set
@@ -123,6 +121,30 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (_workedFromHome == value) return;
                 _workedFromHome = value;
+                if (_workedFromHome)
+                {
+                    if (string.IsNullOrWhiteSpace(Name))
+                    {
+                        Name = "WFH";
+                    }
+
+                    if (WorkHours == 0)
+                    {
+                        WorkHours = _api.GetExpectedHours(StartDate, StartDate).TotalHours;
+                    }
+                }
+                else
+                {
+                    if (Name.Equals("WFH", StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        Name = "";
+                    }
+
+                    if (Math.Abs(WorkHours - _api.GetExpectedHours(StartDate, StartDate).TotalHours) < 0.001)
+                    {
+                        WorkHours = 0;
+                    }
+                }
                 OnPropertyChanged();
             }
         }

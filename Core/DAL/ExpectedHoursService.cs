@@ -29,23 +29,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             };
         }
 
-        public float GetExpectedHours(DateTime date)
+        public double GetExpectedHours(DateTime date)
         {
             return _holidays.TryGetValue(date.Date, out var foundHoliday)
                 ? foundHoliday.WorkHours
                 : _defaultHours[date.DayOfWeek];
         }
 
-        public float GetExpectedHours(DateTime start, DayOfWeek day)
+        public double GetExpectedHours(DateTime start, DayOfWeek day)
         {
             // find the actual date within this week.
             var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
             return GetExpectedHours(today);
         }
 		
-		public float GetExpectedHours(DateTime start, DateTime end)
+		public double GetExpectedHours(DateTime start, DateTime end)
 		{
-			float result = 0;
+			double result = 0;
 			for (var d = start; d <= end; d = d.AddDays(1))
 			{
 				result += GetExpectedHours(d);
@@ -62,7 +62,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        public void SetExpectedHoursOverride(string name, DateTime date, float workHours, bool wfh = false)
+        public void SetExpectedHoursOverride(string name, DateTime date, double workHours, bool wfh)
         {
             if (_holidays.TryGetValue(date.Date, out _))
             {

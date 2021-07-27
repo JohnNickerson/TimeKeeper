@@ -4,15 +4,15 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
 {
     public interface IExpectedHoursService
     {
-        float GetExpectedHours(DateTime date);
+        double GetExpectedHours(DateTime date);
 
-        float GetExpectedHours(DateTime start, DayOfWeek day);
+        double GetExpectedHours(DateTime start, DayOfWeek day);
 
-        float GetExpectedHours(DateTime start, DateTime end);
+        double GetExpectedHours(DateTime start, DateTime end);
 
         void Refresh();
 
-        void SetExpectedHoursOverride(string name, DateTime date, float workHours, bool wfh);
+        void SetExpectedHoursOverride(string name, DateTime date, double workHours, bool wfh);
         
         bool WorkedFromHome(DateTime date);
     }
