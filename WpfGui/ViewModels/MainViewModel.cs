@@ -54,7 +54,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _project;
         private Dispatcher _dispatcher;
         private RemainingTimeView _remainingTimeView;
-        private int? _declinedCommitCount;
         private const int CommitLimit = 15;
         private string _statusMessage;
         private int _pendingCount;
@@ -303,7 +302,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public void CheckForCommit()
         {
             PendingCount = _repository.GetPendingChanges().Count;
-            if (PendingCount > CommitLimit && _declinedCommitCount != PendingCount)
+            if (PendingCount > CommitLimit)
             {
                 StatusMessage = $"{PendingCount} changes are pending";
             }
