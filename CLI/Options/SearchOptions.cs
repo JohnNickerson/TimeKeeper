@@ -7,6 +7,7 @@ using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
+    [Verb("search", HelpText = "Searches the time log.")]
     public class SearchOptions : GeneralOptions
     {
         [Option('f', "from", HelpText = "The date of the earliest records to return.")]
@@ -24,7 +25,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('d', "desc", HelpText = "A description to search for.")]
         public string Description { get; set; }
 
-        [Option("wfh", HelpText = "True to include only hours flagged as worked from home. Omit to include all hours.", DefaultValue = false)]
+        [Option("wfh", HelpText = "True to include only hours flagged as worked from home. Omit to include all hours.", Default = false)]
         public bool WorkedFromHome { get; set; }
 
 

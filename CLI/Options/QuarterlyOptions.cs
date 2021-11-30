@@ -2,6 +2,7 @@
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
+    [Verb("quarterly", HelpText = "Generate a quarterly report")]
     public class QuarterlyOptions : GeneralOptions
     {
         [Option('y', "year", HelpText = "The year to report on.")]

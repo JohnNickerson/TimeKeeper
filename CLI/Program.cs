@@ -22,38 +22,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     {
         static bool _fraction;
 
-        static void Main(string[] args)
+        static int Main(string[] args)
         {
-            var argverb = string.Empty;
-            GeneralOptions argsubs = null;
-            var options = new Verbs();
-            // 1. If asking for help or command parsing fails, show help.
-            if (!Parser.Default.ParseArguments(args, options,
-                (verb, subOptions) =>
-                {
-                    argverb = verb;
-                    argsubs = (GeneralOptions)subOptions;
-                }))
-            {
-                Environment.Exit(Parser.DefaultExitCodeFail);
-            }
-
-            // 2. If initialising, process that command.
-            if (argverb == "init")
-            {
-                var configOptions = argsubs as ConfigureSubOptions;
-                if (configOptions == null || !configOptions.IsValid) Environment.Exit(Parser.DefaultExitCodeFail);
-                Settings.Default.LocalFile = configOptions.FileName;
-                Settings.Default.HolidayFile = configOptions.HolidaysFileName;
-
-                Console.WriteLine();
-                Settings.Default.Configured = true;
-                Settings.Default.Save();
-                return;
-            }
-
-            // 3. If not configured at this point, ask for configuration first.
-
             if (Settings.Default.UpgradeRequired)
             {
                 Settings.Default.Upgrade();
@@ -63,11 +33,32 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (!Settings.Default.Configured)
             {
-                Console.WriteLine("Please use the 'init' command to configure first.");
-                return;
+                return Parser.Default.ParseArguments<ConfigureSubOptions>(args)
+                    .MapResult(Initialise, errs => 1);
             }
 
-            // 4. Read configuration and process command.
+            return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
+                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions>(args)
+                .MapResult(
+                (ConfigureSubOptions opts) => Initialise(opts),
+                (AddHolidayOptions opts) => Process("add-holiday", opts),
+                (AddWfhOptions opts) => Process("add-wfh", opts),
+                (DeleteHolidayOptions opts) => Process("del-holiday", opts),
+                (SearchHolidayOptions opts) => Process("search-holidays", opts),
+                (FlexOptions opts) => Process("flex", opts),
+                (WeeklySubOptions opts) => Process("weekly", opts),
+                (MonthlySubOptions opts) => Process("monthly", opts),
+                (QuarterlyOptions opts) => Process("quarterly", opts),
+                (SearchOptions opts) => Process("search", opts),
+                (YearlySubOptions opts) => Process("yearly", opts),
+                (CommitOptions opts) => Process("commit", opts),
+                (ImportOptions opts) => Process("import", opts),
+                errs => 1);
+        }
+
+        public static int Process(string argverb, GeneralOptions argsubs) 
+        { 
+            // Read configuration and process command.
             var hourstrings = ConfigurationManager.AppSettings["hours"].Split(';', ',');
             var dayhours = new List<float>();
             foreach (var hour in hourstrings)
@@ -101,7 +92,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);
                             d = d.AddDays(1))
                         {
-                            xpec.SetWfh(d, addWfhOpts.WorkedFromHome);
+                            xpec.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
                         }
                     }
                 }
@@ -514,6 +505,18 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Console.WriteLine("Press a key to exit.");
                 Console.ReadKey();
             }
+            return 0;
+        }
+
+        private static int Initialise(ConfigureSubOptions configOptions)
+        {
+            Settings.Default.LocalFile = configOptions.FileName;
+            Settings.Default.HolidayFile = configOptions.HolidaysFileName;
+
+            Console.WriteLine();
+            Settings.Default.Configured = true;
+            Settings.Default.Save();
+            return 0;
         }
 
         /// <summary>

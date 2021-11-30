@@ -5,6 +5,7 @@ using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
+    [Verb("search-holidays", HelpText = "Search the list of holidays")]
     public class SearchHolidayOptions : GeneralOptions
     {
         [Option('n', "name", HelpText = "Partial holiday name to search for.")]
