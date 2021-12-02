@@ -3,6 +3,7 @@ using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
+    [Verb("yearly", HelpText = "Generate a yearly report")]
     public class YearlySubOptions : GeneralOptions
     {
         private int _year;

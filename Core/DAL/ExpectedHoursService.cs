@@ -80,8 +80,16 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
-                _holidays[date.Date] = new Holiday
+                if (!wfh && currentHoliday.WorkHours == _defaultHours[currentHoliday.Date.DayOfWeek])
+                {
+                    // Not a WFH day and setting the default hours - just remove the record.
+                    _holidays.Remove(currentHoliday.Date);
+                }
+                else
+                {
+                    _holidays[date.Date] = new Holiday
                     { Title = currentHoliday.Title, Date = date, ID = Guid.NewGuid(), WorkHours = currentHoliday.WorkHours, WorkedFromHome = wfh };
+                }
                 _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
             }
             else
