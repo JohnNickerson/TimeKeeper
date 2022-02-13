@@ -116,7 +116,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
                             var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
-                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours}\t{wfhTag}\t{h.Title}");
+                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
                         }
                     }
                     break;
@@ -298,7 +298,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday);
                         foreach (var h in holidays.OrderBy(m => m.Date))
                         {
-                            Console.WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours})");
+                            Console.WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours:0.00})");
                         }
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
