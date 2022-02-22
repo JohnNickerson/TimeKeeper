@@ -17,7 +17,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         public string Name { get; set; }
 
         [Option("hours", HelpText = "The number of work hours (0 = full day off)", Default = 0)]
-        public float WorkHours { get; set; }
+        public decimal WorkHours { get; set; }
 
         [Option("wfh", HelpText = "Set to true to indicate that the day was worked from home.", Default = false)]
         public bool WorkedFromHome { get; set; }

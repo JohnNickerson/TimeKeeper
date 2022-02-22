@@ -7,7 +7,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
     {
         public string Title { get; set; }
         public DateTime Date { get; set; }
-        public double WorkHours { get; set; }
+        public decimal WorkHours { get; set; }
         public bool WorkedFromHome { get; set; }
         public override ModelObject Clone()
         {

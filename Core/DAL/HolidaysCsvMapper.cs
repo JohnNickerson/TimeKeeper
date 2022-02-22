@@ -50,7 +50,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                         Date = DateTime.Parse(bits[0]),
                         Title = bits[1],
                         ID = new Guid(bits[2]),
-                        WorkHours = bits.Length >= 4 ? float.Parse(bits[3]) : 0,
+                        WorkHours = bits.Length >= 4 ? decimal.Parse(bits[3]) : 0,
                         WorkedFromHome = bits.Length >= 5 && bool.Parse(bits[4])
                     });
                 }

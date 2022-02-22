@@ -23,25 +23,25 @@
     <Setting Name="WindowWidth" Type="System.Double" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
-    <Setting Name="SunHours" Type="System.Single" Scope="User">
+    <Setting Name="SunHours" Type="System.Decimal" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
-    <Setting Name="MonHours" Type="System.Single" Scope="User">
-      <Value Profile="(Default)">7.5</Value>
+    <Setting Name="MonHours" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">7.6</Value>
     </Setting>
-    <Setting Name="TueHours" Type="System.Single" Scope="User">
-      <Value Profile="(Default)">7.5</Value>
+    <Setting Name="TueHours" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">7.6</Value>
     </Setting>
-    <Setting Name="WedHours" Type="System.Single" Scope="User">
-      <Value Profile="(Default)">7.5</Value>
+    <Setting Name="WedHours" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">7.6</Value>
     </Setting>
-    <Setting Name="ThuHours" Type="System.Single" Scope="User">
-      <Value Profile="(Default)">7.5</Value>
+    <Setting Name="ThuHours" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">7.6</Value>
     </Setting>
-    <Setting Name="FriHours" Type="System.Single" Scope="User">
-      <Value Profile="(Default)">7.5</Value>
+    <Setting Name="FriHours" Type="System.Decimal" Scope="User">
+      <Value Profile="(Default)">7.6</Value>
     </Setting>
-    <Setting Name="SatHours" Type="System.Single" Scope="User">
+    <Setting Name="SatHours" Type="System.Decimal" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
     <Setting Name="UpgradeRequired" Type="System.Boolean" Scope="User">

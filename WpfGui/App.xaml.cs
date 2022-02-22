@@ -53,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var xph = new List<float>
+            var xph = new List<decimal>
             {
                 Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours,
                 Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours,

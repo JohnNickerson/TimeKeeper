@@ -39,7 +39,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             };
         }
 
-        public static TimeSpan HoursToTimeSpan(this float f)
+        public static TimeSpan HoursToTimeSpan(this decimal f)
         {
             var hrs = (int)f;
             var mins = (int)(60 * (f - hrs));

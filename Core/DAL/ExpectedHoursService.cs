@@ -11,13 +11,13 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     {
         private Dictionary<DateTime, Holiday> _holidays;
         private readonly IMapper<Holiday> _holidayMapper;
-        private readonly Dictionary<DayOfWeek, float> _defaultHours;
+        private readonly Dictionary<DayOfWeek, decimal> _defaultHours;
 
-        public ExpectedHoursService(IMapper<Holiday> holidays, params float[] defaultHours)
+        public ExpectedHoursService(IMapper<Holiday> holidays, params decimal[] defaultHours)
         {
             _holidayMapper = holidays;
             Refresh();
-            _defaultHours = new Dictionary<DayOfWeek, float>
+            _defaultHours = new Dictionary<DayOfWeek, decimal>
             {
                 [DayOfWeek.Sunday] = defaultHours[0],
                 [DayOfWeek.Monday] = defaultHours[1],
@@ -29,23 +29,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             };
         }
 
-        public double GetExpectedHours(DateTime date)
+        public decimal GetExpectedHours(DateTime date)
         {
             return _holidays.TryGetValue(date.Date, out var foundHoliday)
                 ? foundHoliday.WorkHours
                 : _defaultHours[date.DayOfWeek];
         }
 
-        public double GetExpectedHours(DateTime start, DayOfWeek day)
+        public decimal GetExpectedHours(DateTime start, DayOfWeek day)
         {
             // find the actual date within this week.
             var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
             return GetExpectedHours(today);
         }
 		
-		public double GetExpectedHours(DateTime start, DateTime end)
+		public decimal GetExpectedHours(DateTime start, DateTime end)
 		{
-			double result = 0;
+			decimal result = 0;
 			for (var d = start; d <= end; d = d.AddDays(1))
 			{
 				result += GetExpectedHours(d);
@@ -62,7 +62,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        public void SetExpectedHoursOverride(string name, DateTime date, double workHours, bool wfh)
+        public void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh)
         {
             if (_holidays.TryGetValue(date.Date, out _))
             {

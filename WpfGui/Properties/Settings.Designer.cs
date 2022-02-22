@@ -110,9 +110,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
-        public float SunHours {
+        public decimal SunHours {
             get {
-                return ((float)(this["SunHours"]));
+                return ((decimal)(this["SunHours"]));
             }
             set {
                 this["SunHours"] = value;
@@ -121,10 +121,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
-        public float MonHours {
+        [global::System.Configuration.DefaultSettingValueAttribute("7.6")]
+        public decimal MonHours {
             get {
-                return ((float)(this["MonHours"]));
+                return ((decimal)(this["MonHours"]));
             }
             set {
                 this["MonHours"] = value;
@@ -133,10 +133,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
-        public float TueHours {
+        [global::System.Configuration.DefaultSettingValueAttribute("7.6")]
+        public decimal TueHours {
             get {
-                return ((float)(this["TueHours"]));
+                return ((decimal)(this["TueHours"]));
             }
             set {
                 this["TueHours"] = value;
@@ -145,10 +145,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
-        public float WedHours {
+        [global::System.Configuration.DefaultSettingValueAttribute("7.6")]
+        public decimal WedHours {
             get {
-                return ((float)(this["WedHours"]));
+                return ((decimal)(this["WedHours"]));
             }
             set {
                 this["WedHours"] = value;
@@ -157,10 +157,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
-        public float ThuHours {
+        [global::System.Configuration.DefaultSettingValueAttribute("7.6")]
+        public decimal ThuHours {
             get {
-                return ((float)(this["ThuHours"]));
+                return ((decimal)(this["ThuHours"]));
             }
             set {
                 this["ThuHours"] = value;
@@ -169,10 +169,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("7.5")]
-        public float FriHours {
+        [global::System.Configuration.DefaultSettingValueAttribute("7.6")]
+        public decimal FriHours {
             get {
-                return ((float)(this["FriHours"]));
+                return ((decimal)(this["FriHours"]));
             }
             set {
                 this["FriHours"] = value;
@@ -182,9 +182,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
-        public float SatHours {
+        public decimal SatHours {
             get {
-                return ((float)(this["SatHours"]));
+                return ((decimal)(this["SatHours"]));
             }
             set {
                 this["SatHours"] = value;

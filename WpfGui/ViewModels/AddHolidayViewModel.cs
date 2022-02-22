@@ -14,10 +14,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private DateTime _startDate;
         private DateTime? _endDate;
         private string _name;
-        private double _workHours;
+        private decimal _workHours;
         private readonly Core.ViewModel _api;
         private bool _useEndDate;
         private bool _workedFromHome;
+        private const string _defaultHolidayName = "Personal Leave";
+        private const string _defaultWfhName = "WFH";
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -27,6 +29,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _api = api;
             _startDate = DateTime.Today;
             _endDate = DateTime.Today;
+            _name = _defaultHolidayName;
         }
 
         private void OnPropertyChanged([CallerMemberName] string propertyName = null)
@@ -104,7 +107,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 OnPropertyChanged();
             }
         }
-        public double WorkHours
+        public decimal WorkHours
         {
             get => _workHours;
             set
@@ -123,24 +126,24 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 _workedFromHome = value;
                 if (_workedFromHome)
                 {
-                    if (string.IsNullOrWhiteSpace(Name))
+                    if (string.IsNullOrWhiteSpace(Name) || Name.Equals(_defaultHolidayName, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        Name = "WFH";
+                        Name = _defaultWfhName;
                     }
 
                     if (WorkHours == 0)
                     {
-                        WorkHours = _api.GetExpectedHours(StartDate, StartDate).TotalHours;
+                        WorkHours = (decimal)_api.GetExpectedHours(StartDate, StartDate).TotalHours;
                     }
                 }
                 else
                 {
-                    if (Name.Equals("WFH", StringComparison.CurrentCultureIgnoreCase))
+                    if (Name.Equals(_defaultWfhName, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        Name = "";
+                        Name = _defaultHolidayName;
                     }
 
-                    if (Math.Abs(WorkHours - _api.GetExpectedHours(StartDate, StartDate).TotalHours) < 0.001)
+                    if (Math.Abs(WorkHours - ((decimal)_api.GetExpectedHours(StartDate, StartDate).TotalHours)) < 0.001M)
                     {
                         WorkHours = 0;
                     }

@@ -15,6 +15,7 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
+using static System.Console;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -60,10 +61,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         { 
             // Read configuration and process command.
             var hourstrings = ConfigurationManager.AppSettings["hours"].Split(';', ',');
-            var dayhours = new List<float>();
+            var dayhours = new List<decimal>();
             foreach (var hour in hourstrings)
             {
-                dayhours.Add(float.Parse(hour));
+                dayhours.Add(decimal.Parse(hour));
             }
             var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
             var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
@@ -116,7 +117,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (var h in results.OrderBy(m => m.Date))
                         {
                             var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
-                            Console.WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
+                            WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
                         }
                     }
                     break;
@@ -155,7 +156,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         t.Rows.Add(new Row());
                         t.Rows.Add(new Row("Total", string.Empty, flexTime.TotalFlexTime.FormatLongTime(_fraction)));
 
-                        Console.WriteLine(t.ToDisplayString());
+                        WriteLine(t.ToDisplayString());
                         #endregion
                     }
                     break;
@@ -171,7 +172,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         }
                         catch (Exception)
                         {
-                            Console.WriteLine("Parse error: can't go back {0} weeks.", weeklyOptions.WeeksAgo);
+                            WriteLine("Parse error: can't go back {0} weeks.", weeklyOptions.WeeksAgo);
                         }
                         _fraction = weeklyOptions.Decimal;
 
@@ -198,8 +199,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // Print the results.
                         if (targetday != DateTime.Today)
                         {
-                            Console.WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
-                            Console.WriteLine();
+                            WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
+                            WriteLine();
                         }
 
 
@@ -292,13 +293,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         tab.Rows.Add(remainrow);
                         tab.MaxWidth = Console.WindowWidth - 2;
 
-                        Console.WriteLine(tab.ToDisplayString());
+                        WriteLine(tab.ToDisplayString());
 
                         // Write any holiday names that occur in this week.
                         var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday);
                         foreach (var h in holidays.OrderBy(m => m.Date))
                         {
-                            Console.WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours:0.00})");
+                            WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours:0.00})");
                         }
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
@@ -307,7 +308,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                             {
                                 // Last time + time remaining + flex time debt (if applicable).
-                                Console.WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
+                                WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
                             }
                         }
                         #endregion
@@ -372,11 +373,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             }
                             totalrow.Data.Add(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             tab.Rows.Add(totalrow);
-                            Console.WriteLine(tab.ToDisplayString());
+                            WriteLine(tab.ToDisplayString());
                         }
                         else
                         {
-                            Console.WriteLine("No data to summarise.");
+                            WriteLine("No data to summarise.");
                         }
                         #endregion
                     }
@@ -458,11 +459,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             }
                             totalrow.Data.Add(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
                             tab.Rows.Add(totalrow);
-                            Console.WriteLine(tab.ToDisplayString());
+                            WriteLine(tab.ToDisplayString());
                         }
                         else
                         {
-                            Console.WriteLine("No data to summarise.");
+                            WriteLine("No data to summarise.");
                         }
                         #endregion
                     }
@@ -472,7 +473,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         // TODO: Check for conflicts.
                         repository.FindAll();
                         var committedCount = repository.CommitChanges();
-                        Console.WriteLine($"{committedCount} change(s) committed.");
+                        WriteLine($"{committedCount} change(s) committed.");
                     }
                     break;
                 case "import":
@@ -488,12 +489,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             }
 
                             repository.SaveChanges();
-                            Console.WriteLine($"{i} record(s) imported.");
+                            WriteLine($"{i} record(s) imported.");
                         }
                         catch (Exception ex)
                         {
-                            Console.WriteLine("Error while importing:");
-                            Console.WriteLine(ex.Message);
+                            WriteLine("Error while importing:");
+                            WriteLine(ex.Message);
                         }
 
                         break;
@@ -502,7 +503,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (argsubs.PauseAtEnd)
             {
-                Console.WriteLine("Press a key to exit.");
+                WriteLine("Press a key to exit.");
                 Console.ReadKey();
             }
             return 0;
@@ -513,7 +514,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             Settings.Default.LocalFile = configOptions.FileName;
             Settings.Default.HolidayFile = configOptions.HolidaysFileName;
 
-            Console.WriteLine();
+            WriteLine();
             Settings.Default.Configured = true;
             Settings.Default.Save();
             return 0;

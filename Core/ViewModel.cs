@@ -245,7 +245,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public TimeSpan GetRemainingTime(DayOfWeek day)
         {
             // Expected working time per day minus time worked.
-            return TimeSpan.FromHours(ExpectedHours.GetExpectedHours(Date, day)) - GetTotal(day);
+            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day)) - GetTotal(day);
         }
 
         /// <summary>
@@ -328,7 +328,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public void AddHoliday(string name, DateTime date, double workHours, bool wfh)
+        public void AddHoliday(string name, DateTime date, decimal workHours, bool wfh)
         {
             ExpectedHours.SetExpectedHoursOverride(name, date, workHours, wfh);
         }

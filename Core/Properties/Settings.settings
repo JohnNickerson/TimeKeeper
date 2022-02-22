@@ -3,7 +3,7 @@
   <Profiles />
   <Settings>
     <Setting Name="StartDate" Type="System.DateTime" Scope="User">
-      <Value Profile="(Default)">2021-01-01</Value>
+      <Value Profile="(Default)">2022-02-07</Value>
     </Setting>
   </Settings>
 </SettingsFile>

@@ -112,7 +112,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
 
             // Apply configuration.
-            var hours = new List<float> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
+            var hours = new List<decimal> { Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours, Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours, Settings.Default.SatHours };
             var xph = new ExpectedHoursService(new HolidaysCsvMapper(Settings.Default.HolidaysFile), hours.ToArray());
 
             _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.TimeLogFileName), Path.GetDirectoryName(Settings.Default.TimeLogFileName)), DateTime.Now, xph);
