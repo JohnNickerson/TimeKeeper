@@ -14,27 +14,27 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="*" />
+		</Grid.ColumnDefinitions>
 
-        <TextBlock Grid.Row="0" Margin="3">Start date:</TextBlock>
-        <DatePicker Grid.Row="1" Margin="3" SelectedDate="{Binding Path=StartDate}"/>
+        <TextBlock Grid.Row="0" Grid.Column="0" Margin="3">Start date:</TextBlock>
+        <DatePicker Grid.Row="0" Grid.Column="1" Margin="3" SelectedDate="{Binding Path=StartDate}"/>
 
-        <CheckBox Grid.Row="2" Margin="3" IsChecked="{Binding Path=UseEndDate}">End date (optional):</CheckBox>
-        <DatePicker Grid.Row="3" Margin="3" IsEnabled="{Binding Path=UseEndDate}" SelectedDate="{Binding Path=EndDate}"/>
+        <CheckBox Grid.Row="1" Grid.Column="0" Margin="3" IsChecked="{Binding Path=UseEndDate}">End date (optional):</CheckBox>
+        <DatePicker Grid.Row="1" Grid.Column="1" Margin="3" IsEnabled="{Binding Path=UseEndDate}" SelectedDate="{Binding Path=EndDate}"/>
 
-        <TextBlock Grid.Row="4" Margin="3">Name:</TextBlock>
-        <TextBox Grid.Row="5" Margin="3" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
+        <TextBlock Grid.Row="2" Grid.Column="0" Margin="3">Name:</TextBlock>
+        <TextBox Grid.Row="2" Grid.Column="1" Margin="3" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
 
-        <TextBlock Grid.Row="6" Margin="3">Work hours:</TextBlock>
-        <TextBox Grid.Row="7" Margin="3" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
+        <TextBlock Grid.Row="3" Grid.Column="0" Margin="3">Work hours:</TextBlock>
+        <TextBox Grid.Row="3" Grid.Column="1" Margin="3" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
 
-        <CheckBox Grid.Row="8" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Content="Worked From Home"/>
+        <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Content="Worked From Home"/>
 
-        <StackPanel Grid.Row="9" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button MinWidth="50" Margin="5" Command="{Binding Path=OkCommand}">OK</Button>
             <Button MinWidth="50" Margin="5" Command="{Binding Path=CancelCommand}">Cancel</Button>
         </StackPanel>

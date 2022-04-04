@@ -1,0 +1,28 @@
+﻿<Window x:Class="AssimilationSoftware.TimeKeeper.Wpf.Views.OvertimeView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Views"
+        mc:Ignorable="d"
+        Title="OvertimeView" SizeToContent="WidthAndHeight" MinHeight="50" MinWidth="250">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Margin="3">Today's overtime goal (minutes):</TextBlock>
+        <TextBox Grid.Row="0" Grid.Column="1" Margin="3" Text="{Binding Path=OvertimeMinutes, FallbackValue=0}"/>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button MinWidth="50" Margin="5" Command="{Binding Path=OkCommand}">OK</Button>
+            <Button MinWidth="50" Margin="5" Command="{Binding Path=CancelCommand}">Cancel</Button>
+        </StackPanel>
+
+    </Grid>
+</Window>

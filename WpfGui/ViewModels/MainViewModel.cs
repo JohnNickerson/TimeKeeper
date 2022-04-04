@@ -43,6 +43,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _commitCommand;
         private RelayCommand _searchProjectsCommand;
         private RelayCommand _addHolidayCommand;
+        private ICommand _setOvertimeCommand;
         private bool? _endNow;
         private bool? _isPaused;
         private DateTime _currentDate;
@@ -194,6 +195,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void ShowCalcExecuted()
         {
             var calc = new TimeCalculatorWindow();
+            var calcVm = new TimeCalculatorViewModel();
+            calc.DataContext = calcVm;
             calc.Show();
         }
 
@@ -340,6 +343,14 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var holidayVm = new AddHolidayViewModel(holidayWindow, _api);
             holidayWindow.DataContext = holidayVm;
             holidayWindow.ShowDialog();
+        }
+
+        private void SetOvertimeExecuted()
+        {
+            var overtimeWindow = new OvertimeView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
+            var overtimeVm = new OvertimeViewModel(overtimeWindow, RemainingTime);
+            overtimeWindow.DataContext = overtimeVm;
+            overtimeWindow.ShowDialog();
         }
         #endregion
 
@@ -530,6 +541,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public ICommand SearchProjectsCommand => _searchProjectsCommand ?? (_searchProjectsCommand = new RelayCommand(SearchProjectsExecuted));
 
         public ICommand AddHolidayCommand => _addHolidayCommand ?? (_addHolidayCommand = new RelayCommand(AddHolidayExecuted));
+
+        public ICommand SetOvertimeCommand => _setOvertimeCommand ?? (_setOvertimeCommand = new RelayCommand(SetOvertimeExecuted));
 
         #endregion
     }

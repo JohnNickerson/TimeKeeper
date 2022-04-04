@@ -35,35 +35,35 @@
         <Label Grid.Column="5">Minute</Label>
         <Label Grid.Column="6">Second</Label>
 
-        <Button Grid.Row="1" Margin="1" Click="NowButton_Click" Name="NowButton">Now</Button>
-        <TextBox Name="YearBox" Grid.Column="1" Grid.Row="1"></TextBox>
-        <TextBox Name="MonthBox" Grid.Column="2" Grid.Row="1"></TextBox>
-        <TextBox Name="DayBox" Grid.Column="3" Grid.Row="1"></TextBox>
-        <TextBox Name="HourBox" Grid.Column="4" Grid.Row="1"></TextBox>
-        <TextBox Name="MinuteBox" Grid.Column="5" Grid.Row="1"></TextBox>
-        <TextBox Name="SecondBox" Grid.Column="6" Grid.Row="1"></TextBox>
-        <Button Grid.Row="1" Grid.Column="7" Margin="1" Name="PushDate" Click="PushDate_Click">Push Date</Button>
+        <Button Grid.Row="1" Margin="1" Command="{Binding NowCommand}">Now</Button>
+        <TextBox Name="YearBox" Grid.Column="1" Grid.Row="1" Text="{Binding DateYear}"/>
+        <TextBox Name="MonthBox" Grid.Column="2" Grid.Row="1" Text="{Binding DateMonth}"/>
+        <TextBox Name="DayBox" Grid.Column="3" Grid.Row="1" Text="{Binding DateDay}"/>
+        <TextBox Name="HourBox" Grid.Column="4" Grid.Row="1" Text="{Binding DateHour}"/>
+        <TextBox Name="MinuteBox" Grid.Column="5" Grid.Row="1" Text="{Binding DateMinute}"/>
+        <TextBox Name="SecondBox" Grid.Column="6" Grid.Row="1" Text="{Binding DateSecond}"/>
+        <Button Grid.Row="1" Grid.Column="7" Margin="1" Name="PushDate" Command="{Binding PushDateCommand}">Push Date</Button>
 
-        <TextBox Name="TimeDayBox" Grid.Column="3" Grid.Row="2"></TextBox>
-        <TextBox Name="TimeHourBox" Grid.Column="4" Grid.Row="2"></TextBox>
-        <TextBox Name="TimeMinuteBox" Grid.Column="5" Grid.Row="2"></TextBox>
-        <TextBox Name="TimeSecondBox" Grid.Column="6" Grid.Row="2"></TextBox>
-        <Button Grid.Row="2" Grid.Column="7" Margin="1" Name="PushTime" Click="PushTime_Click">TimeSpan</Button>
-        
-        <TextBox Name="ScalarBox" Grid.Column="6" Grid.Row="3" />
-        <Button Name="PushScalar" Grid.Column="7" Grid.Row="3" Click="PushScalar_Click">Scalar</Button>
+        <TextBox Name="TimeDayBox" Grid.Column="3" Grid.Row="2" Text="{Binding TimeDays}"/>
+        <TextBox Name="TimeHourBox" Grid.Column="4" Grid.Row="2" Text="{Binding TimeHours}"/>
+        <TextBox Name="TimeMinuteBox" Grid.Column="5" Grid.Row="2" Text="{Binding TimeMinutes}"/>
+        <TextBox Name="TimeSecondBox" Grid.Column="6" Grid.Row="2" Text="{Binding TimeSeconds}"/>
+        <Button Grid.Row="2" Grid.Column="7" Margin="1" Name="PushTime" Command="{Binding PushTimeCommand}">TimeSpan</Button>
 
-        <Button Grid.Column="1" Grid.Row="4" Margin="5" Name="AddButton" Click="AddButton_Click">+</Button>
-        <Button Grid.Column="2" Grid.Row="4" Margin="5" Name="SubtractButton" Click="SubtractButton_Click">-</Button>
-        <Button Grid.Column="3" Grid.Row="4" Margin="5" Name="MultiplyButton" Click="MultiplyButton_Click">*</Button>
-        <Button Grid.Column="4" Grid.Row="4" Margin="5" Name="DivideButton" Click="DivideButton_Click">/</Button>
-        <Button Grid.Column="5" Grid.Row="4" Margin="5" Name="NegateButton" Click="NegateButton_OnClick" Content="+/-" />
-        <Button Grid.Column="6" Grid.Row="4" Margin="5" Name="PopButton" Click="PopButton_Click">Pop</Button>
+        <TextBox Name="ScalarBox" Grid.Column="6" Grid.Row="3" Text="{Binding Scalar}"/>
+        <Button Name="PushScalar" Grid.Column="7" Grid.Row="3" Command="{Binding PushScalarCommand}">Scalar</Button>
+
+        <Button Grid.Column="1" Grid.Row="4" Margin="5" Name="AddButton" Command="{Binding AddCommand}">+</Button>
+        <Button Grid.Column="2" Grid.Row="4" Margin="5" Name="SubtractButton" Command="{Binding SubtractCommand}">-</Button>
+        <Button Grid.Column="3" Grid.Row="4" Margin="5" Name="MultiplyButton" Command="{Binding MultiplyCommand}">*</Button>
+        <Button Grid.Column="4" Grid.Row="4" Margin="5" Name="DivideButton" Command="{Binding DivideCommand}">/</Button>
+        <Button Grid.Column="5" Grid.Row="4" Margin="5" Name="NegateButton" Command="{Binding NegateCommand}" Content="+/-" />
+        <Button Grid.Column="6" Grid.Row="4" Margin="5" Name="PopButton" Command="{Binding PopCommand}">Pop</Button>
 
         <Label Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Center">Answer</Label>
-        <TextBox Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="6" Name="AnswerBox"></TextBox>
+        <TextBox Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="6" Name="AnswerBox" Text="{Binding AnswerText}"></TextBox>
 
         <Label Grid.Row="6" HorizontalAlignment="Center">Stack</Label>
-        <ListBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="6" Name="StackBox" Margin="3"></ListBox>
+        <ListBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="6" Name="StackBox" Margin="3" ItemsSource="{Binding DataStack}"></ListBox>
     </Grid>
 </Window>

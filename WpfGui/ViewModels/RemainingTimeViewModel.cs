@@ -45,7 +45,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             OnPropertyChanged(nameof(WeeklyTimeRemaining));
             OnPropertyChanged(nameof(DailyTimeRemaining));
             OnPropertyChanged(nameof(CalculatedFinishTime));
-            if (Math.Abs(DailyTimeRemaining.TotalSeconds) < 1)
+            if (Math.Abs(DailyTimeRemaining.TotalSeconds + (double)DailyOvertimeSeconds) < 1)
             {
                 EndOfDay?.Invoke(this, new EventArgs());
                 IsDayFinished = true;
@@ -59,9 +59,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (_isDayFinished == value) return;
                 _isDayFinished = value;
+                if (_isDayFinished) DailyOvertimeSeconds = 0;
                 OnPropertyChanged();
             }
         }
+
+        public decimal DailyOvertimeSeconds { get; set; }
 
         public void FullRefresh(object sender, ElapsedEventArgs args)
         {

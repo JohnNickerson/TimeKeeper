@@ -60,6 +60,7 @@
                 <MenuItem Header="Copy _Tags to clipboard" Command="{Binding CopyTagsCommand}" InputGestureText="Ctrl+T" />
                 <MenuItem Header="Search Projects" Command="{Binding Path=SearchProjectsCommand}" />
                 <MenuItem Header="Add Holiday" Command="{Binding Path=AddHolidayCommand}"/>
+                <MenuItem Header="Overtime" Command="{Binding Path=SetOvertimeCommand}" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Remaining time summary" Command="{Binding RemainingTimeCommand}" />
