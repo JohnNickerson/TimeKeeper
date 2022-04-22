@@ -189,7 +189,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             var hours = Math.DivRem(changetime, 100, out minutes);
                             alltimes.SetTodayEndTime(hours, minutes);
                         }
-                        if (weeklyOptions.FlexOvertime != null)
+                        if (weeklyOptions.FlexOvertime)
                         {
                             alltimes.DistributeOvertime();
                         }
@@ -250,7 +250,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         foreach (var project in alltimes.Projects)
                         {
                             var row = new Row();
-                            if (alltimes.GetTotal(project).Ticks > 0 || project.Equals(weeklyOptions.FlexOvertime))
+                            if (alltimes.GetTotal(project).Ticks > 0)
                             {
                                 row.Data.Add(project);
                                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
