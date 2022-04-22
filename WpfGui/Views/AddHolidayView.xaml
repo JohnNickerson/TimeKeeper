@@ -20,16 +20,16 @@
 			<ColumnDefinition Width="*" />
 		</Grid.ColumnDefinitions>
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Margin="3">Start date:</TextBlock>
+        <TextBlock Grid.Row="0" Grid.Column="0" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Right">Start date:</TextBlock>
         <DatePicker Grid.Row="0" Grid.Column="1" Margin="3" SelectedDate="{Binding Path=StartDate}"/>
 
-        <CheckBox Grid.Row="1" Grid.Column="0" Margin="3" IsChecked="{Binding Path=UseEndDate}">End date (optional):</CheckBox>
+        <CheckBox Grid.Row="1" Grid.Column="0" Margin="3" IsChecked="{Binding Path=UseEndDate}" VerticalAlignment="Center" HorizontalAlignment="Right">End date (optional):</CheckBox>
         <DatePicker Grid.Row="1" Grid.Column="1" Margin="3" IsEnabled="{Binding Path=UseEndDate}" SelectedDate="{Binding Path=EndDate}"/>
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Margin="3">Name:</TextBlock>
+        <TextBlock Grid.Row="2" Grid.Column="0" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Right">Name:</TextBlock>
         <TextBox Grid.Row="2" Grid.Column="1" Margin="3" Text="{Binding Path=Name, FallbackValue='Personal leave'}"/>
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Margin="3">Work hours:</TextBlock>
+        <TextBlock Grid.Row="3" Grid.Column="0" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Right" >Work hours:</TextBlock>
         <TextBox Grid.Row="3" Grid.Column="1" Margin="3" Text="{Binding Path=WorkHours, FallbackValue=0}"/>
 
         <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="3" IsChecked="{Binding Path=WorkedFromHome}" Content="Worked From Home"/>

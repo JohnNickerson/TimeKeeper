@@ -186,7 +186,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public void DivideExecuted()
         {
-            if (DataStack[0] is TimeSpan a && DataStack[1] is decimal b)
+            if (DataStack[0] is TimeSpan g && DataStack[1] is TimeSpan h)
+            {
+                DataStack[0] = ((decimal)g.Ticks) / ((decimal)h.Ticks);
+                DataStack.RemoveAt(1);
+            }
+            else if (DataStack[0] is TimeSpan a && DataStack[1] is decimal b)
             {
                 DataStack[0] = (new TimeSpan((long)(((TimeSpan)a).Ticks / (Decimal)b)));
                 DataStack.RemoveAt(1);
@@ -213,11 +218,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             if (v1 is TimeSpan)
             {
-                return v2 is TimeSpan || (v2 is decimal n0 && n0 != 0);
+                return (v2 is TimeSpan v2ts && v2ts.Ticks != 0) || (v2 is decimal n0 && n0 != 0);
             }
-            else if (v1 is decimal)
+            else if (v1 is decimal v1d)
             {
-                return v2 is TimeSpan || (v2 is decimal n0 && n0 != 0);
+                return (v2 is TimeSpan && v1d != 0) || (v2 is decimal n0 && n0 != 0);
             }
             return false;
         }

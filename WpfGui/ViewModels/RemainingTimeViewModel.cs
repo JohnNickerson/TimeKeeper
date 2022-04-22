@@ -66,6 +66,16 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public decimal DailyOvertimeSeconds { get; set; }
 
+        public decimal OvertimeMinutes
+        {
+            get => DailyOvertimeSeconds / 60;
+            set
+            {
+                DailyOvertimeSeconds = value * 60;
+                OnPropertyChanged();
+            }
+        }
+
         public void FullRefresh(object sender, ElapsedEventArgs args)
         {
             _api.Refresh();

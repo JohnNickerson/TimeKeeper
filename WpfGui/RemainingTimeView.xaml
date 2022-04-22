@@ -24,6 +24,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.Resources>
             <Style TargetType="TextBlock">
@@ -40,7 +41,10 @@
         <TextBlock Grid.Row="2" Grid.Column="0" Text="Finish Time Today:"/>
         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CalculatedFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
 
-        <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Target Overtime Minutes:"/>
+        <TextBox Margin="3" Grid.Row="3" Grid.Column="1" Text="{Binding OvertimeMinutes}"/>
+
+        <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
             <Button Content="OK" MinWidth="80" Margin="3" Command="{Binding CloseCommand}" Name="OkButton"/>
         </Border>
     </Grid>
