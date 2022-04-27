@@ -278,17 +278,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var remain = alltimes.GetRemainingTime();
                         var remainrow = new Row();
                         remainrow.Data.Add("Remaining");
+                        var expectedRow = new Row();
+                        expectedRow.Data.Add("Expected");
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             if (IsWeekend(day))
                             {
                                 remainrow.Data.Add("-");
+                                expectedRow.Data.Add("-");
                             }
                             else
                             {
                                 remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
+                                expectedRow.Data.Add(alltimes.GetExpectedHours(day).FormatLongTime(_fraction));
                             }
                         }
+                        expectedRow.Data.Add(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction));
+                        tab.Rows.Add(expectedRow);
                         remainrow.Data.Add(remain.FormatLongTime(_fraction));
                         tab.Rows.Add(remainrow);
                         tab.MaxWidth = Console.WindowWidth - 2;
@@ -296,10 +302,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         WriteLine(tab.ToDisplayString());
 
                         // Write any holiday names that occur in this week.
-                        var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday);
-                        foreach (var h in holidays.OrderBy(m => m.Date))
+                        var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
+                        foreach (var h in holidays)
                         {
-                            WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}\t({h.WorkHours:0.00})");
+                            WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}");
                         }
 
                         if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)

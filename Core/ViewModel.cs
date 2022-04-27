@@ -248,6 +248,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day)) - GetTotal(day);
         }
 
+        public TimeSpan GetExpectedHours(DayOfWeek day)
+        {
+            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day));
+        }
+
         /// <summary>
         /// Gets the end time for a given day of the week.
         /// </summary>
