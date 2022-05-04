@@ -110,7 +110,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (DataStack[1] is DateTime dt1)
                 {
-                    DataStack[0] = dt0 - dt1;
+                    DataStack[0] = dt1 - dt0;
                     DataStack.RemoveAt(1);
                 }
                 else if (DataStack[1] is TimeSpan ts1)
@@ -128,13 +128,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
                 else if (DataStack[1] is TimeSpan ts1)
                 {
-                    DataStack[0] = ts0 - ts1;
+                    DataStack[0] = ts1 - ts0;
                     DataStack.RemoveAt(1);
                 }
             }
             else if (DataStack[0] is Decimal first && DataStack[1] is Decimal second)
             {
-                DataStack[0] = (first - second);
+                DataStack[0] = (second - first);
                 DataStack.RemoveAt(1);
             }
             RaiseStackChanged();
@@ -188,7 +188,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             if (DataStack[0] is TimeSpan g && DataStack[1] is TimeSpan h)
             {
-                DataStack[0] = ((decimal)g.Ticks) / ((decimal)h.Ticks);
+                DataStack[0] = ((decimal)h.Ticks) / ((decimal)g.Ticks);
                 DataStack.RemoveAt(1);
             }
             else if (DataStack[0] is TimeSpan a && DataStack[1] is decimal b)
@@ -203,7 +203,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
             else if (DataStack[0] is decimal e && DataStack[1] is decimal f)
             {
-                DataStack[0] = ((Decimal)e / (Decimal)f);
+                DataStack[0] = ((Decimal)f / (Decimal)e);
                 DataStack.RemoveAt(1);
             }
             RaiseStackChanged();

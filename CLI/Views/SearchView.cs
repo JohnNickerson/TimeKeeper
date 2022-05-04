@@ -57,6 +57,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                     FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks)))
                 }
             });
+            display.MaxWidth = Console.WindowWidth - 3;
             Console.WriteLine(display.ToDisplayString());
         }
         /// <summary>
