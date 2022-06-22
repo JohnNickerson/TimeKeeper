@@ -27,8 +27,8 @@
         <TextBox Grid.Column="1" Grid.Row="1" Text="{Binding HolidaysFile}" Margin="1"></TextBox>
         <Button Grid.Row="1" Grid.Column="2" Content="..." Margin="2" Click="BrowseHolidaysFile"/>
 
-        <Label Content="Expected hours:" Grid.Row="2" Grid.Column="0"/>
-        <UniformGrid Columns="7" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2">
+        <UniformGrid Columns="8" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+            <TextBlock Text="Day:"/>
             <TextBlock Text="Sun"/>
             <TextBlock Text="Mon"/>
             <TextBlock Text="Tue"/>
@@ -37,6 +37,7 @@
             <TextBlock Text="Fri"/>
             <TextBlock Text="Sat"/>
 
+            <TextBlock Text="Hours:"/>
             <TextBox Text="{Binding SunHours}" Margin="1"/>
             <TextBox Text="{Binding MonHours}" Margin="1"/>
             <TextBox Text="{Binding TueHours}" Margin="1"/>
@@ -44,6 +45,15 @@
             <TextBox Text="{Binding ThuHours}" Margin="1"/>
             <TextBox Text="{Binding FriHours}" Margin="1"/>
             <TextBox Text="{Binding SatHours}" Margin="1"/>
+
+            <TextBlock Text="WFH:"/>
+            <CheckBox IsChecked="{Binding SunWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding MonWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding TueWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding WedWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding ThuWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding FriWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding SatWfh}" Margin="1" HorizontalAlignment="Center"/>
         </UniformGrid>
 
         <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">

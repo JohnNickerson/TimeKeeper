@@ -100,19 +100,13 @@
         <Label Content="Note:" Grid.Column="0" Grid.Row="5" Grid.ColumnSpan="2"></Label>
         <ComboBox IsEditable="True"  Grid.Column="1" Grid.Row="5" Grid.ColumnSpan="4" Margin="3" Text="{Binding Path=Note}" ItemsSource="{Binding Path=NoteHistory}" />
 
-        <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+        <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal">
             <CheckBox Content="Chargeable" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="3" IsChecked="{Binding Path=Billable}" />
         </StackPanel>
 
-        <Button Content="Save" Width="70"  Grid.Column="4" Grid.Row="6" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
-
-        <StatusBar Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="5" Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolVisibilityConverter}}">
-            <StatusBarItem>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding StatusMessage}"/>
-                    <Button Content="Commit" Margin="10,0,0,0" Command="{Binding Path=CommitCommand}" Visibility="{Binding Path=ShouldCommit, Converter={StaticResource BoolVisibilityConverter}}"/>
-                </StackPanel>
-            </StatusBarItem>
-        </StatusBar>
+        <StackPanel Grid.Row="6" Grid.Column="3" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="Commit" Width="70" Margin="3" Command="{Binding Path=CommitCommand}" Visibility="{Binding Path=ShouldCommit, Converter={StaticResource BoolVisibilityConverter}}" ToolTip="{Binding StatusMessage}"/>
+            <Button Content="Save" Width="70" HorizontalAlignment="Center" Margin="3" Command="{Binding SaveCommand}" />
+        </StackPanel>
     </Grid>
 </Window>

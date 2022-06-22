@@ -21,6 +21,7 @@ using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
 using AssimilationSoftware.TimeKeeper.Wpf.Views;
+using Humanizer;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
@@ -217,19 +218,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void CommitExecuted()
         {
             var commitCount = _api.CommitChanges();
+            StatusMessage = "change".ToQuantity(commitCount) + " committed";
             if (commitCount == 0)
             {
-                StatusMessage = "No changes committed!";
                 CheckForCommit();
-            }
-            else if (commitCount == 1)
-            {
-                StatusMessage = "1 change committed";
-                PendingCount = 0;
             }
             else
             {
-                StatusMessage = $"{commitCount} changes committed";
                 PendingCount = 0;
             }
         }
