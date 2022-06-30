@@ -536,6 +536,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public ICommand AddHolidayCommand => _addHolidayCommand ?? (_addHolidayCommand = new RelayCommand(AddHolidayExecuted));
 
+        public ICommand ReloadCommand => _reloadCommand ?? (_reloadCommand = new RelayCommand(UpdateHistories));
+
         #endregion
     }
 }

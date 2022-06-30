@@ -52,6 +52,7 @@
             <MenuItem Header="_File">
                 <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="_Commit" Command="{Binding CommitCommand}" ToolTip="Save pending entries into the base file"/>
+                <MenuItem Header="_Reload" Command="{Binding ReloadCommand}" ToolTip="Reload data from disk" />
                 <Separator />
                 <MenuItem Header="E_xit" Command="{Binding CloseCommand}" InputGestureText="Alt+F4" />
             </MenuItem>
