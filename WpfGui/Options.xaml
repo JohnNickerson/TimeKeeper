@@ -46,14 +46,14 @@
             <TextBox Text="{Binding FriHours}" Margin="1"/>
             <TextBox Text="{Binding SatHours}" Margin="1"/>
 
-            <TextBlock Text="WFH:"/>
+            <!--<TextBlock Text="WFH:"/>
             <CheckBox IsChecked="{Binding SunWfh}" Margin="1" HorizontalAlignment="Center"/>
             <CheckBox IsChecked="{Binding MonWfh}" Margin="1" HorizontalAlignment="Center"/>
             <CheckBox IsChecked="{Binding TueWfh}" Margin="1" HorizontalAlignment="Center"/>
             <CheckBox IsChecked="{Binding WedWfh}" Margin="1" HorizontalAlignment="Center"/>
             <CheckBox IsChecked="{Binding ThuWfh}" Margin="1" HorizontalAlignment="Center"/>
             <CheckBox IsChecked="{Binding FriWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding SatWfh}" Margin="1" HorizontalAlignment="Center"/>
+            <CheckBox IsChecked="{Binding SatWfh}" Margin="1" HorizontalAlignment="Center"/>-->
         </UniformGrid>
 
         <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
