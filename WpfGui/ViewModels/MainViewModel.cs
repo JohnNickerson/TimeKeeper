@@ -42,6 +42,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private ICommand _showCalcCommand;
         private ICommand _flexTimeCommand;
         private ICommand _commitCommand;
+        private ICommand _reloadCommand;
         private RelayCommand _searchProjectsCommand;
         private RelayCommand _addHolidayCommand;
         private bool? _endNow;
@@ -536,7 +537,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public ICommand AddHolidayCommand => _addHolidayCommand ?? (_addHolidayCommand = new RelayCommand(AddHolidayExecuted));
 
-        public ICommand ReloadCommand => _reloadCommand ?? (_reloadCommand = new RelayCommand(UpdateHistories));
+        public ICommand ReloadCommand => _reloadCommand ?? (_reloadCommand = new RelayCommand(() => UpdateHistories()));
 
         #endregion
     }
