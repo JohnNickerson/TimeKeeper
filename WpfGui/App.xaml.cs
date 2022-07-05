@@ -59,6 +59,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours,
                 Settings.Default.SatHours
             };
+            var xpwfh = new List<bool>
+            {
+                Settings.Default.SunWfh, Settings.Default.MonWfh, Settings.Default.TueWfh, Settings.Default.WedWfh, Settings.Default.ThuWfh, Settings.Default.FriWfh, Settings.Default.SatWfh
+            };
 
             var timeLogDirectory = Path.GetDirectoryName(Settings.Default.TimeLogFileName);
             if (!Directory.Exists(timeLogDirectory))
@@ -95,7 +99,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
             var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
-            var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray());
+            var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray(), xpwfh.ToArray());
             var repository = new MergeDiskRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
 
             if (!File.Exists(Settings.Default.TimeLogFileName))

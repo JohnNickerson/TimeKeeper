@@ -60,14 +60,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         public static int Process(string argverb, GeneralOptions argsubs) 
         { 
             // Read configuration and process command.
-            var hourstrings = ConfigurationManager.AppSettings["hours"].Split(';', ',');
-            var dayhours = new List<decimal>();
-            foreach (var hour in hourstrings)
-            {
-                dayhours.Add(decimal.Parse(hour));
-            }
+            var dayhours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h));
+            var dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w));
             var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
-            var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray());
+            var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray(), dayWfh.ToArray());
             var repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile));
 
             switch (argverb)
@@ -280,23 +276,27 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         remainrow.Data.Add("Remaining");
                         var expectedRow = new Row();
                         expectedRow.Data.Add("Expected");
+                        var wfhRow = new Row("WFH");
                         foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                         {
                             if (IsWeekend(day))
                             {
                                 remainrow.Data.Add("-");
                                 expectedRow.Data.Add("-");
+                                wfhRow.Data.Add(" ");
                             }
                             else
                             {
                                 remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
                                 expectedRow.Data.Add(alltimes.GetExpectedHours(day).FormatLongTime(_fraction));
+                                wfhRow.Data.Add(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " ");
                             }
                         }
                         expectedRow.Data.Add(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction));
                         tab.Rows.Add(expectedRow);
                         remainrow.Data.Add(remain.FormatLongTime(_fraction));
                         tab.Rows.Add(remainrow);
+                        tab.Rows.Add(wfhRow);
                         tab.MaxWidth = Console.WindowWidth - 2;
 
                         WriteLine(tab.ToDisplayString());
