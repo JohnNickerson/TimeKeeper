@@ -11,7 +11,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     {
         private Dictionary<DateTime, Holiday> _holidays;
         private readonly IMapper<Holiday> _holidayMapper;
+        // TODO: private readonly Dictionary<DayOfWeek, DefaultDayProperties> _defaultWeek;
         private readonly Dictionary<DayOfWeek, decimal> _defaultHours;
+        private readonly Dictionary<DayOfWeek, bool> _defaultWfh;
 
         public ExpectedHoursService(IMapper<Holiday> holidays, params decimal[] defaultHours)
         {
@@ -29,11 +31,33 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             };
         }
 
+        public ExpectedHoursService(IMapper<Holiday> holidays, decimal[] defaultHours, bool[] defaultWfh) : this(holidays, defaultHours)
+        {
+            _defaultWfh = new Dictionary<DayOfWeek, bool>
+            {
+                [DayOfWeek.Sunday] = defaultWfh[0],
+                [DayOfWeek.Monday] = defaultWfh[1],
+                [DayOfWeek.Tuesday] = defaultWfh[2],
+                [DayOfWeek.Wednesday] = defaultWfh[3],
+                [DayOfWeek.Thursday] = defaultWfh[4],
+                [DayOfWeek.Friday] = defaultWfh[5],
+                [DayOfWeek.Saturday] = defaultWfh[6],
+            };
+
+        }
+
         public decimal GetExpectedHours(DateTime date)
         {
             return _holidays.TryGetValue(date.Date, out var foundHoliday)
                 ? foundHoliday.WorkHours
                 : _defaultHours[date.DayOfWeek];
+        }
+
+        public bool GetExpectedWfh(DateTime date)
+        {
+            return _holidays.TryGetValue(date.Date, out var foundHoliday)
+                ? foundHoliday.WorkedFromHome
+                : _defaultWfh[date.DayOfWeek];
         }
 
         public decimal GetExpectedHours(DateTime start, DayOfWeek day)
@@ -42,16 +66,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
             return GetExpectedHours(today);
         }
-		
-		public decimal GetExpectedHours(DateTime start, DateTime end)
-		{
-			decimal result = 0;
-			for (var d = start; d <= end; d = d.AddDays(1))
-			{
-				result += GetExpectedHours(d);
-			}
-			return result;
-		}
+
+        public bool GetExpectedWfh(DateTime start, DayOfWeek day)
+        {
+            // find the actual date within this week.
+            var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
+            return GetExpectedWfh(today);
+        }
+
+        public decimal GetExpectedHours(DateTime start, DateTime end)
+        {
+            decimal result = 0;
+            for (var d = start; d <= end; d = d.AddDays(1))
+            {
+                result += GetExpectedHours(d);
+            }
+            return result;
+        }
 
         public void Refresh()
         {
@@ -67,7 +98,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             if (_holidays.TryGetValue(date.Date, out _))
             {
                 _holidays[date.Date] = new Holiday
-                    {Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh};
+                { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh };
                 _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
             }
             else
@@ -104,7 +135,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public bool WorkedFromHome(DateTime date)
         {
-            return _holidays.TryGetValue(date.Date, out var foundHoliday) && foundHoliday.WorkedFromHome;
+            if (_holidays.TryGetValue(date.Date, out var foundHoliday))
+            { 
+                return foundHoliday.WorkedFromHome;
+            }
+            else
+            {
+                return _defaultWfh[date.DayOfWeek];
+            }
         }
     }
 }
