@@ -24,14 +24,15 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             {
                 Columns = new List<Column>
                 {
-                    new Column { Heading="Date", Format="dd/MM/yyyy" },
-                    new Column {Heading="Client" },
-                    new Column {Heading="Project" },
-                    new Column {Heading ="Description" },
-                    new Column {Heading="Time", Alignment= ColumnAlignment.Right }
+                    new Column { Heading = "Date", Format = "dd/MM/yyyy", MinWidth = 10 },
+                    new Column { Heading = "Client" },
+                    new Column { Heading = "Project" },
+                    new Column { Heading   ="Description" },
+                    new Column { Heading = "Time", Alignment = ColumnAlignment.Right }
                 }
             };
-            foreach (var e in Model.SearchResults)
+            var sortedResults = Model.SearchResults.OrderBy(t => t.StartTime);
+            foreach (var e in sortedResults)
             {
                 display.Rows.Add(new Row
                 {
