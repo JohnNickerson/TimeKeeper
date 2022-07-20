@@ -46,7 +46,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         }
 
-         public decimal GetExpectedHours(DateTime date)
+        public decimal GetExpectedHours(DateTime date)
         {
             return _holidays.TryGetValue(date.Date, out var foundHoliday)
                 ? foundHoliday.WorkHours
@@ -135,7 +135,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public bool WorkedFromHome(DateTime date)
         {
-            return _holidays.TryGetValue(date.Date, out var foundHoliday) && foundHoliday.WorkedFromHome;
+            if (_holidays.TryGetValue(date.Date, out var foundHoliday))
+            { 
+                return foundHoliday.WorkedFromHome;
+            }
+            else
+            {
+                return _defaultWfh[date.DayOfWeek];
+            }
         }
     }
 }
