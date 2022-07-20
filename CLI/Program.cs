@@ -38,27 +38,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     .MapResult(Initialise, errs => 1);
             }
 
-            return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
-                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions>(args)
-                .MapResult(
-                (ConfigureSubOptions opts) => Initialise(opts),
-                (AddHolidayOptions opts) => Process("add-holiday", opts),
-                (AddWfhOptions opts) => Process("add-wfh", opts),
-                (DeleteHolidayOptions opts) => Process("del-holiday", opts),
-                (SearchHolidayOptions opts) => Process("search-holidays", opts),
-                (FlexOptions opts) => Process("flex", opts),
-                (WeeklySubOptions opts) => Process("weekly", opts),
-                (MonthlySubOptions opts) => Process("monthly", opts),
-                (QuarterlyOptions opts) => Process("quarterly", opts),
-                (SearchOptions opts) => Process("search", opts),
-                (YearlySubOptions opts) => Process("yearly", opts),
-                (CommitOptions opts) => Process("commit", opts),
-                (ImportOptions opts) => Process("import", opts),
-                errs => 1);
-        }
-
-        public static int Process(string argverb, GeneralOptions argsubs) 
-        { 
             // Read configuration and process command.
             var dayhours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h));
             var dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w));
@@ -66,34 +45,54 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray(), dayWfh.ToArray());
             var repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile));
 
+            return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
+                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions>(args)
+                .MapResult(
+                (ConfigureSubOptions opts) => Initialise(opts),
+                (AddHolidayOptions opts) => AddHoliday(opts, xpec),
+                (AddWfhOptions opts) => AddWfh(opts, xpec),
+                (DeleteHolidayOptions opts) => Process("del-holiday", opts, xpec, repository, holmapper),
+                (SearchHolidayOptions opts) => Process("search-holidays", opts, xpec, repository, holmapper),
+                (FlexOptions opts) => Process("flex", opts, xpec, repository, holmapper),
+                (WeeklySubOptions opts) => Process("weekly", opts, xpec, repository, holmapper),
+                (MonthlySubOptions opts) => Process("monthly", opts, xpec, repository, holmapper),
+                (QuarterlyOptions opts) => Process("quarterly", opts, xpec, repository, holmapper),
+                (SearchOptions opts) => Process("search", opts, xpec, repository, holmapper),
+                (YearlySubOptions opts) => Process("yearly", opts, xpec, repository, holmapper),
+                (CommitOptions opts) => Process("commit", opts, xpec, repository, holmapper),
+                (ImportOptions opts) => Process("import", opts, xpec, repository, holmapper),
+                errs => 1);
+        }
+
+        public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)
+        {
+            // Write a new holiday record (or records) to the holidays list.
+            {
+                for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
+                {
+                    xpec.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
+                }
+            }
+            CheckPause(addHolOpts);
+            return 0;
+        }
+
+        public static int AddWfh(AddWfhOptions addWfhOpts, ExpectedHoursService xpec)
+        {
+            for (var d = addWfhOpts.StartDay.Date;
+                d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);
+                d = d.AddDays(1))
+            {
+                xpec.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
+            }
+            CheckPause(addWfhOpts);
+            return 0;
+        }
+
+        public static int Process(string argverb, GeneralOptions argsubs, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holmapper) 
+        { 
             switch (argverb)
             {
-                case "add-holiday":
-                    {
-                        // Write a new holiday record (or records) to the holidays list.
-                        if (argsubs is AddHolidayOptions addHolOpts)
-                        {
-                            for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
-                            {
-                                xpec.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
-                            }
-                        }
-                    }
-                    break;
-                case "add-wfh":
-                {
-                    // Write a new WFH record (or records) to the holidays list.
-                    if (argsubs is AddWfhOptions addWfhOpts)
-                    {
-                        for (var d = addWfhOpts.StartDay.Date;
-                            d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);
-                            d = d.AddDays(1))
-                        {
-                            xpec.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
-                        }
-                    }
-                }
-                    break;
                 case "del-holiday":
                     {
                         var delHolOpts = argsubs as DeleteHolidayOptions;
@@ -507,12 +506,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     }
             }
 
+            CheckPause(argsubs);
+            return 0;
+        }
+
+        private static void CheckPause(GeneralOptions argsubs)
+        {
             if (argsubs.PauseAtEnd)
             {
                 WriteLine("Press a key to exit.");
                 Console.ReadKey();
             }
-            return 0;
         }
 
         private static int Initialise(ConfigureSubOptions configOptions)
