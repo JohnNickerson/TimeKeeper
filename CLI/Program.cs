@@ -51,16 +51,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 (ConfigureSubOptions opts) => Initialise(opts),
                 (AddHolidayOptions opts) => AddHoliday(opts, xpec),
                 (AddWfhOptions opts) => AddWfh(opts, xpec),
-                (DeleteHolidayOptions opts) => Process("del-holiday", opts, xpec, repository, holmapper),
-                (SearchHolidayOptions opts) => Process("search-holidays", opts, xpec, repository, holmapper),
-                (FlexOptions opts) => Process("flex", opts, xpec, repository, holmapper),
-                (WeeklySubOptions opts) => Process("weekly", opts, xpec, repository, holmapper),
-                (MonthlySubOptions opts) => Process("monthly", opts, xpec, repository, holmapper),
-                (QuarterlyOptions opts) => Process("quarterly", opts, xpec, repository, holmapper),
-                (SearchOptions opts) => Process("search", opts, xpec, repository, holmapper),
-                (YearlySubOptions opts) => Process("yearly", opts, xpec, repository, holmapper),
-                (CommitOptions opts) => Process("commit", opts, xpec, repository, holmapper),
-                (ImportOptions opts) => Process("import", opts, xpec, repository, holmapper),
+                (DeleteHolidayOptions opts) => DelHoliday(opts, holmapper),
+                (SearchHolidayOptions opts) => SearchHolidays(opts, holmapper),
+                (FlexOptions opts) => ShowFlexTime(opts, xpec, repository),
+                (WeeklySubOptions opts) => WeeklyReport(opts, xpec, repository, holmapper),
+                (MonthlySubOptions opts) => MonthlyReport(opts, xpec, repository),
+                (QuarterlyOptions opts) => QuarterlyReport(opts, xpec, repository),
+                (SearchOptions opts) => Search(opts, xpec, repository),
+                (YearlySubOptions opts) => YearlyReport(opts, xpec, repository),
+                (CommitOptions opts) => CommitChanges(opts, repository),
+                (ImportOptions opts) => Import(opts, repository),
                 errs => 1);
         }
 
@@ -89,124 +89,119 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int Process(string argverb, GeneralOptions argsubs, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holmapper) 
-        { 
-            switch (argverb)
+        public static int DelHoliday(DeleteHolidayOptions delHolOpts, HolidaysCsvMapper holmapper)
+        {
+            // Remove the holiday with the given ID.
+            var found = holmapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
+            // Only perform the deletion if it's a unique match.
+            if (found.Count() == 1)
             {
-                case "del-holiday":
-                    {
-                        var delHolOpts = argsubs as DeleteHolidayOptions;
-                        // Remove the holiday with the given ID.
-                        var found = holmapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
-                        // Only perform the deletion if it's a unique match.
-                        if (found.Count() == 1)
-                        {
-                            holmapper.Delete(found.First());
-                        }
-                    }
-                    break;
-                case "search-holidays":
-                    {
-                        var schHolOpts = argsubs as SearchHolidayOptions;
-                        var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
-                        foreach (var h in results.OrderBy(m => m.Date))
-                        {
-                            var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
-                            WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0,3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
-                        }
-                    }
-                    break;
-                case "flex":
-                    {
-                        #region Famous Fantastic Flex Report
-                        var flexOptions = (FlexOptions)argsubs;
-                        // Don't count this week. The end of last week is "one".
-                        var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
-                        var startday = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
-                        var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
-                        alltimes.Refresh();
-                        var t = new Table
-                        {
-                            Columns = new List<Column>
+                holmapper.Delete(found.First());
+            }
+            CheckPause(delHolOpts);
+            return 0;
+        }
+
+        public static int SearchHolidays(SearchHolidayOptions schHolOpts, HolidaysCsvMapper holmapper)
+        {
+            var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
+            foreach (var h in results.OrderBy(m => m.Date))
+            {
+                var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
+                WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0, 3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
+            }
+            CheckPause(schHolOpts);
+            return 0;
+        }
+
+        public static int ShowFlexTime(FlexOptions flexOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            // Don't count this week. The end of last week is "one".
+            var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
+            var startday = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
+            var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
+            alltimes.Refresh();
+            var t = new Table
+            {
+                Columns = new List<Column>
                             {
                                 new Column { Heading = "Week Ending", Format = "dd/MM/yyyy" },
                                 new Column { Heading = "Hours"},
                                 new Column { Heading = "Overtime", Alignment = ColumnAlignment.Right }
                             }
-                        };
-                        var flexTime = alltimes.GetFlexReport(startday, endDay);
-                        foreach (var wks in flexTime.FlexTimes.OrderBy(tm => tm.WeekEndDate))
-                        {
-                            t.Rows.Add(new Row
-                            {
-                                Data = new List<object>
+            };
+            var flexTime = alltimes.GetFlexReport(startday, endDay);
+            foreach (var wks in flexTime.FlexTimes.OrderBy(tm => tm.WeekEndDate))
+            {
+                t.Rows.Add(new Row
+                {
+                    Data = new List<object>
                             {
                                 wks.WeekEndDate,
                                 wks.WorkedHours.FormatLongTime(_fraction),
                                 wks.FlexTime.FormatLongTime(_fraction)
                             }
-                            });
-                        }
-                        // The Big Show - total for all weeks.
-                        t.Rows.Add(new Row());
-                        t.Rows.Add(new Row("Total", string.Empty, flexTime.TotalFlexTime.FormatLongTime(_fraction)));
+                });
+            }
+            // The Big Show - total for all weeks.
+            t.Rows.Add(new Row());
+            t.Rows.Add(new Row("Total", string.Empty, flexTime.TotalFlexTime.FormatLongTime(_fraction)));
 
-                        WriteLine(t.ToDisplayString());
-                        #endregion
-                    }
-                    break;
-                case "weekly":
-                    {
-                        #region Weekly report
-                        var weeklyOptions = (WeeklySubOptions)argsubs;
-                        var targetday = DateTime.Today;
-                        // Read an argument from the command line and go back that number of weeks.
-                        try
-                        {
-                            targetday = targetday.AddDays(-7 * weeklyOptions.WeeksAgo);
-                        }
-                        catch (Exception)
-                        {
-                            WriteLine("Parse error: can't go back {0} weeks.", weeklyOptions.WeeksAgo);
-                        }
-                        _fraction = weeklyOptions.Decimal;
+            WriteLine(t.ToDisplayString());
+            CheckPause(flexOptions);
+            return 0;
+        }
 
-                        var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
+        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holmapper)
+        {
+            var targetday = DateTime.Today;
+            // Read an argument from the command line and go back that number of weeks.
+            try
+            {
+                targetday = targetday.AddDays(-7 * weeklyOptions.WeeksAgo);
+            }
+            catch (Exception)
+            {
+                WriteLine("Parse error: can't go back {0} weeks.", weeklyOptions.WeeksAgo);
+            }
+            _fraction = weeklyOptions.Decimal;
 
-                        // Add (optional) lunch duration.
+            var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
 
-                        alltimes.LoadTime();
+            // Add (optional) lunch duration.
 
-                        if (weeklyOptions.EndAt != 0)
-                        {
-                            var changetime = weeklyOptions.EndAt;
-                            int minutes;
-                            var hours = Math.DivRem(changetime, 100, out minutes);
-                            alltimes.SetTodayEndTime(hours, minutes);
-                        }
-                        if (weeklyOptions.FlexOvertime)
-                        {
-                            alltimes.DistributeOvertime();
-                        }
+            alltimes.LoadTime();
 
-                        var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
-                        var saturday = targetday.GoForthTo(DayOfWeek.Saturday);
-                        // Print the results.
-                        if (targetday != DateTime.Today)
-                        {
-                            WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
-                            WriteLine();
-                        }
+            if (weeklyOptions.EndAt != 0)
+            {
+                var changetime = weeklyOptions.EndAt;
+                int minutes;
+                var hours = Math.DivRem(changetime, 100, out minutes);
+                alltimes.SetTodayEndTime(hours, minutes);
+            }
+            if (weeklyOptions.FlexOvertime)
+            {
+                alltimes.DistributeOvertime();
+            }
+
+            var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
+            var saturday = targetday.GoForthTo(DayOfWeek.Saturday);
+            // Print the results.
+            if (targetday != DateTime.Today)
+            {
+                WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
+                WriteLine();
+            }
 
 
-                        // TODO: Encapsulate into the Timesheet file.
-                        // This is, really, just the formatted output of an 8 x N array of time values.
-                        // Better to encapsulate the LINQ from the Windows version.
+            // TODO: Encapsulate into the Timesheet file.
+            // This is, really, just the formatted output of an 8 x N array of time values.
+            // Better to encapsulate the LINQ from the Windows version.
 
-                        // Use two tabs to start the line.
-                        var tab = new Table
-                        {
-                            Columns = new List<Column>
+            // Use two tabs to start the line.
+            var tab = new Table
+            {
+                Columns = new List<Column>
                         {
                             new Column {Heading="Project" },
                             new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
@@ -218,292 +213,291 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                             new Column {Heading="Sat", Alignment= ColumnAlignment.Right  },
                             new Column {Heading="Total", Alignment= ColumnAlignment.Right  }
                         }
-                        };
+            };
 
-                        // Start times.
-                        if (weeklyOptions.ShowStartAndEnd)
-                        {
-                            var startrow = new Row();
-                            startrow.Data.Add("Start");
+            // Start times.
+            if (weeklyOptions.ShowStartAndEnd)
+            {
+                var startrow = new Row();
+                startrow.Data.Add("Start");
 
-                            var endrow = new Row();
-                            endrow.Data.Add("End");
+                var endrow = new Row();
+                endrow.Data.Add("End");
 
-                            var breakrow = new Row();
-                            breakrow.Data.Add("Breaks");
-                            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                            {
-                                startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
-                                endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
-                                breakrow.Data.Add(alltimes.GetBreakTotal(day).FormatLongTime(_fraction));
-                            }
-                            tab.Rows.Add(startrow);
-                            tab.Rows.Add(endrow);
-                            tab.Rows.Add(breakrow);
-                            tab.Rows.Add(new Row());
-                        }
-                        foreach (var project in alltimes.Projects)
-                        {
-                            var row = new Row();
-                            if (alltimes.GetTotal(project).Ticks > 0)
-                            {
-                                row.Data.Add(project);
-                                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                                {
-                                    var entry = alltimes.GetTime(day, project);
-                                    row.Data.Add(entry.FormatLongTime(_fraction));
-                                }
-                                var projtotal = alltimes.GetTotal(project);
-                                row.Data.Add(projtotal.FormatLongTime(_fraction));
-                                tab.Rows.Add(row);
-                            }
-                        }
-                        tab.Rows.Add(new Row());
-                        var totalrow = new Row();
-                        totalrow.Data.Add("Total");
-                        foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                        {
-                            var total = alltimes.GetTotal(day);
-                            totalrow.Data.Add(total.FormatLongTime(_fraction));
-                        }
-                        var weektotal = alltimes.GetTotal();
-                        totalrow.Data.Add(weektotal.FormatLongTime(_fraction));
-                        tab.Rows.Add(totalrow);
-
-                        var remain = alltimes.GetRemainingTime();
-                        var remainrow = new Row();
-                        remainrow.Data.Add("Remaining");
-                        var expectedRow = new Row();
-                        expectedRow.Data.Add("Expected");
-                        var wfhRow = new Row("WFH");
-                        foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                        {
-                            if (IsWeekend(day))
-                            {
-                                remainrow.Data.Add("-");
-                                expectedRow.Data.Add("-");
-                                wfhRow.Data.Add(" ");
-                            }
-                            else
-                            {
-                                remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
-                                expectedRow.Data.Add(alltimes.GetExpectedHours(day).FormatLongTime(_fraction));
-                                wfhRow.Data.Add(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " ");
-                            }
-                        }
-                        expectedRow.Data.Add(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction));
-                        tab.Rows.Add(expectedRow);
-                        remainrow.Data.Add(remain.FormatLongTime(_fraction));
-                        tab.Rows.Add(remainrow);
-                        tab.Rows.Add(wfhRow);
-                        tab.MaxWidth = Console.WindowWidth - 2;
-
-                        WriteLine(tab.ToDisplayString());
-
-                        // Write any holiday names that occur in this week.
-                        var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
-                        foreach (var h in holidays)
-                        {
-                            WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}");
-                        }
-
-                        if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
-                        {
-                            // Calculate end of day - final time plus remaining for the day.
-                            if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
-                            {
-                                // Last time + time remaining + flex time debt (if applicable).
-                                WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
-                            }
-                        }
-                        #endregion
-                    }
-                    break;
-                case "monthly":
+                var breakrow = new Row();
+                breakrow.Data.Add("Breaks");
+                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                {
+                    startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
+                    endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
+                    breakrow.Data.Add(alltimes.GetBreakTotal(day).FormatLongTime(_fraction));
+                }
+                tab.Rows.Add(startrow);
+                tab.Rows.Add(endrow);
+                tab.Rows.Add(breakrow);
+                tab.Rows.Add(new Row());
+            }
+            foreach (var project in alltimes.Projects)
+            {
+                var row = new Row();
+                if (alltimes.GetTotal(project).Ticks > 0)
+                {
+                    row.Data.Add(project);
+                    foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
-                        #region Monthly report
-                        var monthlyOptions = (MonthlySubOptions)argsubs;
-                        var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
-                        alltimes.Refresh();
-                        // Centre on a calendar month, specified as an option.
-                        var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
-                        // Include the full week from the beginning of the month.
-                        while (searchStartDate.WeekNumber() == searchStartDate.AddDays(-1).WeekNumber())
-                        {
-                            searchStartDate = searchStartDate.AddDays(-1);
-                        }
-                        var searchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
-                        // And include the full final week, too.
-                        while (searchEndDate.WeekNumber() == searchEndDate.AddDays(1).WeekNumber())
-                        {
-                            searchEndDate = searchEndDate.AddDays(1);
-                        }
-                        alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
-
-                        var monthData = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
-
-                        if (monthData.Any())
-                        {
-                            var tab = new Table();
-                            tab.Columns.Add(new Column { Heading = "Project" });
-
-                            // Header row.
-                            foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
-                            {
-                                tab.Columns.Add(new Column { Heading = v.ToString(), Alignment = ColumnAlignment.Right });
-                            }
-                            tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
-
-                            // Table data.
-                            foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
-                            {
-                                var projRow = new Row();
-                                projRow.Data.Add(i);
-                                foreach (var v in monthData.Select(k => k.Week).Distinct())
-                                {
-                                    var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
-                                    projRow.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
-                                }
-                                projRow.Data.Add(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                                tab.Rows.Add(projRow);
-                            }
-
-                            // Total row.
-                            tab.Rows.Add(new Row());
-                            var totalrow = new Row();
-                            totalrow.Data.Add("Total");
-                            foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
-                            {
-                                totalrow.Data.Add(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                            }
-                            totalrow.Data.Add(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                            tab.Rows.Add(totalrow);
-                            WriteLine(tab.ToDisplayString());
-                        }
-                        else
-                        {
-                            WriteLine("No data to summarise.");
-                        }
-                        #endregion
+                        var entry = alltimes.GetTime(day, project);
+                        row.Data.Add(entry.FormatLongTime(_fraction));
                     }
-                    break;
-                case "quarterly":
-                    {
-                        var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
-                        var qo = (QuarterlyOptions)argsubs;
-                        var qv = new QuarterlyView
-                        {
-                            Year = qo.Year,
-                            Quarter = qo.Quarter,
-                            VM = vm
-                        };
-                        qv.Run();
-                    }
-                    break;
-                case "search":
-                    {
-                        var vm = new ViewModel(repository, xpec);
-                        var so = (SearchOptions)argsubs;
-                        var sv = new SearchView
-                        {
-                            Search = so.GetSearchSpecification(xpec),
-                            Model = vm
-                        };
-                        sv.Run();
-                    }
-                    break;
-                case "yearly":
-                    {
-                        #region Yearly report
-                        var yearlyOptions = (YearlySubOptions)argsubs;
-                        var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
-                        alltimes.Refresh();
-                        var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
-                        var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
-                        alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
+                    var projtotal = alltimes.GetTotal(project);
+                    row.Data.Add(projtotal.FormatLongTime(_fraction));
+                    tab.Rows.Add(row);
+                }
+            }
+            tab.Rows.Add(new Row());
+            var totalrow = new Row();
+            totalrow.Data.Add("Total");
+            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                var total = alltimes.GetTotal(day);
+                totalrow.Data.Add(total.FormatLongTime(_fraction));
+            }
+            var weektotal = alltimes.GetTotal();
+            totalrow.Data.Add(weektotal.FormatLongTime(_fraction));
+            tab.Rows.Add(totalrow);
 
-                        // TODO: Summarise year by client or project, depending on an option.
-                        var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+            var remain = alltimes.GetRemainingTime();
+            var remainrow = new Row();
+            remainrow.Data.Add("Remaining");
+            var expectedRow = new Row();
+            expectedRow.Data.Add("Expected");
+            var wfhRow = new Row("WFH");
+            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                if (IsWeekend(day))
+                {
+                    remainrow.Data.Add("-");
+                    expectedRow.Data.Add("-");
+                    wfhRow.Data.Add(" ");
+                }
+                else
+                {
+                    remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
+                    expectedRow.Data.Add(alltimes.GetExpectedHours(day).FormatLongTime(_fraction));
+                    wfhRow.Data.Add(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " ");
+                }
+            }
+            expectedRow.Data.Add(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction));
+            tab.Rows.Add(expectedRow);
+            remainrow.Data.Add(remain.FormatLongTime(_fraction));
+            tab.Rows.Add(remainrow);
+            tab.Rows.Add(wfhRow);
+            tab.MaxWidth = Console.WindowWidth - 2;
 
-                        if (yeardata.Count() > 0)
-                        {
-                            var tab = new Table
-                            {
-                                Columns = new List<Column> {
+            WriteLine(tab.ToDisplayString());
+
+            // Write any holiday names that occur in this week.
+            var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
+            foreach (var h in holidays)
+            {
+                WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}");
+            }
+
+            if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
+            {
+                // Calculate end of day - final time plus remaining for the day.
+                if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
+                {
+                    // Last time + time remaining + flex time debt (if applicable).
+                    WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
+                }
+            }
+            CheckPause(weeklyOptions);
+            return 0;
+        }
+
+        public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
+            alltimes.Refresh();
+            // Centre on a calendar month, specified as an option.
+            var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
+            // Include the full week from the beginning of the month.
+            while (searchStartDate.WeekNumber() == searchStartDate.AddDays(-1).WeekNumber())
+            {
+                searchStartDate = searchStartDate.AddDays(-1);
+            }
+            var searchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
+            // And include the full final week, too.
+            while (searchEndDate.WeekNumber() == searchEndDate.AddDays(1).WeekNumber())
+            {
+                searchEndDate = searchEndDate.AddDays(1);
+            }
+            alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
+
+            var monthData = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+
+            if (monthData.Any())
+            {
+                var tab = new Table();
+                tab.Columns.Add(new Column { Heading = "Project" });
+
+                // Header row.
+                foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
+                {
+                    tab.Columns.Add(new Column { Heading = v.ToString(), Alignment = ColumnAlignment.Right });
+                }
+                tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
+
+                // Table data.
+                foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
+                {
+                    var projRow = new Row();
+                    projRow.Data.Add(i);
+                    foreach (var v in monthData.Select(k => k.Week).Distinct())
+                    {
+                        var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
+                        projRow.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
+                    }
+                    projRow.Data.Add(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    tab.Rows.Add(projRow);
+                }
+
+                // Total row.
+                tab.Rows.Add(new Row());
+                var totalrow = new Row();
+                totalrow.Data.Add("Total");
+                foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
+                {
+                    totalrow.Data.Add(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                }
+                totalrow.Data.Add(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                tab.Rows.Add(totalrow);
+                WriteLine(tab.ToDisplayString());
+            }
+            else
+            {
+                WriteLine("No data to summarise.");
+            }
+            CheckPause(monthlyOptions);
+            return 0;
+        }
+
+        public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
+            var qv = new QuarterlyView
+            {
+                Year = qo.Year,
+                Quarter = qo.Quarter,
+                VM = vm
+            };
+            qv.Run();
+            CheckPause(qo);
+            return 0;
+        }
+
+        public static int Search(SearchOptions so, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var vm = new ViewModel(repository, xpec);
+            var sv = new SearchView
+            {
+                Search = so.GetSearchSpecification(xpec),
+                Model = vm
+            };
+            sv.Run();
+            CheckPause(so);
+            return 0;
+        }
+
+        public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
+            alltimes.Refresh();
+            var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
+            var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
+            alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
+
+            // TODO: Summarise year by client or project, depending on an option.
+            var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+
+            if (yeardata.Count() > 0)
+            {
+                var tab = new Table
+                {
+                    Columns = new List<Column> {
                                 new Column { Heading="Project" }
                             }
-                            };
-                            // Header row.
-                            foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
-                            {
-                                tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment = ColumnAlignment.Right });
-                            }
-                            tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
+                };
+                // Header row.
+                foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
+                {
+                    tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment = ColumnAlignment.Right });
+                }
+                tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
 
-                            // Table data.
-                            foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())
-                            {
-                                var row = new Row();
-                                row.Data.Add(i);
-                                foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
-                                {
-                                    var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
-                                    row.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
-                                }
-                                row.Data.Add(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                                tab.Rows.Add(row);
-                            }
-
-                            // Total row.
-                            tab.Rows.Add(new Row());
-                            var totalrow = new Row();
-                            totalrow.Data.Add("Total");
-                            foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
-                            {
-                                totalrow.Data.Add(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                            }
-                            totalrow.Data.Add(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
-                            tab.Rows.Add(totalrow);
-                            WriteLine(tab.ToDisplayString());
-                        }
-                        else
-                        {
-                            WriteLine("No data to summarise.");
-                        }
-                        #endregion
-                    }
-                    break;
-                case "commit":
+                // Table data.
+                foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())
+                {
+                    var row = new Row();
+                    row.Data.Add(i);
+                    foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                     {
-                        // TODO: Check for conflicts.
-                        repository.FindAll();
-                        var committedCount = repository.CommitChanges();
-                        WriteLine($"{committedCount} change(s) committed.");
+                        var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
+                        row.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
                     }
-                    break;
-                case "import":
-                    {
-                        var importer = new CsvImporter(((ImportOptions)argsubs).FileName);
-                        try
-                        {
-                            var i = 0;
-                            foreach (var t in importer.LoadAll())
-                            {
-                                repository.Create(t);
-                                i++;
-                            }
+                    row.Data.Add(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    tab.Rows.Add(row);
+                }
 
-                            repository.SaveChanges();
-                            WriteLine($"{i} record(s) imported.");
-                        }
-                        catch (Exception ex)
-                        {
-                            WriteLine("Error while importing:");
-                            WriteLine(ex.Message);
-                        }
+                // Total row.
+                tab.Rows.Add(new Row());
+                var totalrow = new Row();
+                totalrow.Data.Add("Total");
+                foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
+                {
+                    totalrow.Data.Add(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                }
+                totalrow.Data.Add(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                tab.Rows.Add(totalrow);
+                WriteLine(tab.ToDisplayString());
+            }
+            else
+            {
+                WriteLine("No data to summarise.");
+            }
+            CheckPause(yearlyOptions);
+            return 0;
+        }
 
-                        break;
-                    }
+        public static int CommitChanges(CommitOptions argsubs, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            // TODO: Check for conflicts.
+            repository.FindAll();
+            var committedCount = repository.CommitChanges();
+            WriteLine($"{committedCount} change(s) committed.");
+            CheckPause(argsubs);
+            return 0;
+        }
+
+        public static int Import(ImportOptions argsubs, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var importer = new CsvImporter(argsubs.FileName);
+            try
+            {
+                var i = 0;
+                foreach (var t in importer.LoadAll())
+                {
+                    repository.Create(t);
+                    i++;
+                }
+
+                repository.SaveChanges();
+                WriteLine($"{i} record(s) imported.");
+            }
+            catch (Exception ex)
+            {
+                WriteLine("Error while importing:");
+                WriteLine(ex.Message);
             }
 
             CheckPause(argsubs);
