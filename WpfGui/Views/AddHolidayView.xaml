@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Views"
         mc:Ignorable="d"
-        Title="Add Holiday" SizeToContent="WidthAndHeight">
+        Title="Set Day Properties" SizeToContent="WidthAndHeight">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
