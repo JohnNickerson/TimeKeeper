@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
+    [Obsolete("Integrate into RemainingTimeViewModel")]
     internal class OvertimeViewModel : INotifyPropertyChanged
     {
         private RelayCommand _cancelCommand;

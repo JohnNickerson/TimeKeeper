@@ -38,11 +38,11 @@
         <TextBlock Grid.Row="1" Grid.Column="0" Text="Daily Time Remaining:"/>
         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DailyTimeRemaining, Converter={StaticResource TimeSpanVerbaliseConverter}}"/>
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Finish Time Today:"/>
-        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CalculatedFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Finish Time Today:"/>
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding OvertimeFinishTime, StringFormat={}{0:hh:mm:ss tt}}"/>
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Target Overtime Minutes:"/>
-        <TextBox Margin="3" Grid.Row="3" Grid.Column="1" Text="{Binding OvertimeMinutes}"/>
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Target Overtime Minutes:"/>
+        <TextBox Margin="3" Grid.Row="2" Grid.Column="1" Text="{Binding OvertimeMinutes}"/>
 
         <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Center">
             <Button Content="OK" MinWidth="80" Margin="3" Command="{Binding CloseCommand}" Name="OkButton"/>

@@ -29,6 +29,7 @@
     <Window.InputBindings>
         <KeyBinding Command="{Binding CopyTagsCommand}" Key="T" Modifiers="Control" />
         <KeyBinding Command="{Binding SaveCommand}" Key="S" Modifiers="Control"/>
+        <KeyBinding Command="{Binding SearchProjectsCommand}" Key="F3" />
     </Window.InputBindings>
     <Grid Width="Auto" Height="Auto" Margin="3">
         <Grid.ColumnDefinitions>
@@ -59,11 +60,12 @@
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Options" Command="{Binding PreferencesCommand}" />
                 <MenuItem Header="Copy _Tags to clipboard" Command="{Binding CopyTagsCommand}" InputGestureText="Ctrl+T" />
-                <MenuItem Header="Search Projects" Command="{Binding Path=SearchProjectsCommand}" />
+                <MenuItem Header="Search Projects" Command="{Binding Path=SearchProjectsCommand}" InputGestureText="F3" />
                 <MenuItem Header="Add Holiday" Command="{Binding Path=AddHolidayCommand}"/>
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Remaining time" Command="{Binding RemainingTimeCommand}" />
+                <MenuItem Header="_Weekly summary" IsEnabled="False" />
                 <MenuItem Header="_Flex time" Command="{Binding FlexTimeCommand}"/>
                 <MenuItem Header="_Calculator" Command="{Binding ShowCalcCommand}"/>
             </MenuItem>

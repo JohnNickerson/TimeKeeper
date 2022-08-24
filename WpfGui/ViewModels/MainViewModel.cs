@@ -339,14 +339,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             holidayWindow.DataContext = holidayVm;
             holidayWindow.ShowDialog();
         }
-
-        private void SetOvertimeExecuted()
-        {
-            var overtimeWindow = new OvertimeView { WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
-            var overtimeVm = new OvertimeViewModel(overtimeWindow, RemainingTime);
-            overtimeWindow.DataContext = overtimeVm;
-            overtimeWindow.ShowDialog();
-        }
         #endregion
 
         #region Properties

@@ -73,6 +73,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 DailyOvertimeSeconds = value * 60;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(OvertimeFinishTime));
             }
         }
 
@@ -94,6 +95,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public TimeSpan DailyTimeRemaining => CalculatedFinishTime - DateTime.Now; // or "ExpectedToday - TodayTime - CurrentActivity;"
 
         public DateTime CalculatedFinishTime => _parentVm.StartTime + ExpectedToday - TodayTime + new TimeSpan((_api.GetExpectedHours(MinDate, Yesterday) - _api.Find(t => t.StartTime >= MinDate && t.EndTime < Today).Select(t => t.Duration()).Sum()).Ticks / DaysLeft);
+
+        public DateTime OvertimeFinishTime => CalculatedFinishTime + TimeSpan.FromMinutes((double)OvertimeMinutes);
 
         private DateTime Today => DateTime.Today;
 
