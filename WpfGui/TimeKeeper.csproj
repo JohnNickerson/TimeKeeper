@@ -91,16 +91,12 @@
     <Compile Include="RemainingTimeView.xaml.cs">
       <DependentUpon>RemainingTimeView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="ViewModels\OvertimeViewModel.cs" />
     <Compile Include="ViewModels\RemainingTimeViewModel.cs" />
     <Compile Include="Helpers\TimeSpanVerbaliseConverter.cs" />
     <Compile Include="ViewModels\SearchProjectsViewModel.cs" />
     <Compile Include="ViewModels\TimeCalculatorViewModel.cs" />
     <Compile Include="Views\AddHolidayView.xaml.cs">
       <DependentUpon>AddHolidayView.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\OvertimeView.xaml.cs">
-      <DependentUpon>OvertimeView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SearchProjectsView.xaml.cs">
       <DependentUpon>SearchProjectsView.xaml</DependentUpon>
@@ -134,10 +130,6 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\AddHolidayView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\OvertimeView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
