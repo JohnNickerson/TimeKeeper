@@ -1,4 +1,6 @@
-﻿using System;
+﻿using AssimilationSoftware.TimeKeeper.Core.Model;
+using System;
+using System.Collections.Generic;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
 {
@@ -9,7 +11,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
         decimal GetExpectedHours(DateTime start, DayOfWeek day);
 
         decimal GetExpectedHours(DateTime start, DateTime end);
-
+        
+        IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate);
+        
         void Refresh();
 
         void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh);

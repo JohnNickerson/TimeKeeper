@@ -95,11 +95,16 @@
     <Compile Include="Helpers\TimeSpanVerbaliseConverter.cs" />
     <Compile Include="ViewModels\SearchProjectsViewModel.cs" />
     <Compile Include="ViewModels\TimeCalculatorViewModel.cs" />
+    <Compile Include="ViewModels\WeeklyLineItem.cs" />
+    <Compile Include="ViewModels\WeeklyViewModel.cs" />
     <Compile Include="Views\AddHolidayView.xaml.cs">
       <DependentUpon>AddHolidayView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\SearchProjectsView.xaml.cs">
       <DependentUpon>SearchProjectsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\WeeklyView.xaml.cs">
+      <DependentUpon>WeeklyView.xaml</DependentUpon>
     </Compile>
     <Page Include="FlexTimeView.xaml">
       <SubType>Designer</SubType>
@@ -134,6 +139,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\SearchProjectsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\WeeklyView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

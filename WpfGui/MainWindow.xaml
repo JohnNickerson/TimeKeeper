@@ -65,7 +65,7 @@
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="_Remaining time" Command="{Binding RemainingTimeCommand}" />
-                <MenuItem Header="_Weekly summary" IsEnabled="False" />
+                <MenuItem Header="_Weekly summary" Command="{Binding WeeklyViewCommand}" />
                 <MenuItem Header="_Flex time" Command="{Binding FlexTimeCommand}"/>
                 <MenuItem Header="_Calculator" Command="{Binding ShowCalcCommand}"/>
             </MenuItem>

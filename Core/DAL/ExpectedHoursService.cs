@@ -144,5 +144,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 return _defaultWfh[date.DayOfWeek];
             }
         }
+
+        public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate)
+        {
+            return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= maxDate);
+        }
     }
 }

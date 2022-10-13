@@ -367,6 +367,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return Repository.Items.Where(func);
         }
 
+        public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate)
+        {
+            return ExpectedHours.GetHolidays(minDate, maxDate);
+        }
+
         #endregion
 
         #region Properties
