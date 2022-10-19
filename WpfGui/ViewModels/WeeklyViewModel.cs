@@ -18,7 +18,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private List<WeeklyLineItem> _projectHours = new List<WeeklyLineItem>();
         private DateTime _searchDate = DateTime.Today;
         private Core.ViewModel _api;
-        private Core.DAL.HolidaysCsvMapper holmapper;
         private List<Holiday> _holidays;
         private DateTime _projectedEndTime;
         private bool _showEndTime;
@@ -30,6 +29,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public WeeklyViewModel(ViewModel api)
         {
             _api = api;
+            GetProjectHours();
         }
 
         private void OnPropertyChanged([CallerMemberName] string propName = null)
@@ -42,8 +42,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             // TODO: Possibly refactor into Core.ViewModel so it's not repeated.
             _api.Date = SearchDate;
             _api.LoadTime();
-
-            _api.DistributeOvertime();
 
             var sunday = SearchDate.GoBackTo(DayOfWeek.Sunday);
             var saturday = SearchDate.GoForthTo(DayOfWeek.Saturday);
@@ -60,46 +58,40 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                         var entry = _api.GetTime(day, project);
                         row.SetHours(day, entry);
                     }
-                    var projtotal = _api.GetTotal(project);
+                    var projTotal = _api.GetTotal(project);
                     workHours.Add(row);
                 }
             }
 
-            var totalrow = new WeeklyLineItem();
-            totalrow.Project = "Total";
+            var totalRow = new WeeklyLineItem();
+            totalRow.Project = "Total";
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 var total = _api.GetTotal(day);
-                totalrow.SetHours(day, total);
+                totalRow.SetHours(day, total);
             }
-            workHours.Add(totalrow);
+            workHours.Add(totalRow);
 
             var remain = _api.GetRemainingTime();
-            var remainrow = new WeeklyLineItem();
-            remainrow.Project = "Remaining";
+            var remainRow = new WeeklyLineItem();
+            remainRow.Project = "Remaining";
             var expectedRow = new WeeklyLineItem();
             expectedRow.Project = "Expected";
             var wfhRow = new WeeklyLineItem { Project = "WFH" };
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
-                remainrow.SetHours(day, _api.GetRemainingTime(day));
+                remainRow.SetHours(day, _api.GetRemainingTime(day));
                 expectedRow.SetHours(day, _api.GetExpectedHours(day));
                 // TODO: WFH row: wfhRow.SetHours(day, xpec.GetExpectedWfh(SearchDate, day) ? "WFH" : " ");
             }
             workHours.Add(expectedRow);
-            workHours.Add(remainrow);
-            //ProjectHours.Add(wfhRow);
+            workHours.Add(remainRow);
+            //workHours.Add(wfhRow);
 
             ProjectHours = workHours;
 
             // Write any holiday names that occur in this week.
             Holidays = _api.GetHolidays(sunday, saturday).OrderBy(m => m.Date).ToList();
-
-            // Calculate end of day - final time plus remaining for the day.
-            ShowEndTime = SearchDate.GoForthTo(DayOfWeek.Saturday) >= DateTime.Today && _api.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && _api.GetEndTime(DateTime.Today.DayOfWeek).HasValue;
-
-            // Last time + time remaining + flex time debt (if applicable).
-            ProjectedEndTime = _api.GetProjectedEndTime(DateTime.Today.DayOfWeek);
         }
         #endregion
 
