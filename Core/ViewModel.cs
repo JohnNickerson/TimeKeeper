@@ -426,7 +426,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public IEnumerable<string> AllProjectHistory => (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
 
-        public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate).ToArray();
+        public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate.Date && t.EndTime <= MaxDate.Date).ToArray();
 
         /// <summary>
         /// Gets a list of the currently-recorded projects.

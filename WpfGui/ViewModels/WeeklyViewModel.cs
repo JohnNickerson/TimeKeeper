@@ -53,6 +53,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_api.GetTotal(project).Ticks > 0)
                 {
                     row.Project = project;
+                    //for (var weekDay = sunday; weekDay <= saturday; weekDay = weekDay.AddDays(1))
+                    //{
+                    //    var projTime = _api.GetTime(weekDay, project);
+                    //    row.SetHours(weekDay.DayOfWeek, projTime);
+                    //}
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
                         var entry = _api.GetTime(day, project);

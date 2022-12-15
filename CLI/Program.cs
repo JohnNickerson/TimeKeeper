@@ -22,6 +22,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     class Program
     {
         static bool _fraction;
+        static IEnumerable<decimal> _dayHours;
+        static IEnumerable<bool> _dayWfh;
+        static HolidaysCsvMapper _holmapper;
+        static ExpectedHoursService _xpec;
+        static MergeDiskRepository<TimeLogEntry> _repository;
 
         static int Main(string[] args)
         {
@@ -38,31 +43,32 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     .MapResult(Initialise, errs => 1);
             }
 
-            // Read configuration and process command.
-            var dayhours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h));
-            var dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w));
-            var holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile);
-            var xpec = new ExpectedHoursService(holmapper, dayhours.ToArray(), dayWfh.ToArray());
-            var repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile));
+            // Process commands. Configuration is lazy-loaded as needed.
 
             return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
                 , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions>(args)
                 .MapResult(
                 (ConfigureSubOptions opts) => Initialise(opts),
-                (AddHolidayOptions opts) => AddHoliday(opts, xpec),
-                (AddWfhOptions opts) => AddWfh(opts, xpec),
-                (DeleteHolidayOptions opts) => DelHoliday(opts, holmapper),
-                (SearchHolidayOptions opts) => SearchHolidays(opts, holmapper),
-                (FlexOptions opts) => ShowFlexTime(opts, xpec, repository),
-                (WeeklySubOptions opts) => WeeklyReport(opts, xpec, repository, holmapper),
-                (MonthlySubOptions opts) => MonthlyReport(opts, xpec, repository),
-                (QuarterlyOptions opts) => QuarterlyReport(opts, xpec, repository),
-                (SearchOptions opts) => Search(opts, xpec, repository),
-                (YearlySubOptions opts) => YearlyReport(opts, xpec, repository),
-                (CommitOptions opts) => CommitChanges(opts, repository),
-                (ImportOptions opts) => Import(opts, repository),
+                (AddHolidayOptions opts) => AddHoliday(opts, XPec),
+                (AddWfhOptions opts) => AddWfh(opts, XPec),
+                (DeleteHolidayOptions opts) => DelHoliday(opts, HolMapper),
+                (SearchHolidayOptions opts) => SearchHolidays(opts, HolMapper),
+                (FlexOptions opts) => ShowFlexTime(opts, XPec, Repository),
+                (WeeklySubOptions opts) => WeeklyReport(opts, XPec, Repository, HolMapper),
+                (MonthlySubOptions opts) => MonthlyReport(opts, XPec, Repository),
+                (QuarterlyOptions opts) => QuarterlyReport(opts, XPec, Repository),
+                (SearchOptions opts) => Search(opts, XPec, Repository),
+                (YearlySubOptions opts) => YearlyReport(opts, XPec, Repository),
+                (CommitOptions opts) => CommitChanges(opts, Repository),
+                (ImportOptions opts) => Import(opts, Repository),
                 errs => 1);
         }
+
+        static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
+        static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
+        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile));
+        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(holmapper, dayhours.ToArray(), dayWfh.ToArray()));
+        static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile)));
 
         public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)
         {
