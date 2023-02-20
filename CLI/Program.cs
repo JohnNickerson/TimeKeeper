@@ -67,7 +67,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
         static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
         static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile));
-        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(holmapper, dayhours.ToArray(), dayWfh.ToArray()));
+        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, DayHours.ToArray(), DayWfh.ToArray()));
         static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile)));
 
         public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)

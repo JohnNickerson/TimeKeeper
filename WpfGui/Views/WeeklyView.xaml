@@ -44,56 +44,56 @@
                     <GridViewColumn Header="Sunday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding SundayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding SundayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Monday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding MondayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding MondayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Tuesday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding TuesdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding TuesdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Wednesday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding WednesdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding WednesdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Thursday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding ThursdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding ThursdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Friday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding FridayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding FridayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Saturday">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding SaturdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding SaturdayHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="Total">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding TotalHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto"></TextBlock>
+                                <TextBlock Text="{Binding TotalHours, StringFormat=0.00}" HorizontalAlignment="Right" Width="Auto" MinWidth="60"></TextBlock>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
