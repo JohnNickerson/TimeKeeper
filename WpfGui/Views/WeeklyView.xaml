@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AssimilationSoftware.TimeKeeper.Wpf.Views"
         mc:Ignorable="d"
-        Title="WeeklyView" Height="450" Width="800">
+        Title="Weekly View" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -18,9 +18,9 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Button Grid.Row="0" Grid.Column="0" Margin="2" MinWidth="20" Content="&lt;" Command="{Binding DayBackCommand}"/>
+        <Button Grid.Row="0" Grid.Column="0" Margin="2" MinWidth="20" Content="&lt;" Command="{Binding WeekBackCommand}"/>
         <DatePicker Grid.Row="0" Grid.Column="1" Name="SearchDate" SelectedDate="{Binding Path=SearchDate, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
-        <Button Grid.Row="0" Grid.Column="2" Margin="2" MinWidth="20" Content="&gt;" Command="{Binding DayForwardCommand}"/>
+        <Button Grid.Row="0" Grid.Column="2" Margin="2" MinWidth="20" Content="&gt;" Command="{Binding WeekForwardCommand}"/>
 
         <ListView Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1" ItemsSource="{Binding Path=ProjectHours}">
             <ListView.Style>

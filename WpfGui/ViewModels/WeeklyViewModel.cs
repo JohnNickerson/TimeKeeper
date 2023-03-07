@@ -21,6 +21,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private List<Holiday> _holidays;
         private DateTime _projectedEndTime;
         private bool _showEndTime;
+        private RelayCommand _weekBackCommand;
+        private RelayCommand _weekForwardCommand;
 
         public event PropertyChangedEventHandler PropertyChanged;
         #endregion
@@ -98,9 +100,23 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             // Write any holiday names that occur in this week.
             Holidays = _api.GetHolidays(sunday, saturday).OrderBy(m => m.Date).ToList();
         }
+
+        private void WeekBackExecuted()
+        {
+            SearchDate = SearchDate.AddDays(-7);
+        }
+        private void WeekForwardExecuted()
+        {
+            SearchDate = SearchDate.AddDays(7);
+        }
         #endregion
 
         #region Properties
+
+        public ICommand WeekBackCommand => _weekBackCommand ?? (_weekBackCommand = new RelayCommand(WeekBackExecuted, false));
+
+        public ICommand WeekForwardCommand => _weekForwardCommand ?? (_weekForwardCommand = new RelayCommand(WeekForwardExecuted, false));
+
         public List<WeeklyLineItem> ProjectHours
         {
             get { return _projectHours; }
