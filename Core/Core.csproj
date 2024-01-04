@@ -48,8 +48,10 @@
     <Compile Include="DAL\CsvImporter.cs" />
     <Compile Include="DAL\ExpectedHoursService.cs" />
     <Compile Include="DAL\HolidaysCsvMapper.cs" />
+    <Compile Include="DAL\WorkPatternCsvMapper.cs" />
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\IExpectedHoursService.cs" />
+    <Compile Include="Model\DefaultWorkPattern.cs" />
     <Compile Include="Model\Holiday.cs" />
     <Compile Include="Model\TimeLogEntryExtensions.cs" />
     <Compile Include="Model\WeeklyQuery.cs" />

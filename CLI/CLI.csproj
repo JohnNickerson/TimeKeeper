@@ -72,8 +72,10 @@
   <ItemGroup>
     <Compile Include="Options\AddWfhOptions.cs" />
     <Compile Include="Options\AddHolidayOptions.cs" />
+    <Compile Include="Options\AddWorkPatternOptions.cs" />
     <Compile Include="Options\CommitOptions.cs" />
     <Compile Include="Options\DeleteHolidayOptions.cs" />
+    <Compile Include="Options\DeleteWorkPatternOptions.cs" />
     <Compile Include="Options\FlexOptions.cs" />
     <Compile Include="Options\ImportOptions.cs" />
     <Compile Include="Options\MonthlySubOptions.cs" />

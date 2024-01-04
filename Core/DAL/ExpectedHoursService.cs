@@ -11,53 +11,49 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     {
         private Dictionary<DateTime, Holiday> _holidays;
         private readonly IMapper<Holiday> _holidayMapper;
-        // TODO: private readonly Dictionary<DayOfWeek, DefaultDayProperties> _defaultWeek;
-        private readonly Dictionary<DayOfWeek, decimal> _defaultHours;
-        private readonly Dictionary<DayOfWeek, bool> _defaultWfh;
+        private List<DefaultWorkPattern> _workPatterns;
+        private readonly IMapper<DefaultWorkPattern> _workPatternsMapper;
 
-        public ExpectedHoursService(IMapper<Holiday> holidays, params decimal[] defaultHours)
+        public ExpectedHoursService(IMapper<Holiday> holidays, IMapper<DefaultWorkPattern> workPatterns)
         {
             _holidayMapper = holidays;
-            Refresh();
-            _defaultHours = new Dictionary<DayOfWeek, decimal>
-            {
-                [DayOfWeek.Sunday] = defaultHours[0],
-                [DayOfWeek.Monday] = defaultHours[1],
-                [DayOfWeek.Tuesday] = defaultHours[2],
-                [DayOfWeek.Wednesday] = defaultHours[3],
-                [DayOfWeek.Thursday] = defaultHours[4],
-                [DayOfWeek.Friday] = defaultHours[5],
-                [DayOfWeek.Saturday] = defaultHours[6]
-            };
-        }
-
-        public ExpectedHoursService(IMapper<Holiday> holidays, decimal[] defaultHours, bool[] defaultWfh) : this(holidays, defaultHours)
-        {
-            _defaultWfh = new Dictionary<DayOfWeek, bool>
-            {
-                [DayOfWeek.Sunday] = defaultWfh[0],
-                [DayOfWeek.Monday] = defaultWfh[1],
-                [DayOfWeek.Tuesday] = defaultWfh[2],
-                [DayOfWeek.Wednesday] = defaultWfh[3],
-                [DayOfWeek.Thursday] = defaultWfh[4],
-                [DayOfWeek.Friday] = defaultWfh[5],
-                [DayOfWeek.Saturday] = defaultWfh[6],
-            };
-
+            _workPatternsMapper = workPatterns;
         }
 
         public decimal GetExpectedHours(DateTime date)
         {
-            return _holidays.TryGetValue(date.Date, out var foundHoliday)
-                ? foundHoliday.WorkHours
-                : _defaultHours[date.DayOfWeek];
+            if (_holidays.TryGetValue(date.Date, out var foundHoliday))
+            {
+                return foundHoliday.WorkHours; 
+            }
+            else
+            {
+                return GetWorkPattern(date)?.DefaultHours[date.DayOfWeek] ?? 7.6M;
+            }
+        }
+
+        private DefaultWorkPattern GetWorkPattern(DateTime date)
+        {
+            if (_workPatterns == null)
+            {
+                Refresh();
+            }
+            var pattern = _workPatterns.Where(p => p.StartDate <= date && date <= (p.EndDate ?? date))
+                .OrderBy(q => ((q.EndDate ?? date) - q.StartDate).TotalDays)
+                .First();
+            return pattern;
         }
 
         public bool GetExpectedWfh(DateTime date)
         {
-            return _holidays.TryGetValue(date.Date, out var foundHoliday)
-                ? foundHoliday.WorkedFromHome
-                : _defaultWfh[date.DayOfWeek];
+            if (_holidays.TryGetValue(date.Date, out var foundHoliday))
+            {
+                return foundHoliday.WorkedFromHome;
+            }
+            else
+            {
+                return GetWorkPattern(date)?.DefaultWfh[date.DayOfWeek] ?? true;
+            }
         }
 
         public decimal GetExpectedHours(DateTime start, DayOfWeek day)
@@ -91,6 +87,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 _holidays[h.Date] = h;
             }
+            _workPatterns = new List<DefaultWorkPattern>();
+            _workPatterns.AddRange(_workPatternsMapper.LoadAll());
         }
 
         public void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh)
@@ -107,11 +105,36 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
+        private Dictionary<DayOfWeek, T> ToDictionary<T>(T[] values)
+        {
+            var result = new Dictionary<DayOfWeek, T>();
+            int i = 0;
+            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                result[day] = values[i];
+                i++;
+            }
+            return result;
+        }
+
+        public void AddWorkPattern(DateTime startDay, DateTime? endDay, string name, decimal[] hours, bool[] wfh)
+        {
+            _workPatternsMapper.Save(new DefaultWorkPattern
+            {
+                DefaultHours = ToDictionary(hours),
+                DefaultWfh = ToDictionary(wfh),
+                EndDate = endDay,
+                ID = Guid.NewGuid(),
+                Name = name,
+                StartDate = startDay,
+            }) ;
+        }
+
         public void SetWfh(DateTime date, bool wfh = true)
         {
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
-                if (!wfh && currentHoliday.WorkHours == _defaultHours[currentHoliday.Date.DayOfWeek])
+                if (!wfh && currentHoliday.WorkHours == GetExpectedHours(currentHoliday.Date))
                 {
                     // Not a WFH day and setting the default hours - just remove the record.
                     _holidays.Remove(currentHoliday.Date);
@@ -141,7 +164,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
             else
             {
-                return _defaultWfh[date.DayOfWeek];
+                return GetExpectedWfh(date);
             }
         }
 

@@ -25,6 +25,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         static IEnumerable<decimal> _dayHours;
         static IEnumerable<bool> _dayWfh;
         static HolidaysCsvMapper _holmapper;
+        static WorkPatternCsvMapper _workPatternMapper;
         static ExpectedHoursService _xpec;
         static MergeDiskRepository<TimeLogEntry> _repository;
 
@@ -46,7 +47,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Process commands. Configuration is lazy-loaded as needed.
 
             return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
-                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions>(args)
+                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions, AddWorkPatternOptions, DeleteWorkPatternOptions>(args)
                 .MapResult(
                 (ConfigureSubOptions opts) => Initialise(opts),
                 (AddHolidayOptions opts) => AddHoliday(opts, XPec),
@@ -61,13 +62,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 (YearlySubOptions opts) => YearlyReport(opts, XPec, Repository),
                 (CommitOptions opts) => CommitChanges(opts, Repository),
                 (ImportOptions opts) => Import(opts, Repository),
+                (AddWorkPatternOptions opts) => AddWorkPattern(opts, XPec),
+                (DeleteWorkPatternOptions opts) => DelWorkPattern(opts, WorkPatternMapper),
                 errs => 1);
         }
 
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
         static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
         static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile));
-        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, DayHours.ToArray(), DayWfh.ToArray()));
+        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Path.GetDirectoryName(Settings.Default.HolidayFile)));
+        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, WorkPatternMapper));
         static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile)));
 
         public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)
@@ -80,6 +84,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 }
             }
             CheckPause(addHolOpts);
+            return 0;
+        }
+
+        public static int AddWorkPattern(AddWorkPatternOptions options, ExpectedHoursService xpec)
+        {
+            xpec.AddWorkPattern(options.StartDay, options.EndDay, options.Name, 
+                options.WorkHours.Split(',').Select(h => decimal.Parse(h)).ToArray(),
+                options.WorkFromHome.Split(',').Select(w => bool.Parse(w)).ToArray());
             return 0;
         }
 
@@ -105,6 +117,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 holmapper.Delete(found.First());
             }
             CheckPause(delHolOpts);
+            return 0;
+        }
+
+        public static int DelWorkPattern(DeleteWorkPatternOptions options, WorkPatternCsvMapper mapper)
+        {
+            var found = mapper.LoadAll().Where(w => options != null && w.ID.ToString().ToLower().StartsWith(options.ID.ToLower()));
+            if (found.Count() == 1)
+            {
+                mapper.Delete(found.First());
+            }
+            CheckPause(options);
             return 0;
         }
 

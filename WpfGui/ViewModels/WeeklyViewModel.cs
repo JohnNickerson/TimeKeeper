@@ -1,6 +1,7 @@
 ﻿using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -9,6 +10,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
@@ -113,9 +115,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         #region Properties
 
-        public ICommand WeekBackCommand => _weekBackCommand ?? (_weekBackCommand = new RelayCommand(WeekBackExecuted, false));
+        public ICommand WeekBackCommand => _weekBackCommand ?? (_weekBackCommand = new RelayCommand(WeekBackExecuted, () => false));
 
-        public ICommand WeekForwardCommand => _weekForwardCommand ?? (_weekForwardCommand = new RelayCommand(WeekForwardExecuted, false));
+        public ICommand WeekForwardCommand => _weekForwardCommand ?? (_weekForwardCommand = new RelayCommand(WeekForwardExecuted, () => false));
 
         public List<WeeklyLineItem> ProjectHours
         {

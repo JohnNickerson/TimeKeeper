@@ -99,7 +99,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
             var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
-            var expectedHoursService = new ExpectedHoursService(holidaysMapper, xph.ToArray(), xpwfh.ToArray());
+            var workPatternMapper = new WorkPatternCsvMapper(Path.GetDirectoryName(Settings.Default.HolidaysFile));
+            var expectedHoursService = new ExpectedHoursService(holidaysMapper, workPatternMapper);
             var repository = new MergeDiskRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
 
             if (!File.Exists(Settings.Default.TimeLogFileName))
