@@ -24,7 +24,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
                 ISearchSpecification<Holiday> g = new HolidayDateRangeSpecification(StartDate ?? DateTime.Today, EndDate ?? DateTime.MaxValue);
                 if (!string.IsNullOrEmpty(Name))
                 {
-                    g =new AndSpecification<Holiday>(g, new HolidayNameSpecification { Name = Name });
+                    g = new AndSpecification<Holiday>(g, new HolidayNameSpecification { Name = Name });
                 }
 
                 return g;

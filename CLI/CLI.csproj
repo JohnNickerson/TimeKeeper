@@ -81,6 +81,7 @@
     <Compile Include="Options\MonthlySubOptions.cs" />
     <Compile Include="Options\SearchHolidayOptions.cs" />
     <Compile Include="Options\SearchOptions.cs" />
+    <Compile Include="Options\SearchWorkPatternsOptions.cs" />
     <Compile Include="Options\Verbs.cs" />
     <Compile Include="Options\QuarterlyOptions.cs" />
     <Compile Include="Program.cs" />

@@ -47,7 +47,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Process commands. Configuration is lazy-loaded as needed.
 
             return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
-                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions, AddWorkPatternOptions, DeleteWorkPatternOptions>(args)
+                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions,
+                AddWorkPatternOptions, DeleteWorkPatternOptions, SearchWorkPatternsOptions>(args)
                 .MapResult(
                 (ConfigureSubOptions opts) => Initialise(opts),
                 (AddHolidayOptions opts) => AddHoliday(opts, XPec),
@@ -64,7 +65,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 (ImportOptions opts) => Import(opts, Repository),
                 (AddWorkPatternOptions opts) => AddWorkPattern(opts, XPec),
                 (DeleteWorkPatternOptions opts) => DelWorkPattern(opts, WorkPatternMapper),
-                errs => 1);
+                (SearchWorkPatternsOptions opts) => SearchWorkPatterns(opts, WorkPatternMapper),
+                errs => 1); ;
         }
 
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
@@ -140,6 +142,28 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0, 3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
             }
             CheckPause(schHolOpts);
+            return 0;
+        }
+
+        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, WorkPatternCsvMapper workPatternMapper)
+        {
+            if (opts == null) return 1;
+            var results = workPatternMapper.LoadAll().Where(p => opts.Specification.IsSatisfiedBy(p));
+            foreach (var p in results.OrderBy(v => v.StartDate))
+            {
+                WriteLine($"{p.ID.ToString().Substring(0, 8)}\t{p.StartDate:yyyy-MM-dd}\t{p.EndDate:yyyy-MM-dd}\t{p.Name}");
+                List<string> hours = new List<string>();
+                List<string> wfh = new List<string>();
+                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                {
+                    hours.Add($"{day}:{p.DefaultHours[day]}");
+                    wfh.Add($"{day}:{p.DefaultWfh[day]}");
+                }
+                WriteLine(string.Join("\t", hours.ToArray()));
+                WriteLine(string.Join("\t", wfh.ToArray()));
+                WriteLine();
+            }
+            CheckPause(opts);
             return 0;
         }
 

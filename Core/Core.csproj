@@ -79,6 +79,8 @@
     <Compile Include="Search\SpecificationExtensionMethods.cs" />
     <Compile Include="Search\TrueSpecification.cs" />
     <Compile Include="Search\WorkedFromHomeSpecification.cs" />
+    <Compile Include="Search\WorkPatternDateRangeSpecification.cs" />
+    <Compile Include="Search\WorkPatternNameSpecification.cs" />
     <Compile Include="ViewModel.cs" />
     <Compile Include="Model\WeeklyTimesheet.cs" />
   </ItemGroup>
