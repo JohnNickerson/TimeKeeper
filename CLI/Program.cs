@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
@@ -29,7 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         static ExpectedHoursService _xpec;
         static MergeDiskRepository<TimeLogEntry> _repository;
 
-        static int Main(string[] args)
+        static void Main(string[] args)
         {
             if (Settings.Default.UpgradeRequired)
             {
@@ -40,33 +41,36 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (!Settings.Default.Configured)
             {
-                return Parser.Default.ParseArguments<ConfigureSubOptions>(args)
+                Parser.Default.ParseArguments<ConfigureSubOptions>(args)
                     .MapResult(Initialise, errs => 1);
             }
 
             // Process commands. Configuration is lazy-loaded as needed.
+            var types = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<VerbAttribute>() != null).ToArray();
+            Parser.Default.ParseArguments(args, types)
+                .WithParsed<ConfigureSubOptions>(opts => Initialise(opts))
+                .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, XPec))
+                .WithParsed<AddWfhOptions>(opts => AddWfh(opts, XPec))
+                .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolMapper))
+                .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolMapper))
+                .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, XPec, Repository))
+                .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, XPec, Repository, HolMapper))
+                .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, XPec, Repository))
+                .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, XPec, Repository))
+                .WithParsed<SearchOptions>(opts => Search(opts, XPec, Repository))
+                .WithParsed<YearlySubOptions>(opts => YearlyReport(opts, XPec, Repository))
+                .WithParsed<CommitOptions>(opts => CommitChanges(opts, Repository))
+                .WithParsed<ImportOptions>(opts => Import(opts, Repository))
+                .WithParsed<AddWorkPatternOptions>(opts => AddWorkPattern(opts, XPec))
+                .WithParsed<DeleteWorkPatternOptions>(opts => DelWorkPattern(opts, WorkPatternMapper))
+                .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternMapper))
+                .WithParsed<UpdateWorkPatternOptions>(opts => UpdateWorkPattern(opts, XPec))
+                .WithNotParsed(errs => HandleErrors(errs));
+        }
 
-            return Parser.Default.ParseArguments<ConfigureSubOptions, AddHolidayOptions, AddWfhOptions, DeleteHolidayOptions, SearchHolidayOptions
-                , FlexOptions, WeeklySubOptions, MonthlySubOptions, QuarterlyOptions, SearchOptions, YearlySubOptions, CommitOptions, ImportOptions,
-                AddWorkPatternOptions, DeleteWorkPatternOptions, SearchWorkPatternsOptions>(args)
-                .MapResult(
-                (ConfigureSubOptions opts) => Initialise(opts),
-                (AddHolidayOptions opts) => AddHoliday(opts, XPec),
-                (AddWfhOptions opts) => AddWfh(opts, XPec),
-                (DeleteHolidayOptions opts) => DelHoliday(opts, HolMapper),
-                (SearchHolidayOptions opts) => SearchHolidays(opts, HolMapper),
-                (FlexOptions opts) => ShowFlexTime(opts, XPec, Repository),
-                (WeeklySubOptions opts) => WeeklyReport(opts, XPec, Repository, HolMapper),
-                (MonthlySubOptions opts) => MonthlyReport(opts, XPec, Repository),
-                (QuarterlyOptions opts) => QuarterlyReport(opts, XPec, Repository),
-                (SearchOptions opts) => Search(opts, XPec, Repository),
-                (YearlySubOptions opts) => YearlyReport(opts, XPec, Repository),
-                (CommitOptions opts) => CommitChanges(opts, Repository),
-                (ImportOptions opts) => Import(opts, Repository),
-                (AddWorkPatternOptions opts) => AddWorkPattern(opts, XPec),
-                (DeleteWorkPatternOptions opts) => DelWorkPattern(opts, WorkPatternMapper),
-                (SearchWorkPatternsOptions opts) => SearchWorkPatterns(opts, WorkPatternMapper),
-                errs => 1); ;
+        private static int HandleErrors(object errs)
+        {
+            return 1;
         }
 
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
@@ -94,6 +98,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             xpec.AddWorkPattern(options.StartDay, options.EndDay, options.Name, 
                 options.WorkHours.Split(',').Select(h => decimal.Parse(h)).ToArray(),
                 options.WorkFromHome.Split(',').Select(w => bool.Parse(w)).ToArray());
+            CheckPause(options);
             return 0;
         }
 
@@ -163,6 +168,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 WriteLine(string.Join("\t", wfh.ToArray()));
                 WriteLine();
             }
+            CheckPause(opts);
+            return 0;
+        }
+
+        private static int UpdateWorkPattern(UpdateWorkPatternOptions opts, ExpectedHoursService hoursService)
+        {
+            if (opts == null) return 1;
+            hoursService.UpdateWorkPattern(opts.ID, opts.StartDay, opts.EndDay, opts.Name,
+                opts.WorkHours?.Split(',').Select(h => decimal.Parse(h)).ToArray(),
+                opts.WorkFromHome?.Split(',').Select(w => bool.Parse(w)).ToArray());
             CheckPause(opts);
             return 0;
         }

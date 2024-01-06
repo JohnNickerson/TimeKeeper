@@ -172,5 +172,21 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= maxDate);
         }
+
+        public void UpdateWorkPattern(string iD, DateTime? startDay, DateTime? endDay, string name, decimal[] hours, bool[] wfh)
+        {
+            var found = _workPatternsMapper.LoadAll().Where(w => w.ID.ToString().ToLower().StartsWith(iD.ToLower()));
+            if (found.Count() == 1)
+            {
+                var foundItem = found.First();
+                _workPatternsMapper.Delete(foundItem);
+                foundItem.StartDate = startDay ?? foundItem.StartDate;
+                if (endDay.HasValue) foundItem.EndDate = endDay.Value;
+                foundItem.Name = name ?? foundItem.Name;
+                if (hours != null) foundItem.DefaultHours = ToDictionary(hours);
+                if (wfh != null) foundItem.DefaultWfh = ToDictionary(wfh);
+                _workPatternsMapper.Save(foundItem);
+            }
+        }
     }
 }
