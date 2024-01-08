@@ -75,10 +75,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
         static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
-        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.HolidayFile));
-        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Path.GetDirectoryName(Settings.Default.HolidayFile)));
+        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Path.Combine(Settings.Default.FilePath, "holidays.csv")));
+        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Path.Combine(Settings.Default.FilePath, "workpatterns.csv")));
         static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, WorkPatternMapper));
-        static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.LocalFile), Path.GetDirectoryName(Settings.Default.LocalFile)));
+        static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv")), Settings.Default.FilePath));
 
         public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)
         {
@@ -583,8 +583,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static int Initialise(ConfigureSubOptions configOptions)
         {
-            Settings.Default.LocalFile = configOptions.FileName;
-            Settings.Default.HolidayFile = configOptions.HolidaysFileName;
+            Settings.Default.FilePath = configOptions.DataFilePath;
 
             WriteLine();
             Settings.Default.Configured = true;

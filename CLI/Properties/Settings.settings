@@ -2,17 +2,14 @@
 <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="AssimilationSoftware.TimeKeeper.CLI.Properties" GeneratedClassName="Settings">
   <Profiles />
   <Settings>
-    <Setting Name="LocalFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%OneDrive%\Work\time.csv</Value>
-    </Setting>
     <Setting Name="Configured" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
     </Setting>
-    <Setting Name="HolidayFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%OneDrive%\Work\holidays.csv</Value>
-    </Setting>
     <Setting Name="UpgradeRequired" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="FilePath" Type="System.String" Scope="User">
+      <Value Profile="(Default)">%OneDrive%\Work</Value>
     </Setting>
   </Settings>
 </SettingsFile>

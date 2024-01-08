@@ -9,16 +9,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         public bool PauseAtEnd { get; set; }
     }
 
-    [Verb("init", HelpText = "Reconfigure the input file location")]
+    [Verb("init", HelpText = "Reconfigure the file storage location")]
     public class ConfigureSubOptions : GeneralOptions
     {
-        [Option('f', "file", Required = true, HelpText = "The location of the data file.")]
-        public string FileName { get; set; }
+        [Option('f', "folder", Required = true, HelpText = "The location of the data folder.")]
+        public string DataFilePath { get; set; }
 
-        [Option('h', "holidays", Required = true, HelpText = "The location of the holiday data file.")]
-        public string HolidaysFileName { get; set; }
-
-        public bool IsValid => !string.IsNullOrEmpty(FileName) && !string.IsNullOrEmpty(HolidaysFileName);
+        public bool IsValid => !string.IsNullOrEmpty(DataFilePath);
     }
 
     [Verb("weekly", HelpText = "Generate a weekly report")]
