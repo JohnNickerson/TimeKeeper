@@ -19,6 +19,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('e', "end", HelpText = "The last day when the work pattern applies. Assumed to be open-ended if not provided.")]
         public DateTime? EndDay { get; set; }
 
+        [Option("clear-end", HelpText = "True to remove the end date.", Default = false)]
+        public bool ClearEndDate { get; set; }
+
         [Option("name", HelpText = "A new name for the pattern, if appropriate.", Default = "")]
         public string Name { get; set; }
 

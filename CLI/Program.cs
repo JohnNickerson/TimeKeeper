@@ -95,7 +95,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int AddWorkPattern(AddWorkPatternOptions options, ExpectedHoursService xpec)
         {
-            xpec.AddWorkPattern(options.StartDay, options.EndDay, options.Name, 
+            xpec.AddWorkPattern(options.StartDay, options.EndDay, options.Name,
                 options.WorkHours.Split(',').Select(h => decimal.Parse(h)).ToArray(),
                 options.WorkFromHome.Split(',').Select(w => bool.Parse(w)).ToArray());
             CheckPause(options);
@@ -175,7 +175,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         private static int UpdateWorkPattern(UpdateWorkPatternOptions opts, ExpectedHoursService hoursService)
         {
             if (opts == null) return 1;
-            hoursService.UpdateWorkPattern(opts.ID, opts.StartDay, opts.EndDay, opts.Name,
+            hoursService.UpdateWorkPattern(opts.ID, opts.StartDay, opts.EndDay, opts.ClearEndDate, opts.Name,
                 opts.WorkHours?.Split(',').Select(h => decimal.Parse(h)).ToArray(),
                 opts.WorkFromHome?.Split(',').Select(w => bool.Parse(w)).ToArray());
             CheckPause(opts);

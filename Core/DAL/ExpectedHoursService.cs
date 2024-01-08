@@ -24,7 +24,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         {
             if (_holidays.TryGetValue(date.Date, out var foundHoliday))
             {
-                return foundHoliday.WorkHours; 
+                return foundHoliday.WorkHours;
             }
             else
             {
@@ -127,7 +127,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 ID = Guid.NewGuid(),
                 Name = name,
                 StartDate = startDay,
-            }) ;
+            });
         }
 
         public void SetWfh(DateTime date, bool wfh = true)
@@ -159,7 +159,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public bool WorkedFromHome(DateTime date)
         {
             if (_holidays.TryGetValue(date.Date, out var foundHoliday))
-            { 
+            {
                 return foundHoliday.WorkedFromHome;
             }
             else
@@ -173,7 +173,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= maxDate);
         }
 
-        public void UpdateWorkPattern(string iD, DateTime? startDay, DateTime? endDay, string name, decimal[] hours, bool[] wfh)
+        public void UpdateWorkPattern(string iD, DateTime? startDay, DateTime? endDay, bool removeEndDate, string name, decimal[] hours, bool[] wfh)
         {
             var found = _workPatternsMapper.LoadAll().Where(w => w.ID.ToString().ToLower().StartsWith(iD.ToLower()));
             if (found.Count() == 1)
@@ -181,8 +181,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 var foundItem = found.First();
                 _workPatternsMapper.Delete(foundItem);
                 foundItem.StartDate = startDay ?? foundItem.StartDate;
-                if (endDay.HasValue) foundItem.EndDate = endDay.Value;
-                foundItem.Name = name ?? foundItem.Name;
+                if (removeEndDate) foundItem.EndDate = null;
+                else if (endDay.HasValue) foundItem.EndDate = endDay.Value;
+                foundItem.Name = String.IsNullOrEmpty(name) ? foundItem.Name : name;
                 if (hours != null) foundItem.DefaultHours = ToDictionary(hours);
                 if (wfh != null) foundItem.DefaultWfh = ToDictionary(wfh);
                 _workPatternsMapper.Save(foundItem);
