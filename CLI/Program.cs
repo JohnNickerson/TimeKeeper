@@ -156,16 +156,39 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             var results = workPatternMapper.LoadAll().Where(p => opts.Specification.IsSatisfiedBy(p));
             foreach (var p in results.OrderBy(v => v.StartDate))
             {
-                WriteLine($"{p.ID.ToString().Substring(0, 8)}\t{p.StartDate:yyyy-MM-dd}\t{p.EndDate:yyyy-MM-dd}\t{p.Name}");
-                List<string> hours = new List<string>();
-                List<string> wfh = new List<string>();
+                WriteLine();
+                Write($"{p.Name} ({p.ID.ToString().Substring(0, 8)})\tApplies from {p.StartDate:yyyy-MM-dd}");
+                if (p.EndDate.HasValue) WriteLine($" to {p.EndDate:yyyy-MM-dd}");
+                else WriteLine();
+
+                var tab = new Table
+                {
+                    Columns = new List<Column>
+                        {
+                            new Column {Heading="" },
+                            new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
+                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right  },
+                            new Column {Heading="Total", Alignment= ColumnAlignment.Right  }
+                        }
+                };
+                tab.MaxWidth = Console.WindowWidth - 2;
+
+                var hours = new Row("Expected");
+                var wfh = new Row("WFH");
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    hours.Add($"{day}:{p.DefaultHours[day]}");
-                    wfh.Add($"{day}:{p.DefaultWfh[day]}");
+                    hours.Data.Add(TimeSpan.FromHours((double)p.DefaultHours[day]).FormatLongTime(_fraction));
+                    wfh.Data.Add(p.DefaultWfh[day] ? "WFH" : " ");
                 }
-                WriteLine(string.Join("\t", hours.ToArray()));
-                WriteLine(string.Join("\t", wfh.ToArray()));
+                tab.Rows.Add(hours);
+                tab.Rows.Add(wfh);
+
+                WriteLine(tab.ToDisplayString());
                 WriteLine();
             }
             CheckPause(opts);

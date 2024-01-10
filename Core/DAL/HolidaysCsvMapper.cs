@@ -33,9 +33,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public IEnumerable<Holiday> LoadAll()
         {
-            if (!File.Exists(_filename)) return new List<Holiday>();
+            if (!File.Exists(_filename)) yield break;
             var skip1 = true;
-            var result = new List<Holiday>();
             foreach (var lin in File.ReadAllLines(_filename))
             {
                 if (skip1)
@@ -45,17 +44,17 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 else
                 {
                     var bits = lin.Split(',');
-                    result.Add(new Holiday
+                    yield return new Holiday
                     {
                         Date = DateTime.Parse(bits[0]),
                         Title = bits[1],
                         ID = new Guid(bits[2]),
                         WorkHours = bits.Length >= 4 ? decimal.Parse(bits[3]) : 0,
                         WorkedFromHome = bits.Length >= 5 && bool.Parse(bits[4])
-                    });
+                    };
                 }
             }
-            return result;
+            yield break;
         }
 
         public void Delete(string iD)

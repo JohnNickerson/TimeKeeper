@@ -33,7 +33,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public IEnumerable<DefaultWorkPattern> LoadAll()
         {
-            if (!File.Exists(_filename)) return new List<DefaultWorkPattern>();
+            if (!File.Exists(_filename)) yield break;
             var skip1 = true;
             var result = new List<DefaultWorkPattern>();
             foreach (var lin in File.ReadAllLines(_filename))
@@ -44,14 +44,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 }
                 else if (DefaultWorkPattern.TryParse(lin, out var pattern))
                 {
-                    result.Add(pattern);
+                    yield return pattern;
                 }
                 else
                 {
                     Trace.WriteLine("WorkPattern parse error: " + lin);
                 }
             }
-            return result;
+            yield break;
         }
 
         public void Save(DefaultWorkPattern item)
