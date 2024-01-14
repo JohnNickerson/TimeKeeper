@@ -9,8 +9,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
@@ -18,44 +16,11 @@
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
-        <Label Grid.Column="0" Grid.Row="0">Time log file:</Label>
-        <TextBox Grid.Column="1" Grid.Row="0" Text="{Binding TimeLogFileName}" Margin="1"></TextBox>
+        <Label Grid.Column="0" Grid.Row="0">Data folder:</Label>
+        <TextBox Grid.Column="1" Grid.Row="0" Text="{Binding FilePath}" Margin="1"></TextBox>
         <Button Grid.Row="0" Grid.Column="2" Content="..." Width="20" Margin="2" Click="BrowseTimeFile"/>
 
-        <Label Grid.Column="0" Grid.Row="1">Holidays data file:</Label>
-        <TextBox Grid.Column="1" Grid.Row="1" Text="{Binding HolidaysFile}" Margin="1"></TextBox>
-        <Button Grid.Row="1" Grid.Column="2" Content="..." Margin="2" Click="BrowseHolidaysFile"/>
-
-        <UniformGrid Columns="8" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
-            <TextBlock Text="Day:" Margin="5,0"/>
-            <TextBlock Text="Sun"/>
-            <TextBlock Text="Mon"/>
-            <TextBlock Text="Tue"/>
-            <TextBlock Text="Wed"/>
-            <TextBlock Text="Thu"/>
-            <TextBlock Text="Fri"/>
-            <TextBlock Text="Sat"/>
-
-            <TextBlock Text="Hours:" Margin="5,0"/>
-            <TextBox Text="{Binding SunHours}" Margin="1"/>
-            <TextBox Text="{Binding MonHours}" Margin="1"/>
-            <TextBox Text="{Binding TueHours}" Margin="1"/>
-            <TextBox Text="{Binding WedHours}" Margin="1"/>
-            <TextBox Text="{Binding ThuHours}" Margin="1"/>
-            <TextBox Text="{Binding FriHours}" Margin="1"/>
-            <TextBox Text="{Binding SatHours}" Margin="1"/>
-
-            <TextBlock Text="WFH:" Margin="5,0"/>
-            <CheckBox IsChecked="{Binding SunWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding MonWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding TueWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding WedWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding ThuWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding FriWfh}" Margin="1" HorizontalAlignment="Center"/>
-            <CheckBox IsChecked="{Binding SatWfh}" Margin="1" HorizontalAlignment="Center"/>
-        </UniformGrid>
-
-        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
+        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal">
             <Button Content="OK" Width="50" Margin="2" Click="OkClick"/>
             <Button Content="Cancel" Width="50" Margin="2" IsCancel="True"/>
         </StackPanel>

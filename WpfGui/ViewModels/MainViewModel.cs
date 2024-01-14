@@ -115,11 +115,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
 
             // Apply configuration.
-            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
-            var workPatternsMapper = new WorkPatternCsvMapper(Path.GetDirectoryName(Settings.Default.HolidaysFile));
+            var holidaysMapper = new HolidaysCsvMapper(Path.Combine(Settings.Default.FilePath, "holidays.csv"));
+            var workPatternsMapper = new WorkPatternCsvMapper(Path.Combine(Settings.Default.FilePath, "workpatterns.csv"));
             var xph = new ExpectedHoursService(holidaysMapper, workPatternsMapper);
 
-            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.TimeLogFileName), Path.GetDirectoryName(Settings.Default.TimeLogFileName)), DateTime.Now, xph);
+            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.FilePath), Path.GetDirectoryName(Settings.Default.FilePath)), DateTime.Now, xph);
             _api.Refresh();
             UpdateHistories();
         }

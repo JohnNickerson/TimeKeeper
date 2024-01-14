@@ -18,6 +18,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
         private void BrowseTimeFile(object sender, RoutedEventArgs e)
         {
+            // TODO: Change to folder browser
             var dlg = new OpenFileDialog();
             dlg.FileName = "time"; // Default file name
             dlg.DefaultExt = ".csv"; // Default file extension
@@ -27,22 +28,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
 
             if (dlg.ShowDialog() ?? false)
             {
-                ((Settings)DataContext).TimeLogFileName = dlg.FileName;
-            }
-        }
-
-        private void BrowseHolidaysFile(object sender, RoutedEventArgs e)
-        {
-            var dlg = new OpenFileDialog();
-            dlg.FileName = "holidays"; // Default file name
-            dlg.DefaultExt = ".csv"; // Default file extension
-            dlg.Filter = "Comma-separated value documents (.csv)|*.csv"; // Filter files by extension
-            dlg.Title = "Holidays data file";
-            dlg.CheckFileExists = false;
-
-            if (dlg.ShowDialog() ?? false)
-            {
-                ((Settings)DataContext).HolidaysFile = dlg.FileName;
+                ((Settings)DataContext).FilePath = Path.GetDirectoryName(dlg.FileName);
             }
         }
 

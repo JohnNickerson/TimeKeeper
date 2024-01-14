@@ -11,10 +11,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     public class HolidaysCsvMapper : IMapper<Holiday>
     {
         private readonly string _filename;
-
-        public HolidaysCsvMapper(string file)
+        public HolidaysCsvMapper(string path, string fileName = "holidays.csv")
         {
-            _filename = file;
+            _filename = Path.Combine(path, fileName);
+            EnsureFile();
         }
 
         public void Save(Holiday item)

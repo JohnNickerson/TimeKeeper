@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AssimilationSoftware.Cuneiform;
+using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
@@ -75,8 +76,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
         static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
-        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Path.Combine(Settings.Default.FilePath, "holidays.csv")));
-        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Path.Combine(Settings.Default.FilePath, "workpatterns.csv")));
+        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.FilePath));
+        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath));
         static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, WorkPatternMapper));
         static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv")), Settings.Default.FilePath));
 
@@ -114,7 +115,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int DelHoliday(DeleteHolidayOptions delHolOpts, HolidaysCsvMapper holmapper)
+        public static int DelHoliday(DeleteHolidayOptions delHolOpts, IMapper<Holiday> holmapper)
         {
             // Remove the holiday with the given ID.
             var found = holmapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
@@ -127,7 +128,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int DelWorkPattern(DeleteWorkPatternOptions options, WorkPatternCsvMapper mapper)
+        public static int DelWorkPattern(DeleteWorkPatternOptions options, IMapper<DefaultWorkPattern> mapper)
         {
             var found = mapper.LoadAll().Where(w => options != null && w.ID.ToString().ToLower().StartsWith(options.ID.ToLower()));
             if (found.Count() == 1)
@@ -138,7 +139,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int SearchHolidays(SearchHolidayOptions schHolOpts, HolidaysCsvMapper holmapper)
+        public static int SearchHolidays(SearchHolidayOptions schHolOpts, IMapper<Holiday> holmapper)
         {
             var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
             foreach (var h in results.OrderBy(m => m.Date))
@@ -150,7 +151,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, WorkPatternCsvMapper workPatternMapper)
+        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, IMapper<DefaultWorkPattern> workPatternMapper)
         {
             if (opts == null) return 1;
             var results = workPatternMapper.LoadAll().Where(p => opts.Specification.IsSatisfiedBy(p));

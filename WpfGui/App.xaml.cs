@@ -30,10 +30,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 Settings.Default.Save();
             }
 
-            if (!Settings.Default.Configured || !File.Exists(Environment.ExpandEnvironmentVariables(Settings.Default.TimeLogFileName)))
+            if (!Settings.Default.Configured || !File.Exists(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath)))
             {
-                Settings.Default.TimeLogFileName = Environment.ExpandEnvironmentVariables(Settings.Default.TimeLogFileName);
-                Settings.Default.HolidaysFile = Environment.ExpandEnvironmentVariables(Settings.Default.HolidaysFile);
+                Settings.Default.FilePath = Environment.ExpandEnvironmentVariables(Settings.Default.FilePath);
                 var opts = new Options
                 {
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -53,18 +52,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var xph = new List<decimal>
-            {
-                Settings.Default.SunHours, Settings.Default.MonHours, Settings.Default.TueHours,
-                Settings.Default.WedHours, Settings.Default.ThuHours, Settings.Default.FriHours,
-                Settings.Default.SatHours
-            };
-            var xpwfh = new List<bool>
-            {
-                Settings.Default.SunWfh, Settings.Default.MonWfh, Settings.Default.TueWfh, Settings.Default.WedWfh, Settings.Default.ThuWfh, Settings.Default.FriWfh, Settings.Default.SatWfh
-            };
-
-            var timeLogDirectory = Path.GetDirectoryName(Settings.Default.TimeLogFileName);
+            var timeLogDirectory = Path.GetDirectoryName(Settings.Default.FilePath);
             if (!Directory.Exists(timeLogDirectory))
             {
                 // Prompt to create path.
@@ -81,7 +69,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var holidaysDirectory = Path.GetDirectoryName(Settings.Default.HolidaysFile);
+            var holidaysDirectory = Settings.Default.FilePath;
             if (!Directory.Exists(holidaysDirectory))
             {
                 var createDir = MessageBox.Show($"The folder {holidaysDirectory} does not exist. Create it now?", "Folder does not exist",
@@ -97,22 +85,16 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var timeMapper = new TimeLogCsvMapper(Settings.Default.TimeLogFileName);
-            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.HolidaysFile);
-            var workPatternMapper = new WorkPatternCsvMapper(Path.GetDirectoryName(Settings.Default.HolidaysFile));
+            var timeMapper = new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv"));
+            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.FilePath);
+            var workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath);
             var expectedHoursService = new ExpectedHoursService(holidaysMapper, workPatternMapper);
             var repository = new MergeDiskRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
 
-            if (!File.Exists(Settings.Default.TimeLogFileName))
+            if (!File.Exists(Path.Combine(Settings.Default.FilePath, "time.csv")))
             {
                 timeMapper.SaveAll(new List<TimeLogEntry>());
                 timeMapper.LoadAll();
-            }
-
-            if (!File.Exists(Settings.Default.HolidaysFile))
-            {
-                holidaysMapper.SaveAll(new List<Holiday>());
-                holidaysMapper.LoadAll();
             }
 
             // Set start time - either default to now or to the last used end time.

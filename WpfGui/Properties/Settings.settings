@@ -2,8 +2,8 @@
 <SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="AssimilationSoftware.TimeKeeper.Wpf.Properties" GeneratedClassName="Settings">
   <Profiles />
   <Settings>
-    <Setting Name="TimeLogFileName" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%OneDrive%\Work\time.csv</Value>
+    <Setting Name="FilePath" Type="System.String" Scope="User">
+      <Value Profile="(Default)">%OneDrive%\Work</Value>
     </Setting>
     <Setting Name="Configured" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">False</Value>
@@ -11,59 +11,14 @@
     <Setting Name="LastStart" Type="System.DateTime" Scope="User">
       <Value Profile="(Default)">1979-07-10</Value>
     </Setting>
-    <Setting Name="HolidaysFile" Type="System.String" Scope="User">
-      <Value Profile="(Default)">%OneDrive%\Work\holidays.csv</Value>
-    </Setting>
     <Setting Name="WindowX" Type="System.Double" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
     <Setting Name="WindowY" Type="System.Double" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
-    <Setting Name="SunHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">0</Value>
-    </Setting>
-    <Setting Name="MonHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">7.6</Value>
-    </Setting>
-    <Setting Name="TueHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">7.6</Value>
-    </Setting>
-    <Setting Name="WedHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">7.6</Value>
-    </Setting>
-    <Setting Name="ThuHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">7.6</Value>
-    </Setting>
-    <Setting Name="FriHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">7.6</Value>
-    </Setting>
-    <Setting Name="SatHours" Type="System.Decimal" Scope="User">
-      <Value Profile="(Default)">0</Value>
-    </Setting>
     <Setting Name="UpgradeRequired" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="SunWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
-    </Setting>
-    <Setting Name="MonWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="TueWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="WedWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="ThuWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="FriWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="SatWfh" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="WindowWidth" Type="System.Double" Scope="User">
       <Value Profile="(Default)">0</Value>
