@@ -25,6 +25,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         private void EnsureFile()
         {
+            var dir = Path.GetDirectoryName(_filename);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
             if (!File.Exists(_filename))
             {
                 File.AppendAllLines(_filename, new[] { "Date,Name,ID,Hours,WFH" });

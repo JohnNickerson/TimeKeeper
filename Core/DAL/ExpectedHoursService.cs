@@ -89,6 +89,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
             _workPatterns = new List<DefaultWorkPattern>();
             _workPatterns.AddRange(_workPatternsMapper.LoadAll());
+            if (!_workPatterns.Any())
+            {
+                // TODO: Raise an error or something?
+                _workPatterns.Add(DefaultWorkPattern.Blank);
+            }
         }
 
         public void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh)

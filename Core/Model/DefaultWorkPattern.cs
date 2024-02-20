@@ -14,6 +14,31 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
         public DateTime StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public string Name { get; set; }
+        public static DefaultWorkPattern Blank
+        {
+            get
+            {
+                var blank = new DefaultWorkPattern()
+                {
+                    DefaultHours = new Dictionary<DayOfWeek, decimal>(),
+                    DefaultWfh = new Dictionary<DayOfWeek, bool>(),
+                    EndDate = DateTime.MaxValue,
+                    ID = Guid.Empty,
+                    IsDeleted = false,
+                    LastModified = DateTime.MinValue,
+                    PrevRevision = Guid.Empty,
+                    RevisionGuid = Guid.Empty,
+                    Name = string.Empty,
+                    StartDate = DateTime.MinValue
+                };
+                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                {
+                    blank.DefaultHours[day] = 0;
+                    blank.DefaultWfh[day] = false;
+                }
+                return blank;
+            }
+        }
 
         public DefaultWorkPattern() : base()
         {

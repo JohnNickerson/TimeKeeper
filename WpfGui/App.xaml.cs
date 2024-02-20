@@ -30,7 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 Settings.Default.Save();
             }
 
-            if (!Settings.Default.Configured || !File.Exists(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath)))
+            if (!Settings.Default.Configured || !Directory.Exists(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath)))
             {
                 Settings.Default.FilePath = Environment.ExpandEnvironmentVariables(Settings.Default.FilePath);
                 var opts = new Options
@@ -52,7 +52,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var timeLogDirectory = Path.GetDirectoryName(Settings.Default.FilePath);
+            var timeLogDirectory = Settings.Default.FilePath;
             if (!Directory.Exists(timeLogDirectory))
             {
                 // Prompt to create path.
