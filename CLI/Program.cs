@@ -4,7 +4,6 @@ using System.Configuration;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
@@ -18,6 +17,8 @@ using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
 using static System.Console;
+using Spectre.Console;
+using Spectre.Console.Rendering;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -162,34 +163,31 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 if (p.EndDate.HasValue) WriteLine($" to {p.EndDate:yyyy-MM-dd}");
                 else WriteLine();
 
-                var tab = new Table
-                {
-                    Columns = new List<Column>
-                        {
-                            new Column {Heading="" },
-                            new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Total", Alignment= ColumnAlignment.Right  }
-                        }
-                };
-                tab.MaxWidth = Console.WindowWidth - 2;
+                var tab = new Table();
+                tab.AddColumns(
+                            new TableColumn(""),
+                            new TableColumn("Sun").RightAligned(),
+                            new TableColumn("Mon").RightAligned(),
+                            new TableColumn("Tue").RightAligned(),
+                            new TableColumn("Wed").RightAligned(),
+                            new TableColumn("Thu").RightAligned(),
+                            new TableColumn("Fri").RightAligned(),
+                            new TableColumn("Sat").RightAligned(),
+                            new TableColumn("Total").RightAligned()
+                        );
 
-                var hours = new Row("Expected");
-                var wfh = new Row("WFH");
+                var hours = new List<IRenderable>() { new Markup("Expected") };
+                var wfh = new List<IRenderable>() { new Markup("WFH") };
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    hours.Data.Add(TimeSpan.FromHours((double)p.DefaultHours[day]).FormatLongTime(_fraction));
-                    wfh.Data.Add(p.DefaultWfh[day] ? "WFH" : " ");
+                    hours.Add(new Markup(TimeSpan.FromHours((double)p.DefaultHours[day]).FormatLongTime(_fraction)));
+                    wfh.Add(new Markup(p.DefaultWfh[day] ? "WFH" : " "));
                 }
                 tab.Rows.Add(hours);
                 tab.Rows.Add(wfh);
 
-                WriteLine(tab.ToDisplayString());
+                AnsiConsole.Write(tab);
+                WriteLine();
                 WriteLine();
             }
             CheckPause(opts);
@@ -213,33 +211,28 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             var startday = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
             var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
             alltimes.Refresh();
-            var t = new Table
-            {
-                Columns = new List<Column>
-                            {
-                                new Column { Heading = "Week Ending", Format = "dd/MM/yyyy" },
-                                new Column { Heading = "Hours"},
-                                new Column { Heading = "Overtime", Alignment = ColumnAlignment.Right }
-                            }
-            };
+            var t = new Table();
+            t.AddColumns(
+                                new TableColumn("Week Ending"),
+                                new TableColumn("Hours"),
+                                new TableColumn("Overtime").RightAligned()
+            );
             var flexTime = alltimes.GetFlexReport(startday, endDay);
             foreach (var wks in flexTime.FlexTimes.OrderBy(tm => tm.WeekEndDate))
             {
-                t.Rows.Add(new Row
+                t.Rows.Add(new List<IRenderable>
                 {
-                    Data = new List<object>
-                            {
-                                wks.WeekEndDate,
-                                wks.WorkedHours.FormatLongTime(_fraction),
-                                wks.FlexTime.FormatLongTime(_fraction)
-                            }
+                                new Markup(wks.WeekEndDate.ToString("dd/MM/yyyy")),
+                                new Markup(wks.WorkedHours.FormatLongTime(_fraction)),
+                                new Markup(wks.FlexTime.FormatLongTime(_fraction))
                 });
             }
             // The Big Show - total for all weeks.
-            t.Rows.Add(new Row());
-            t.Rows.Add(new Row("Total", string.Empty, flexTime.TotalFlexTime.FormatLongTime(_fraction)));
+            t.AddEmptyRow();
+            t.Rows.Add(new List<IRenderable>() { new Markup("Total"), new Markup(string.Empty), new Markup(flexTime.TotalFlexTime.FormatLongTime(_fraction)) });
 
-            WriteLine(t.ToDisplayString());
+            AnsiConsole.Write(t);
+            WriteLine();
             CheckPause(flexOptions);
             return 0;
         }
@@ -291,101 +284,98 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Better to encapsulate the LINQ from the Windows version.
 
             // Use two tabs to start the line.
-            var tab = new Table
-            {
-                Columns = new List<Column>
-                        {
-                            new Column {Heading="Project" },
-                            new Column {Heading="Sun", Alignment= ColumnAlignment.Right },
-                            new Column {Heading="Mon", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Tue", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Wed", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Thu", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Fri", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Sat", Alignment= ColumnAlignment.Right  },
-                            new Column {Heading="Total", Alignment= ColumnAlignment.Right  }
-                        }
-            };
+            var tab = new Table();
+            tab.AddColumns(
+                            new TableColumn("Project"),
+                            new TableColumn("Sun").RightAligned(),
+                            new TableColumn("Mon").RightAligned(),
+                            new TableColumn("Tue").RightAligned(),
+                            new TableColumn("Wed").RightAligned(),
+                            new TableColumn("Thu").RightAligned(),
+                            new TableColumn("Fri").RightAligned(),
+                            new TableColumn("Sat").RightAligned(),
+                            new TableColumn("Total").RightAligned()
+            );
 
             // Start times.
             if (weeklyOptions.ShowStartAndEnd)
             {
-                var startrow = new Row();
-                startrow.Data.Add("Start");
+                var startrow = new List<IRenderable>();
+                startrow.Add(new Markup("Start"));
 
-                var endrow = new Row();
-                endrow.Data.Add("End");
+                var endrow = new List<IRenderable>();
+                endrow.Add(new Markup("End"));
 
-                var breakrow = new Row();
-                breakrow.Data.Add("Breaks");
+                var breakrow = new List<IRenderable>();
+                breakrow.Add(new Markup("Breaks"));
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    startrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetStartTime(day)));
-                    endrow.Data.Add(string.Format("{0:HH:mm}", alltimes.GetEndTime(day)));
-                    breakrow.Data.Add(alltimes.GetBreakTotal(day).FormatLongTime(_fraction));
+                    startrow.Add(new Markup(string.Format("{0:HH:mm}", alltimes.GetStartTime(day))));
+                    endrow.Add(new Markup(string.Format("{0:HH:mm}", alltimes.GetEndTime(day))));
+                    breakrow.Add(new Markup(alltimes.GetBreakTotal(day).FormatLongTime(_fraction)));
                 }
                 tab.Rows.Add(startrow);
                 tab.Rows.Add(endrow);
                 tab.Rows.Add(breakrow);
-                tab.Rows.Add(new Row());
+                tab.AddEmptyRow();
             }
             foreach (var project in alltimes.Projects)
             {
-                var row = new Row();
+                var row = new List<IRenderable>();
                 if (alltimes.GetTotal(project).Ticks > 0)
                 {
-                    row.Data.Add(project);
+                    row.Add(new Markup(project));
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
                         var entry = alltimes.GetTime(day, project);
-                        row.Data.Add(entry.FormatLongTime(_fraction));
+                        row.Add(new Markup(entry.FormatLongTime(_fraction)));
                     }
                     var projtotal = alltimes.GetTotal(project);
-                    row.Data.Add(projtotal.FormatLongTime(_fraction));
+                    row.Add(new Markup(projtotal.FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
             }
-            tab.Rows.Add(new Row());
-            var totalrow = new Row();
-            totalrow.Data.Add("Total");
+            tab.AddEmptyRow();
+            var totalrow = new List<IRenderable>();
+            totalrow.Add(new Markup("Total"));
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 var total = alltimes.GetTotal(day);
-                totalrow.Data.Add(total.FormatLongTime(_fraction));
+                totalrow.Add(new Markup(total.FormatLongTime(_fraction)));
             }
             var weektotal = alltimes.GetTotal();
-            totalrow.Data.Add(weektotal.FormatLongTime(_fraction));
+            totalrow.Add(new Markup(weektotal.FormatLongTime(_fraction)));
             tab.Rows.Add(totalrow);
 
             var remain = alltimes.GetRemainingTime();
-            var remainrow = new Row();
-            remainrow.Data.Add("Remaining");
-            var expectedRow = new Row();
-            expectedRow.Data.Add("Expected");
-            var wfhRow = new Row("WFH");
+            var remainrow = new List<IRenderable>();
+            remainrow.Add(new Markup("Remaining"));
+            var expectedRow = new List<IRenderable>();
+            expectedRow.Add(new Markup("Expected"));
+            var wfhRow = new List<IRenderable>() { new Markup("WFH") };
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 if (IsWeekend(day))
                 {
-                    remainrow.Data.Add("-");
-                    expectedRow.Data.Add("-");
-                    wfhRow.Data.Add(" ");
+                    remainrow.Add(new Markup("-"));
+                    expectedRow.Add(new Markup("-"));
+                    wfhRow.Add(new Markup(" "));
                 }
                 else
                 {
-                    remainrow.Data.Add(alltimes.GetRemainingTime(day).FormatLongTime(_fraction));
-                    expectedRow.Data.Add(alltimes.GetExpectedHours(day).FormatLongTime(_fraction));
-                    wfhRow.Data.Add(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " ");
+                    remainrow.Add(new Markup(alltimes.GetRemainingTime(day).FormatLongTime(_fraction)));
+                    expectedRow.Add(new Markup(alltimes.GetExpectedHours(day).FormatLongTime(_fraction)));
+                    wfhRow.Add(new Markup(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " "));
                 }
             }
-            expectedRow.Data.Add(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction));
+            expectedRow.Add(new Markup(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction)));
             tab.Rows.Add(expectedRow);
-            remainrow.Data.Add(remain.FormatLongTime(_fraction));
+            remainrow.Add(new Markup(remain.FormatLongTime(_fraction)));
             tab.Rows.Add(remainrow);
             tab.Rows.Add(wfhRow);
-            tab.MaxWidth = Console.WindowWidth - 2;
 
-            WriteLine(tab.ToDisplayString());
+            AnsiConsole.Write(tab);
+            WriteLine();
 
             // Write any holiday names that occur in this week.
             var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
@@ -431,40 +421,41 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (monthData.Any())
             {
                 var tab = new Table();
-                tab.Columns.Add(new Column { Heading = "Project" });
+                tab.AddColumn( "Project" );
 
                 // Header row.
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                 {
-                    tab.Columns.Add(new Column { Heading = v.ToString(), Alignment = ColumnAlignment.Right });
+                    tab.AddColumn( v.ToString()).RightAligned();
                 }
-                tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
+                tab.AddColumn("Total").RightAligned();
 
                 // Table data.
                 foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
-                    var projRow = new Row();
-                    projRow.Data.Add(i);
+                    var projRow = new List<IRenderable>();
+                    projRow.Add(new Markup(i));
                     foreach (var v in monthData.Select(k => k.Week).Distinct())
                     {
                         var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
-                        projRow.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
+                        projRow.Add(new Markup(new TimeSpan(d.Sum()).FormatLongTime(_fraction)));
                     }
-                    projRow.Data.Add(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    projRow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                     tab.Rows.Add(projRow);
                 }
 
                 // Total row.
-                tab.Rows.Add(new Row());
-                var totalrow = new Row();
-                totalrow.Data.Add("Total");
+                tab.AddEmptyRow();
+                var totalrow = new List<IRenderable>();
+                totalrow.Add(new Markup("Total"));
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                 {
-                    totalrow.Data.Add(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    totalrow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 }
-                totalrow.Data.Add(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                totalrow.Add(new Markup(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 tab.Rows.Add(totalrow);
-                WriteLine(tab.ToDisplayString());
+                AnsiConsole.Write(tab);
+                WriteLine();
             }
             else
             {
@@ -514,44 +505,41 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (yeardata.Count() > 0)
             {
-                var tab = new Table
-                {
-                    Columns = new List<Column> {
-                                new Column { Heading="Project" }
-                            }
-                };
+        var tab = new Table();
+        tab.AddColumns("Project");
                 // Header row.
                 foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                 {
-                    tab.Columns.Add(new Column { Heading = string.Format("Q{0}", v), Alignment = ColumnAlignment.Right });
+            tab.AddColumn(string.Format("Q{0}", v)).RightAligned();
                 }
-                tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
+        tab.AddColumn("Total").RightAligned();
 
                 // Table data.
                 foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
-                    var row = new Row();
-                    row.Data.Add(i);
+                    var row = new List<IRenderable>();
+                    row.Add(new Markup(i));
                     foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
                     {
                         var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
-                        row.Data.Add(new TimeSpan(d.Sum()).FormatLongTime(_fraction));
+                        row.Add(new Markup(new TimeSpan(d.Sum()).FormatLongTime(_fraction)));
                     }
-                    row.Data.Add(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    row.Add(new Markup(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
 
                 // Total row.
-                tab.Rows.Add(new Row());
-                var totalrow = new Row();
-                totalrow.Data.Add("Total");
+                tab.AddEmptyRow();
+                var totalrow = new List<IRenderable>();
+                totalrow.Add(new Markup("Total"));
                 foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                 {
-                    totalrow.Data.Add(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                    totalrow.Add(new Markup(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 }
-                totalrow.Data.Add(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction));
+                totalrow.Add(new Markup(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 tab.Rows.Add(totalrow);
-                WriteLine(tab.ToDisplayString());
+                AnsiConsole.Write(tab);
+                WriteLine();
             }
             else
             {

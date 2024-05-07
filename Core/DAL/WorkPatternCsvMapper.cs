@@ -17,7 +17,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public WorkPatternCsvMapper(string path, string fileName = "workpatterns.csv")
         {
-            _filename = Path.Combine(path, fileName);
+            _filename = Environment.ExpandEnvironmentVariables(Path.Combine(path, fileName));
             EnsureFile();
         }
 

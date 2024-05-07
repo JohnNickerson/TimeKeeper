@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using Spectre.Console;
+using Spectre.Console.Rendering;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
@@ -28,49 +29,46 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             VM.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
             // Pivot the data by month.
-            var quarterdata = VM.SearchResults.GroupBy(c => new {c.Project, c.StartTime.Month }).Select(g => new {g.Key.Project, g.Key.Month, Duration = g.Sum(a => a.Duration().Ticks) });
+            var quarterdata = VM.SearchResults.GroupBy(c => new { c.Project, c.StartTime.Month }).Select(g => new { g.Key.Project, g.Key.Month, Duration = g.Sum(a => a.Duration().Ticks) });
 
             // Display it.
             if (quarterdata.Count() > 0)
             {
-                var tab = new Table
-                {
-                    Columns = new List<Column> {
-                                new Column { Heading="Project" }
-                            }
-                };
+                var tab = new Table().LeftAligned();
+                tab.AddColumn("Project");
                 // Header row.
                 foreach (var v in (from i in quarterdata select i.Month).Distinct().OrderBy(i => i))
                 {
-                    tab.Columns.Add(new Column { Heading = string.Format("{0:MMM}", new DateTime(DateTime.Now.Year, v, 1)), Alignment = ColumnAlignment.Right });
+                    tab.AddColumn(string.Format("{0:MMM}", new DateTime(DateTime.Now.Year, v, 1))).RightAligned();
                 }
-                tab.Columns.Add(new Column { Heading = "Total", Alignment = ColumnAlignment.Right });
+                tab.AddColumn("Total").RightAligned();
 
                 // Table data.
-                foreach (var i in quarterdata.Select(v => v.Project).OrderBy(v => v).Distinct())
+                foreach (var project in quarterdata.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
-                    var row = new Row();
-                    row.Data.Add(i);
+                    var row = new List<IRenderable>();
+                    row.Add(new Markup(project));
                     foreach (var v in quarterdata.Select(k => k.Month).Distinct())
                     {
-                        var d = quarterdata.Where(k => k.Project == i && k.Month == v).Select(k => k.Duration);
-                        row.Data.Add(FormatLongTime(new TimeSpan(d.Sum())));
+                        var d = quarterdata.Where(k => k.Project == project && k.Month == v).Select(k => k.Duration);
+                        row.Add(new Markup(FormatLongTime(new TimeSpan(d.Sum()))));
                     }
-                    row.Data.Add(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Project == i).Select(k => k.Duration).Sum())));
+                    row.Add(new Markup(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Project == project).Select(k => k.Duration).Sum()))));
                     tab.Rows.Add(row);
                 }
 
                 // Total row.
-                tab.Rows.Add(new Row());
-                var totalrow = new Row();
-                totalrow.Data.Add("Total");
+                tab.AddEmptyRow();
+                var totalrow = new List<IRenderable>();
+                totalrow.Add(new Markup("Total"));
                 foreach (var v in (from i in quarterdata select i.Month).Distinct().OrderBy(i => i))
                 {
-                    totalrow.Data.Add(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Month == v).Select(k => k.Duration).Sum())));
+                    totalrow.Add(new Markup(FormatLongTime(new TimeSpan(quarterdata.Where(k => k.Month == v).Select(k => k.Duration).Sum()))));
                 }
-                totalrow.Data.Add(FormatLongTime(new TimeSpan(quarterdata.Select(k => k.Duration).Sum())));
+                totalrow.Add(new Markup(FormatLongTime(new TimeSpan(quarterdata.Select(k => k.Duration).Sum()))));
                 tab.Rows.Add(totalrow);
-                Console.WriteLine(tab.ToDisplayString());
+                AnsiConsole.Write(tab);
+                Console.WriteLine();
             }
             else
             {

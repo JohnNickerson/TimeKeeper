@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using AssimilationSoftware.Cuneiform;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
+using Spectre.Console;
+using Spectre.Console.Rendering;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
@@ -20,46 +21,37 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             Model.Refresh();
             Model.SearchSpecification = Search;
 
-            var display = new Table
-            {
-                Columns = new List<Column>
-                {
-                    new Column { Heading = "Date", Format = "dd/MM/yyyy", MinWidth = 10 },
-                    new Column { Heading = "Client" },
-                    new Column { Heading = "Project" },
-                    new Column { Heading   ="Description" },
-                    new Column { Heading = "Time", Alignment = ColumnAlignment.Right }
-                }
-            };
+            var display = new Table();
+            display.AddColumns(
+                    new TableColumn("Date"),
+                    new TableColumn("Client"),
+                    new TableColumn("Project"),
+                    new TableColumn("Description"),
+                    new TableColumn("Time").RightAligned()
+);
             var sortedResults = Model.SearchResults.OrderBy(t => t.StartTime);
             foreach (var e in sortedResults)
             {
-                display.Rows.Add(new Row
+                display.Rows.Add(new List<IRenderable>
                 {
-                    Data = new List<object>
-                {
-                    e.StartTime,
-                    e.Client,
-                    e.Project,
-                    e.Note,
-                    FormatLongTime(e.Duration())
-                }
+                    new Markup(e.StartTime.ToString("dd/MM/yyyy")),
+                    new Markup(e.Client),
+                    new Markup(e.Project),
+                    new Markup(e.Note),
+                    new Markup(FormatLongTime(e.Duration()))
                 });
             }
-            display.Rows.Add(new Row());
-            display.Rows.Add(new Row
+            display.AddEmptyRow();
+            display.Rows.Add(new List<IRenderable>
             {
-                Data = new List<object>
-                {
-                    "Total",
-                    string.Empty,
-                    string.Empty,
-                    string.Empty,
-                    FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks)))
-                }
+                    new Markup("Total"),
+                    new Markup(string.Empty),
+                    new Markup(string.Empty),
+                    new Markup(string.Empty),
+                    new Markup(FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks))))
             });
-            display.MaxWidth = Console.WindowWidth - 3;
-            Console.WriteLine(display.ToDisplayString());
+            AnsiConsole.Write(display);
+            Console.WriteLine();
         }
         /// <summary>
         /// Formats a timespan value for printing, with an option to pad it out with spaces as required.
