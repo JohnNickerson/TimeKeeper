@@ -426,9 +426,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 // Header row.
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                 {
-                    tab.AddColumn( v.ToString()).RightAligned();
+                    tab.AddColumn(new TableColumn(v.ToString()).RightAligned());
                 }
-                tab.AddColumn("Total").RightAligned();
+                tab.AddColumn(new TableColumn("Total").RightAligned());
 
                 // Table data.
                 foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
@@ -505,14 +505,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             if (yeardata.Count() > 0)
             {
-        var tab = new Table();
-        tab.AddColumns("Project");
+                var tab = new Table();
+                tab.AddColumn("Project");
                 // Header row.
                 foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
                 {
-            tab.AddColumn(string.Format("Q{0}", v)).RightAligned();
+                    tab.AddColumn(new TableColumn(string.Format("Q{0}", v)).RightAligned());
                 }
-        tab.AddColumn("Total").RightAligned();
+                tab.AddColumn(new TableColumn("Total").RightAligned());
 
                 // Table data.
                 foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())

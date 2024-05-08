@@ -39,9 +39,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 // Header row.
                 foreach (var v in (from i in quarterdata select i.Month).Distinct().OrderBy(i => i))
                 {
-                    tab.AddColumn(string.Format("{0:MMM}", new DateTime(DateTime.Now.Year, v, 1))).RightAligned();
+                    tab.AddColumn(new TableColumn(string.Format("{0:MMM}", new DateTime(DateTime.Now.Year, v, 1))).RightAligned());
                 }
-                tab.AddColumn("Total").RightAligned();
+                tab.AddColumn(new TableColumn("Total").RightAligned());
 
                 // Table data.
                 foreach (var project in quarterdata.Select(v => v.Project).OrderBy(v => v).Distinct())
