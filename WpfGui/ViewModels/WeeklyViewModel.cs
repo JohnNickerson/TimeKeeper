@@ -72,8 +72,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
 
-            var totalRow = new WeeklyLineItem();
-            totalRow.Project = "Total";
+            var totalRow = new WeeklyLineItem("Total");
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 var total = _api.GetTotal(day);
@@ -82,20 +81,18 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             workHours.Add(totalRow);
 
             var remain = _api.GetRemainingTime();
-            var remainRow = new WeeklyLineItem();
-            remainRow.Project = "Remaining";
-            var expectedRow = new WeeklyLineItem();
-            expectedRow.Project = "Expected";
-            var wfhRow = new WeeklyLineItem { Project = "WFH" };
+            var remainRow = new WeeklyLineItem("Remaining");
+            var expectedRow = new WeeklyLineItem("Expected");
+            var wfhRow = new WeeklyLineItem("WFH");
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 remainRow.SetHours(day, _api.GetRemainingTime(day));
                 expectedRow.SetHours(day, _api.GetExpectedHours(day));
-                // TODO: WFH row: wfhRow.SetHours(day, xpec.GetExpectedWfh(SearchDate, day) ? "WFH" : " ");
+                wfhRow.SetNote(day, _api.GetExpectedWfh(day) ? "WFH" : " ");
             }
             workHours.Add(expectedRow);
             workHours.Add(remainRow);
-            //workHours.Add(wfhRow);
+            workHours.Add(wfhRow);
 
             ProjectHours = workHours;
 

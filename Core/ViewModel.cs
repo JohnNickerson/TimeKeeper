@@ -253,6 +253,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day));
         }
 
+        public bool GetExpectedWfh(DayOfWeek day)
+        {
+            return ExpectedHours.GetExpectedWfh(Date, day);
+        }
+
         /// <summary>
         /// Gets the end time for a given day of the week.
         /// </summary>

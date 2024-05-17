@@ -11,13 +11,15 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
         decimal GetExpectedHours(DateTime start, DayOfWeek day);
 
         decimal GetExpectedHours(DateTime start, DateTime end);
-        
+
+        bool GetExpectedWfh(DateTime start, DayOfWeek day);
+
         IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate);
-        
+
         void Refresh();
 
         void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh);
-        
+
         bool WorkedFromHome(DateTime date);
     }
 }

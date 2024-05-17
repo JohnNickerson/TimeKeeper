@@ -373,16 +373,30 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             remainrow.Add(new Markup(remain.FormatLongTime(_fraction)));
             tab.Rows.Add(remainrow);
             tab.Rows.Add(wfhRow);
+            // TODO: Use the expected hours service for this. All the LINQ is a little messy.
+            var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
+            if (holidays.Any())
+            {
+                // Write any holiday names that occur in this week.
+                var holidayRow = new List<IRenderable>(){new Markup("")};
+                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                {
+                    var holidayName = holidays.Where(h => h.Date.DayOfWeek == day).FirstOrDefault();
+                    if (holidayName == null || holidayName.Title == "WFH")
+                    {
+                        holidayRow.Add(new Markup(""));
+                    }
+                    else
+                    {
+                        holidayRow.Add(new Markup(holidayName.Title)); // TODO: Compress horizontally?
+                    }
+                }
+                tab.AddEmptyRow();
+                tab.Rows.Add(holidayRow);
+            }
 
             AnsiConsole.Write(tab);
             WriteLine();
-
-            // Write any holiday names that occur in this week.
-            var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
-            foreach (var h in holidays)
-            {
-                WriteLine($"{h.Date.DayOfWeek,-9}\t{h.Title,-20}");
-            }
 
             if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
             {
