@@ -84,20 +84,32 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var remainRow = new WeeklyLineItem("Remaining");
             var expectedRow = new WeeklyLineItem("Expected");
             var wfhRow = new WeeklyLineItem("WFH");
+            var holidaysRow = new WeeklyLineItem("Leave");
+            bool anyLeave = false;
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 remainRow.SetHours(day, _api.GetRemainingTime(day));
                 expectedRow.SetHours(day, _api.GetExpectedHours(day));
                 wfhRow.SetNote(day, _api.GetExpectedWfh(day) ? "WFH" : " ");
+                var holidayName = _api.GetHolidays(day)?.Title;
+                if (!string.IsNullOrEmpty(holidayName) && holidayName != "WFH")
+                {
+                    holidaysRow.SetNote(day, holidayName);
+                    anyLeave = true;
+                }
             }
             workHours.Add(expectedRow);
             workHours.Add(remainRow);
             workHours.Add(wfhRow);
+            if (anyLeave)
+            {
+                workHours.Add(holidaysRow);
+            }
 
             ProjectHours = workHours;
 
             // Write any holiday names that occur in this week.
-            Holidays = _api.GetHolidays(sunday, saturday).OrderBy(m => m.Date).ToList();
+            //Holidays = _api.GetHolidays(sunday, saturday).OrderBy(m => m.Date).ToList();
         }
 
         private void WeekBackExecuted()

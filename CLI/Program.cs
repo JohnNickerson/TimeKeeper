@@ -378,7 +378,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (holidays.Any())
             {
                 // Write any holiday names that occur in this week.
-                var holidayRow = new List<IRenderable>(){new Markup("")};
+                var holidayRow = new List<IRenderable>() { new Markup("") };
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
                     var holidayName = holidays.Where(h => h.Date.DayOfWeek == day).FirstOrDefault();
@@ -391,8 +391,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         holidayRow.Add(new Markup(holidayName.Title)); // TODO: Compress horizontally?
                     }
                 }
-                tab.AddEmptyRow();
-                tab.Rows.Add(holidayRow);
+                if (holidays.Any(h => h.Title != "WFH"))
+                {
+                    tab.AddEmptyRow();
+                    tab.Rows.Add(holidayRow);
+                }
             }
 
             AnsiConsole.Write(tab);
@@ -435,7 +438,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (monthData.Any())
             {
                 var tab = new Table();
-                tab.AddColumn( "Project" );
+                tab.AddColumn("Project");
 
                 // Header row.
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
