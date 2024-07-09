@@ -143,11 +143,29 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         public static int SearchHolidays(SearchHolidayOptions schHolOpts, IMapper<Holiday> holmapper)
         {
             var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
+            var t = new Table();
+            t.AddColumns(
+                new TableColumn("ID"),
+                new TableColumn("Day"),
+                new TableColumn("Date"),
+                new TableColumn("Work Hours").RightAligned(),
+                new TableColumn("WFH"),
+                new TableColumn("Title")
+            );
             foreach (var h in results.OrderBy(m => m.Date))
             {
                 var wfhTag = h.WorkedFromHome ? "(WFH)" : "";
-                WriteLine($"{h.ID.ToString().Substring(0, 8)}\t{h.Date.DayOfWeek.ToString().Substring(0, 3)}\t{h.Date:yyyy-MM-dd}\t{h.WorkHours:0.00}\t{wfhTag}\t{h.Title}");
+                t.Rows.Add(new List<IRenderable>
+                {
+                    new Markup(h.ID.ToString().Substring(0, 8)),
+                    new Markup(h.Date.DayOfWeek.ToString().Substring(0, 3)),
+                    new Markup($"{h.Date:yyyy-MM-dd}"),
+                    new Markup($"{h.WorkHours:0.00}"),
+                    new Markup(wfhTag),
+                    new Markup(h.Title)
+                });
             }
+            AnsiConsole.Write(t);
             CheckPause(schHolOpts);
             return 0;
         }
