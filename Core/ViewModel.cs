@@ -258,6 +258,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return ExpectedHours.GetExpectedWfh(Date, day);
         }
 
+        public Holiday GetHoliday(DayOfWeek day)
+        {
+            return ExpectedHours.GetHoliday(Date, day);
+        }
+
         /// <summary>
         /// Gets the end time for a given day of the week.
         /// </summary>

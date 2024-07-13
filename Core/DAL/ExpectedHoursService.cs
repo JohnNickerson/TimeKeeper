@@ -83,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public void Refresh()
         {
             _holidays = new Dictionary<DateTime, Holiday>();
-            foreach (var h in _holidayMapper.LoadAll().ToList())
+            foreach (var h in _holidayMapper.LoadAll())
             {
                 _holidays[h.Date] = h;
             }
@@ -98,6 +98,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh)
         {
+            if (_holidays == null)
+            {
+                Refresh();
+            }
             if (_holidays.TryGetValue(date.Date, out _))
             {
                 _holidays[date.Date] = new Holiday
@@ -176,6 +180,13 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate)
         {
             return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= maxDate);
+        }
+
+        public Holiday GetHoliday(DateTime start, DayOfWeek day)
+        {
+            var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
+            var hol = GetHolidays(today, today);
+            return hol.FirstOrDefault();
         }
 
         public void UpdateWorkPattern(string iD, DateTime? startDay, DateTime? endDay, bool removeEndDate, string name, decimal[] hours, bool[] wfh)

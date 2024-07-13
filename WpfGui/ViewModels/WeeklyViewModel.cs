@@ -91,7 +91,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 remainRow.SetHours(day, _api.GetRemainingTime(day));
                 expectedRow.SetHours(day, _api.GetExpectedHours(day));
                 wfhRow.SetNote(day, _api.GetExpectedWfh(day) ? "WFH" : " ");
-                var holidayName = _api.GetHolidays(day)?.Title;
+                var holidayName = _api.GetHoliday(day)?.Title;
                 if (!string.IsNullOrEmpty(holidayName) && holidayName != "WFH")
                 {
                     holidaysRow.SetNote(day, holidayName);

@@ -16,6 +16,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Interfaces
 
         IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate);
 
+        Holiday GetHoliday(DateTime start, DayOfWeek day);
+
         void Refresh();
 
         void SetExpectedHoursOverride(string name, DateTime date, decimal workHours, bool wfh);

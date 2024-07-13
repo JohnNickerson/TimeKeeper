@@ -16,7 +16,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option("name", HelpText = "The name of the holiday, if appropriate.", Default = "Personal Leave")]
         public string Name { get; set; }
 
-        [Option("hours", HelpText = "The number of work hours (0 = full day off)", Default = 0)]
+        [Option("hours", HelpText = "The number of work hours (0 = full day off)")]
         public decimal WorkHours { get; set; }
 
         [Option("wfh", HelpText = "Set to true to indicate that the day was worked from home.", Default = false)]

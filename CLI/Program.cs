@@ -371,6 +371,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             var expectedRow = new List<IRenderable>();
             expectedRow.Add(new Markup("Expected"));
             var wfhRow = new List<IRenderable>() { new Markup("WFH") };
+            var holidayRow = new List<IRenderable>() { new Markup("") };
+            var nonWfhHolidays = false;
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 if (IsWeekend(day))
@@ -378,12 +380,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     remainrow.Add(new Markup("-"));
                     expectedRow.Add(new Markup("-"));
                     wfhRow.Add(new Markup(" "));
+                    holidayRow.Add(new Markup(""));
                 }
                 else
                 {
                     remainrow.Add(new Markup(alltimes.GetRemainingTime(day).FormatLongTime(_fraction)));
                     expectedRow.Add(new Markup(alltimes.GetExpectedHours(day).FormatLongTime(_fraction)));
                     wfhRow.Add(new Markup(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " "));
+                    var holTitle = xpec.GetHoliday(targetday, day)?.Title ?? "";
+                    holidayRow.Add(new Markup(holTitle == "WFH" ? "" : holTitle));
+                    nonWfhHolidays |= holTitle != "" && holTitle != "WFH";
                 }
             }
             expectedRow.Add(new Markup(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction)));
@@ -391,29 +397,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             remainrow.Add(new Markup(remain.FormatLongTime(_fraction)));
             tab.Rows.Add(remainrow);
             tab.Rows.Add(wfhRow);
-            // TODO: Use the expected hours service for this. All the LINQ is a little messy.
-            var holidays = holmapper.LoadAll().Where(h => sunday <= h.Date && h.Date <= saturday).OrderBy(m => m.Date);
-            if (holidays.Any())
+            if (nonWfhHolidays)
             {
-                // Write any holiday names that occur in this week.
-                var holidayRow = new List<IRenderable>() { new Markup("") };
-                foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
-                {
-                    var holidayName = holidays.Where(h => h.Date.DayOfWeek == day).FirstOrDefault();
-                    if (holidayName == null || holidayName.Title == "WFH")
-                    {
-                        holidayRow.Add(new Markup(""));
-                    }
-                    else
-                    {
-                        holidayRow.Add(new Markup(holidayName.Title)); // TODO: Compress horizontally?
-                    }
-                }
-                if (holidays.Any(h => h.Title != "WFH"))
-                {
-                    tab.AddEmptyRow();
-                    tab.Rows.Add(holidayRow);
-                }
+                tab.AddEmptyRow();
+                tab.Rows.Add(holidayRow);
             }
 
             AnsiConsole.Write(tab);
