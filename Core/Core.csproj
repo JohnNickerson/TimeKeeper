@@ -1,102 +1,25 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{C76D937B-D84B-4679-BB67-746F25F071A6}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>AssimilationSoftware.TimeKeeper.Core</RootNamespace>
-    <AssemblyName>TimeKeeper.Core</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Title>Core</Title>
+    <Company>Assimilation Software</Company>
+    <Product>TimeKeeper</Product>
+    <Copyright>Copyright © Assimilation Software 2024</Copyright>
+    <Version>1.2.2.0</Version>
+    <FileVersion>1.2.2.0</FileVersion>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="Maroon">
       <HintPath>..\Library\Maroon.dll</HintPath>
     </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Xml" />
   </ItemGroup>
+  
   <ItemGroup>
-    <Compile Include="DAL\CsvImporter.cs" />
-    <Compile Include="DAL\ExpectedHoursService.cs" />
-    <Compile Include="DAL\HolidaysCsvMapper.cs" />
-    <Compile Include="DAL\WorkPatternCsvMapper.cs" />
-    <Compile Include="ExtensionMethods.cs" />
-    <Compile Include="Interfaces\IExpectedHoursService.cs" />
-    <Compile Include="Model\DefaultWorkPattern.cs" />
-    <Compile Include="Model\Holiday.cs" />
-    <Compile Include="Model\TimeLogEntryExtensions.cs" />
-    <Compile Include="Model\WeeklyQuery.cs" />
-    <Compile Include="Model\WeeklyQueryRow.cs" />
-    <Compile Include="Properties\Annotations.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-    <Compile Include="Reports\FlexReport.cs" />
-    <Compile Include="Search\AndSpecification.cs" />
-    <Compile Include="Search\ClientSpecification.cs" />
-    <Compile Include="Search\DescriptionSpecification.cs" />
-    <Compile Include="Search\ExactPropertyValueSpecification.cs" />
-    <Compile Include="Search\HolidayDateRangeSpecification.cs" />
-    <Compile Include="Search\HolidayNameSpecification.cs" />
-    <Compile Include="Search\ISearchSpecification.cs" />
-    <Compile Include="Search\MaxDateSpecification.cs" />
-    <Compile Include="Search\MinDateSpecification.cs" />
-    <Compile Include="Search\NotSpecification.cs" />
-    <Compile Include="Search\OrSpecification.cs" />
-    <Compile Include="Search\ProjectSpecification.cs" />
-    <Compile Include="Search\SpecificationExtensionMethods.cs" />
-    <Compile Include="Search\TrueSpecification.cs" />
-    <Compile Include="Search\WorkedFromHomeSpecification.cs" />
-    <Compile Include="Search\WorkPatternDateRangeSpecification.cs" />
-    <Compile Include="Search\WorkPatternNameSpecification.cs" />
-    <Compile Include="ViewModel.cs" />
-    <Compile Include="Model\WeeklyTimesheet.cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="app.config" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>

@@ -52,7 +52,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var timeLogDirectory = Settings.Default.FilePath;
+            var timeLogDirectory = Environment.ExpandEnvironmentVariables(Settings.Default.FilePath);
             if (!Directory.Exists(timeLogDirectory))
             {
                 // Prompt to create path.
@@ -69,12 +69,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var holidaysDirectory = Settings.Default.FilePath;
+            var holidaysDirectory = Environment.ExpandEnvironmentVariables(Settings.Default.FilePath);
             if (!Directory.Exists(holidaysDirectory))
             {
                 var createDir = MessageBox.Show($"The folder {holidaysDirectory} does not exist. Create it now?", "Folder does not exist",
                     MessageBoxButton.YesNo);
-                if (createDir == MessageBoxResult.Yes && timeLogDirectory != null)
+                if (createDir == MessageBoxResult.Yes && holidaysDirectory != null)
                 {
                     Directory.CreateDirectory(holidaysDirectory);
                 }
