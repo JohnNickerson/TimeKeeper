@@ -5,7 +5,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using AssimilationSoftware.TimeKeeper.Core.Annotations;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-using AssimilationSoftware.TimeKeeper.Core.Properties;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Reports
@@ -13,6 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
     public class FlexReport : INotifyPropertyChanged
     {
         private ViewModel _api;
+        private DateTime _startDate;
 
         public FlexReport(ViewModel api)
         {
@@ -21,11 +21,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
 
         public DateTime StartDate
         {
-            get => Settings.Default.StartDate;
+            get => _startDate;
             set
             {
-                if (Settings.Default.StartDate == value) return;
-                Settings.Default.StartDate = value;
+                if (_startDate == value) return;
+                _startDate = value;
                 OnPropertyChanged();
                 Refresh();
             }
@@ -66,11 +66,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-            if (propertyName == nameof(StartDate))
-            {
-                Settings.Default.Save();
-            }
         }
     }
 
