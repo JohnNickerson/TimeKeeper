@@ -25,8 +25,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     class Program
     {
         static bool _fraction;
-        static IEnumerable<decimal> _dayHours;
-        static IEnumerable<bool> _dayWfh;
         static HolidaysCsvMapper _holmapper;
         static WorkPatternCsvMapper _workPatternMapper;
         static ExpectedHoursService _xpec;
@@ -75,8 +73,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 1;
         }
 
-        static IEnumerable<decimal> DayHours => _dayHours ?? (_dayHours = ConfigurationManager.AppSettings["hours"].Split(';', ',').Select(h => decimal.Parse(h)));
-        static IEnumerable<bool> DayWfh => _dayWfh ?? (_dayWfh = ConfigurationManager.AppSettings["wfh"].Split(';', ',').Select(w => bool.Parse(w)));
         static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.FilePath));
         static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath));
         static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, WorkPatternMapper));

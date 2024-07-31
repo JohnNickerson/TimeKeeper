@@ -27,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _parentVm = parentVm;
             _parentVm.PropertyChanged += UpdateStartTime;
 
-            var ticker = new Timer(1000) { Enabled = true, AutoReset = true };
+            var ticker = new System.Timers.Timer(1000) { Enabled = true, AutoReset = true };
             ticker.Elapsed += Refresh;
             ticker.Start();
         }

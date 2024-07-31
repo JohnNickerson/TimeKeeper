@@ -1,0 +1,116 @@
+﻿using System.Diagnostics;
+using Microsoft.Extensions.Configuration;
+
+namespace AssimilationSoftware.TimeKeeper.CLI.Properties
+{
+
+
+    internal sealed partial class Settings
+    {
+
+        private static Settings defaultInstance = new Settings();
+
+        public static Settings Default
+        {
+            get
+            {
+                return defaultInstance;
+            }
+        }
+
+        private bool _configured = false;
+        public bool Configured
+        {
+            get
+            {
+                return _configured;
+            }
+            set
+            {
+                _configured = value;
+            }
+        }
+
+        private bool _upgradeRequired = true;
+        public bool UpgradeRequired
+        {
+            get
+            {
+                return _upgradeRequired;
+            }
+            set
+            {
+                _upgradeRequired = value;
+            }
+        }
+
+        private string _filePath = Environment.ExpandEnvironmentVariables("%OneDrive%\\Work");
+        public string FilePath
+        {
+            get
+            {
+                return _filePath;
+            }
+            set
+            {
+                _filePath = Environment.ExpandEnvironmentVariables(value);
+            }
+        }
+
+
+        static Settings()
+        {
+            try
+            {
+                string settingsFile = "appsettings.json";
+                string machineFile = $"appsettings.{Environment.MachineName}.json";
+                var builder = new ConfigurationBuilder()
+                    .SetBasePath(Directory.GetCurrentDirectory())
+                    .AddJsonFile(settingsFile, optional: false, reloadOnChange: true)
+                    .AddJsonFile(machineFile, optional: true, reloadOnChange: true);
+                Debug.WriteLine("Builder initialised.");
+
+                IConfigurationRoot configuration = builder.Build();
+                Debug.WriteLine("Configuration built.");
+
+                defaultInstance = new();
+                configuration.GetSection("Default").Bind(defaultInstance);
+                Debug.WriteLine("Bound to singleton instance.");
+            }
+            catch (System.Exception ex)
+            {
+                // Default configuration.
+                Console.WriteLine($"Configuration file error: {ex.Message}. Using default config.");
+                defaultInstance = new();
+            }
+       }
+
+
+    public void Save()
+    {
+        // TODO: Write to appsettings.{Environment.Name}.json with generic serialisation.
+        string jsonPath = Path.Combine(Directory.GetCurrentDirectory(), $"appsettings.{Environment.MachineName}.json");
+        System.Text.StringBuilder json = new();
+        json.AppendLine("{");
+        json.AppendLine("  \"Default\": {");
+        json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
+        json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
+        json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\"");
+        json.AppendLine("  }");
+        json.AppendLine("}");
+        File.WriteAllText(jsonPath, json.ToString());
+
+        // using (StreamWriter jsonStream = File.CreateText(jsonPath))
+        // {
+        //     Newtonsoft.Json.JsonSerializer jss = new();
+        //     // Serialize the object graph into a string.
+        //     jss.Serialize(jsonStream, Default);
+        // }
+    }
+
+    public void Upgrade()
+    {
+        // 
+    }
+    }
+}

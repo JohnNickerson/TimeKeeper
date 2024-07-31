@@ -30,8 +30,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         protected Dictionary<DayOfWeek, TimeSpan> FlexTime;
         
-        private DateTime _flexStartDate;
-
         protected DateTime? EndToday;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
@@ -60,7 +58,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IRepository<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService, DateTime flexStartDate) : this(mapper, DateTime.Today, expectedHoursService, flexStartDate)
+        public ViewModel(IRepository<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
         {
         }
 
@@ -70,7 +68,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="repository">A repository for managing data.</param>
         /// <param name="midweek">The date around which the week centres.</param>
         /// <param name="expectedHours">A service giving the expected working hours for a given historical date.</param>
-        public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours, DateTime flexStartDate)
+        public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
             // TODO: Remove the "midweek" value entirely. It's too stateful.
             _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
@@ -83,7 +81,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             MaxDate = midweek.AddDays(6);
             ExpectedHours = expectedHours;
             FlexTime = new Dictionary<DayOfWeek, TimeSpan>();
-            _flexStartDate = flexStartDate;
             var days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
             foreach (var t in days)
             {
@@ -350,10 +347,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
             ExpectedHours.SetExpectedHoursOverride(name, date, workHours, wfh);
         }
 
-        public FlexReport GetFlexReport(DateTime? startDay, DateTime endDay)
+        public FlexReport GetFlexReport(DateTime startDay, DateTime endDay)
         {
-            var result = new FlexReport(this);
-            result.StartDate = startDay ?? _flexStartDate;
+            var result = new FlexReport(this)
+            {
+                StartDate = startDay
+            };
             result.Refresh();
 
             return result;
