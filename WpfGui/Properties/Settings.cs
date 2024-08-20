@@ -63,7 +63,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties
             json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\",");
             json.AppendLine($"    \"{nameof(LastStart)}\": \"{LastStart:s}\",");
             json.AppendLine($"    \"{nameof(FlexStartDate)}\": \"{FlexStartDate:yyyy-MM-dd}\",");
-            json.AppendLine($"    \"{nameof(UpgradeRequired)}\": \"{UpgradeRequired.ToString().ToLower()},");
+            json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
             json.AppendLine($"    \"{nameof(WindowWidth)}\": {WindowWidth},");
             json.AppendLine($"    \"{nameof(WindowX)}\": {WindowX},");
             json.AppendLine($"    \"{nameof(WindowY)}\": {WindowY},");

@@ -1,19 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <Title>Core</Title>
     <Company>Assimilation Software</Company>
     <Product>TimeKeeper</Product>
     <Copyright>Copyright © Assimilation Software 2024</Copyright>
-    <Version>1.2.2.0</Version>
-    <FileVersion>1.2.2.0</FileVersion>
+    <Version>1.3.0.1</Version>
+    <FileVersion>1.3.0.1</FileVersion>
   </PropertyGroup>
-
   <ItemGroup>
     <Reference Include="Maroon">
       <HintPath>..\Library\Maroon.dll</HintPath>
     </Reference>
   </ItemGroup>
-
 </Project>
