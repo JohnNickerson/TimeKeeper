@@ -29,7 +29,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Flex hours to add to totals after queries.
         /// </summary>
         protected Dictionary<DayOfWeek, TimeSpan> FlexTime;
-        
+
         protected DateTime? EndToday;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
@@ -371,6 +371,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public string GetClientForProject(string project)
         {
             return Repository.Items.LastOrDefault(t => t.Project == project)?.Client;
+        }
+
+        public string GetProjectForNote(string note)
+        {
+            return Repository.Items.LastOrDefault(n => n.Note == note)?.Project;
         }
 
         public IEnumerable<TimeLogEntry> Find(Func<TimeLogEntry, bool> func)

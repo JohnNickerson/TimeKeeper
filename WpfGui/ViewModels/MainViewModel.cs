@@ -450,6 +450,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 if (_note == value) return;
                 _note = value;
                 OnPropertyChanged(nameof(Note));
+                Project = _api.GetProjectForNote(value) ?? Project;
             }
         }
 
