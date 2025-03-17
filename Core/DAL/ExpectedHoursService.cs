@@ -40,7 +40,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
             var pattern = _workPatterns.Where(p => p.StartDate <= date && date <= (p.EndDate ?? date))
                 .OrderBy(q => ((q.EndDate ?? date) - q.StartDate).TotalDays)
-                .First();
+                .FirstOrDefault();
             return pattern;
         }
 
