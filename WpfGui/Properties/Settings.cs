@@ -59,24 +59,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties
             System.Text.StringBuilder json = new();
             json.AppendLine("{");
             json.AppendLine("  \"Default\": {");
-            json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
-            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\",");
-            json.AppendLine($"    \"{nameof(LastStart)}\": \"{LastStart:s}\",");
-            json.AppendLine($"    \"{nameof(FlexStartDate)}\": \"{FlexStartDate:yyyy-MM-dd}\",");
-            json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
-            json.AppendLine($"    \"{nameof(WindowWidth)}\": {WindowWidth},");
-            json.AppendLine($"    \"{nameof(WindowX)}\": {WindowX},");
-            json.AppendLine($"    \"{nameof(WindowY)}\": {WindowY},");
+            json.AppendLine(Newtonsoft.Json.JsonConvert.SerializeObject(Default, Newtonsoft.Json.Formatting.Indented));
             json.AppendLine("  }");
             json.AppendLine("}");
             File.WriteAllText(jsonPath, json.ToString());
-
-            // using (StreamWriter jsonStream = File.CreateText(jsonPath))
-            // {
-            //     Newtonsoft.Json.JsonSerializer jss = new();
-            //     // Serialize the object graph into a string.
-            //     jss.Serialize(jsonStream, Default);
-            // }
         }
 
         public void Upgrade()
@@ -84,14 +70,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties
             // Nothing to do.
         }
 
-        protected virtual void RaisePropertyChanged(params string[] props)
+        protected virtual void RaisePropertyChanged([CallerMemberName] string prop)
         {
             if (PropertyChanged != null)
             {
-                foreach (var p in props)
-                {
-                    PropertyChanged(this, new PropertyChangedEventArgs(p));
-                }
+                PropertyChanged(this, new PropertyChangedEventArgs(prop));
             }
         }
 

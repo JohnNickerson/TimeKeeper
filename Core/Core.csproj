@@ -5,8 +5,8 @@
     <Company>Assimilation Software</Company>
     <Product>TimeKeeper</Product>
     <Copyright>Copyright © Assimilation Software 2024</Copyright>
-    <Version>1.3.0.1</Version>
-    <FileVersion>1.3.0.1</FileVersion>
+    <Version>1.3.0.2</Version>
+    <FileVersion>1.3.0.2</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Maroon">
