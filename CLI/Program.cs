@@ -19,6 +19,7 @@ using CommandLine;
 using static System.Console;
 using Spectre.Console;
 using Spectre.Console.Rendering;
+using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.CLI
 {
@@ -579,7 +580,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int Import(ImportOptions argsubs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var importer = new CsvImporter(argsubs.FileName);
+            IDataImporter importer = argsubs.SourceType.ToLower() switch
+            {
+                "clockify" => new ClockifyCsvImporter(argsubs.FileName),
+                "tk07" => new TkCsvImporter(argsubs.FileName),
+                _ => throw new ArgumentException($"Unknown source type: {argsubs.SourceType}")
+            };
             try
             {
                 var i = 0;

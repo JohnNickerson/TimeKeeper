@@ -1,13 +1,12 @@
-﻿using AssimilationSoftware.PimData.Interfaces;
-using AssimilationSoftware.PimData.Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using AssimilationSoftware.Maroon.Interfaces;
+using AssimilationSoftware.Maroon.Model;
 
-namespace UnitTests
+namespace UnitTests1
 {
-    class MockTimeLogMapper : IPimDataMapper<TimeLogEntry>
+    class MockTimeLogMapper : IMapper<TimeLogEntry>
     {
         List<TimeLogEntry> _entries = new List<TimeLogEntry>();
 
@@ -26,13 +25,11 @@ namespace UnitTests
             {
                 return search.First();
             }
-            else
-            {
-                return null;
-            }
+
+            return null;
         }
 
-        public List<TimeLogEntry> LoadAll()
+        public IEnumerable<TimeLogEntry> LoadAll()
         {
             return _entries;
         }
@@ -42,9 +39,9 @@ namespace UnitTests
             _entries.Add(item);
         }
 
-        public void SaveAll(List<TimeLogEntry> items)
+        public void SaveAll(IEnumerable<TimeLogEntry> items)
         {
-            throw new NotImplementedException();
+            _entries = items.ToList();
         }
     }
 }

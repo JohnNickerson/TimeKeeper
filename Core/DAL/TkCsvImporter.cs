@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
+using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
-    public class CsvImporter
+    public class TkCsvImporter : IDataImporter
     {
         /// <summary>
         /// The file name on which this mapper will operate.
@@ -17,7 +18,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         /// Constructs a new time log entry disk mapper.
         /// </summary>
         /// <param name="filename">The file this mapper will work on.</param>
-        public CsvImporter(string filename)
+        public TkCsvImporter(string filename)
         {
             FileName = filename;
         }
