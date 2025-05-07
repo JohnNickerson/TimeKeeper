@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using System.IO;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.Properties
 {
@@ -70,7 +71,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.Properties
             // Nothing to do.
         }
 
-        protected virtual void RaisePropertyChanged([CallerMemberName] string prop)
+        protected virtual void RaisePropertyChanged([CallerMemberName] string? prop = null)
         {
             if (PropertyChanged != null)
             {
