@@ -8,36 +8,43 @@ namespace UnitTests1
 {
     class MockTimeLogRepository : IRepository<TimeLogEntry>
     {
+private Dictionary<Guid, TimeLogEntry> _timeLogEntries = new Dictionary<Guid, TimeLogEntry>();
+
         public TimeLogEntry Find(Guid id)
         {
-            throw new NotImplementedException();
+            return _timeLogEntries.TryGetValue(id, out var entry) ? entry : null;
         }
 
         public IEnumerable<TimeLogEntry> FindAll()
         {
-            throw new NotImplementedException();
+            return _timeLogEntries.Values;
         }
 
         public void Create(TimeLogEntry entity)
         {
-            throw new NotImplementedException();
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (_timeLogEntries.ContainsKey(entity.ID)) throw new ArgumentException("Entity with the same ID already exists.", nameof(entity));
+            _timeLogEntries[entity.ID] = entity;
         }
 
         public void Delete(TimeLogEntry entity)
         {
-            throw new NotImplementedException();
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (!_timeLogEntries.Remove(entity.ID)) throw new ArgumentException("Entity not found.", nameof(entity));
         }
 
         public void Update(TimeLogEntry entity)
         {
-            throw new NotImplementedException();
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (!_timeLogEntries.ContainsKey(entity.ID)) throw new ArgumentException("Entity not found.", nameof(entity));
+            _timeLogEntries[entity.ID] = entity;
         }
 
         public void SaveChanges()
         {
-            throw new NotImplementedException();
+            // In a real repository, this would save changes to the database or data store.
         }
 
-        public IEnumerable<TimeLogEntry> Items { get; }
+        public IEnumerable<TimeLogEntry> Items { get { return _timeLogEntries.Values; } }
     }
 }

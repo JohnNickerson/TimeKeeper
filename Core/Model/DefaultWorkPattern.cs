@@ -9,6 +9,25 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
 
     public class DefaultWorkPattern : ModelObject
     {
+        public DefaultWorkPattern(DateTime startDate, DateTime? endDate, string name, decimal weekdayHours, bool weekdayWfh)
+        {
+            StartDate = startDate;
+            EndDate = endDate;
+            Name = name;
+            DefaultHours = new Dictionary<DayOfWeek, decimal>();
+            DefaultWfh = new Dictionary<DayOfWeek, bool>();
+            foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                DefaultHours[day] = weekdayHours;
+                DefaultWfh[day] = weekdayWfh;
+            }
+            DefaultHours[DayOfWeek.Saturday] = 0;
+            DefaultHours[DayOfWeek.Sunday] = 0;
+            DefaultWfh[DayOfWeek.Saturday] = false;
+            DefaultWfh[DayOfWeek.Sunday] = false;
+        }
+
+
         public Dictionary<DayOfWeek, decimal> DefaultHours { get; set; }
         public Dictionary<DayOfWeek, bool> DefaultWfh { get; set; }
         public DateTime StartDate { get; set; }

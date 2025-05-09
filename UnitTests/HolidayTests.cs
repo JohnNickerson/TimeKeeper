@@ -15,11 +15,16 @@ namespace UnitTests1
             var tmap = new MockTimeLogRepository();
             var hmap = new MockHolidaysMapper();
             var wMapper = new MockWorkPatternMapper();
+
+            var monday = DateTime.Today.GoBackTo(DayOfWeek.Monday);
+var friday = monday.GoForthTo(DayOfWeek.Friday);
+
+            wMapper.Save(new DefaultWorkPattern(monday, null, "Default", 7.5m, true));
+
             var xps = new ExpectedHoursService(hmap, wMapper);
             var vm = new ViewModel(tmap, xps);
 
-            var startdate = DateTime.Today.GoBackTo(DayOfWeek.Monday);
-            startdate = new DateTime(startdate.Year, startdate.Month, startdate.Day, 8, 0, 0);
+            var startdate = new DateTime(monday.Year, monday.Month, monday.Day, 8, 0, 0);
             var tlog = new TimeLogEntry
             {
                 Billable = true,
@@ -36,9 +41,11 @@ namespace UnitTests1
             {
                 tlog.StartTime = tlog.StartTime.AddDays(1);
                 tlog.EndTime = tlog.EndTime.AddDays(1);
+                tlog.ID = Guid.NewGuid();
+                tmap.Create(tlog);
             }
 
-            hmap.Save(new Holiday { Date = startdate.GoForthTo(DayOfWeek.Friday), ID = Guid.NewGuid(), Title = "Holiday" });
+            hmap.Save(new Holiday { Date = friday, ID = Guid.NewGuid(), Title = "Holiday", WorkHours = 0 });
             vm.Refresh();
 
             // Act
