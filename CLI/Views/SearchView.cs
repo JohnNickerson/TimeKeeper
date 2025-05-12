@@ -16,12 +16,16 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
         public ViewModel Model { get; internal set; }
         public ISearchSpecification<TimeLogEntry> Search { get; internal set; }
 
-        internal void Run()
+        internal void Run(bool verbose = false)
         {
             Model.Refresh();
             Model.SearchSpecification = Search;
 
             var display = new Table();
+            if (verbose)
+            {
+                display.AddColumn(new TableColumn("ID"));
+            }
             display.AddColumns(
                     new TableColumn("Date"),
                     new TableColumn("Client"),
@@ -32,7 +36,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             var sortedResults = Model.SearchResults.OrderBy(t => t.StartTime);
             foreach (var e in sortedResults)
             {
-                display.Rows.Add(new List<IRenderable>
+                var row = new List<IRenderable>();
+                if (verbose)
+                {
+                    row.Add(new Markup(e.ID.ToString()));
+                }
+                row.AddRange(new List<IRenderable>
                 {
                     new Markup(e.StartTime.ToString("dd/MM/yyyy")),
                     new Markup(e.Client),
@@ -40,16 +49,21 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                     new Markup(e.Note),
                     new Markup(FormatLongTime(e.Duration()))
                 });
+                display.AddRow(row);
             }
             display.AddEmptyRow();
-            display.Rows.Add(new List<IRenderable>
-            {
+            var totalRow = new List<IRenderable>{
                     new Markup("Total"),
                     new Markup(string.Empty),
                     new Markup(string.Empty),
                     new Markup(string.Empty),
                     new Markup(FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks))))
-            });
+            };
+            if (verbose)
+            {
+                totalRow.Insert(1, new Markup(string.Empty));
+            }
+            display.Rows.Add(totalRow);
             AnsiConsole.Write(display);
             Console.WriteLine();
         }

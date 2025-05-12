@@ -25,6 +25,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('d', "desc", HelpText = "A description to search for.")]
         public string Description { get; set; }
 
+        [Option('v', "verbose", HelpText = "True to display verbose output (with IDs). Omit to display only the summary.", Default = false)]
+        public bool Verbose { get; set; }
+
         [Option("wfh", HelpText = "True to include only hours flagged as worked from home. Omit to include all hours.", Default = false)]
         public bool WorkedFromHome { get; set; }
 

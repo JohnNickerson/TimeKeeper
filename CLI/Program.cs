@@ -506,7 +506,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Search = so.GetSearchSpecification(xpec),
                 Model = vm
             };
-            sv.Run();
+            sv.Run(so.Verbose);
             CheckPause(so);
             return 0;
         }
