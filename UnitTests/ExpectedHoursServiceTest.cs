@@ -1,25 +1,20 @@
-using System;
-using System.Collections.Generic;
-using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
-using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-using Moq;
-using Xunit;
+using UnitTests1;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Tests.DAL
 {
     public class ExpectedHoursServiceTest
     {
-        private readonly Mock<IMapper<Holiday>> _holidayMapperMock;
-        private readonly Mock<IMapper<DefaultWorkPattern>> _workPatternsMapperMock;
+        private readonly MockHolidaysMapper _holidayMapperMock;
+        private readonly MockWorkPatternMapper _workPatternsMapperMock;
         private readonly ExpectedHoursService _service;
 
         public ExpectedHoursServiceTest()
         {
-            _holidayMapperMock = new Mock<IMapper<Holiday>>();
-            _workPatternsMapperMock = new Mock<IMapper<DefaultWorkPattern>>();
-            _service = new ExpectedHoursService(_holidayMapperMock.Object, _workPatternsMapperMock.Object);
+            _holidayMapperMock = new MockHolidaysMapper();
+            _workPatternsMapperMock = new MockWorkPatternMapper();
+            _service = new ExpectedHoursService(_holidayMapperMock, _workPatternsMapperMock);
         }
 
         [Fact]
@@ -32,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Tests.DAL
                 new DefaultWorkPattern { StartDate = new DateTime(2023, 1, 1), EndDate = new DateTime(2023, 12, 31), Name = "Pattern1" },
                 new DefaultWorkPattern { StartDate = new DateTime(2023, 10, 1), EndDate = new DateTime(2023, 10, 31), Name = "Pattern2" }
             };
-            _workPatternsMapperMock.Setup(m => m.LoadAll()).Returns(workPatterns);
+            _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
             var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
@@ -44,19 +39,19 @@ namespace AssimilationSoftware.TimeKeeper.Core.Tests.DAL
         }
 
         [Fact]
-        public void GetWorkPattern_ShouldReturnNull_WhenNoPatternExists()
+        public void GetWorkPattern_ShouldReturnDefault_WhenNoPatternExists()
         {
             // Arrange
             var date = new DateTime(2023, 10, 15);
             var workPatterns = new List<DefaultWorkPattern>();
-            _workPatternsMapperMock.Setup(m => m.LoadAll()).Returns(workPatterns);
+            _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
             var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
 
             // Assert
-            Assert.Null(result);
+            Assert.NotNull(result);
         }
 
         [Fact]
@@ -68,7 +63,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Tests.DAL
             {
                 new DefaultWorkPattern { StartDate = new DateTime(2023, 1, 1), EndDate = new DateTime(2023, 12, 31), Name = "Pattern1" }
             };
-            _workPatternsMapperMock.Setup(m => m.LoadAll()).Returns(workPatterns);
+            _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
             var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)

@@ -11,6 +11,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
     {
         public DefaultWorkPattern(DateTime startDate, DateTime? endDate, string name, decimal weekdayHours, bool weekdayWfh)
         {
+            ID = Guid.NewGuid();
+            LastModified = DateTime.Now;
             StartDate = startDate;
             EndDate = endDate;
             Name = name;
@@ -61,6 +63,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
 
         public DefaultWorkPattern() : base()
         {
+            ID = Guid.NewGuid();
+            LastModified = DateTime.Now;
             DefaultHours = new Dictionary<DayOfWeek, decimal>();
             DefaultWfh = new Dictionary<DayOfWeek, bool>();
         }
