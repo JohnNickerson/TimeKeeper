@@ -59,6 +59,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, XPec, Repository))
                 .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, XPec, Repository))
                 .WithParsed<SearchOptions>(opts => Search(opts, XPec, Repository))
+                .WithParsed<DeleteTimeLogOptions>(opts => DeleteTimeLog(opts, Repository))
                 .WithParsed<YearlySubOptions>(opts => YearlyReport(opts, XPec, Repository))
                 .WithParsed<CommitOptions>(opts => CommitChanges(opts, Repository))
                 .WithParsed<ImportOptions>(opts => Import(opts, Repository))
@@ -110,6 +111,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 xpec.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
             }
             CheckPause(addWfhOpts);
+            return 0;
+        }
+
+        private static int DeleteTimeLog(DeleteTimeLogOptions opts, MergeDiskRepository<TimeLogEntry> repository)
+        {
+            var found = repository.FindAll().Where(t => opts != null && t.ID.ToString().ToLower().StartsWith(opts.ID.ToLower()));
+            // Only perform the deletion if it's a unique match.
+            if (found.Count() == 1)
+            {
+                repository.Delete(found.First());
+                repository.SaveChanges();
+                WriteLine("Deleted time log entry {0}", found.First().ID);
+            }
+            CheckPause(opts);
             return 0;
         }
 
