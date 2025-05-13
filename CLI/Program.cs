@@ -116,14 +116,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static int DeleteTimeLog(DeleteTimeLogOptions opts, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var found = repository.FindAll().Where(t => opts != null && t.ID.ToString().ToLower().StartsWith(opts.ID.ToLower()));
-            // Only perform the deletion if it's a unique match.
-            if (found.Count() == 1)
+            var spec = opts.GetSearchSpecification();
+            var found = repository.FindAll().Where(t => spec.IsSatisfiedBy(t)).ToArray();
+
+            // Confirm the deletion.
+            WriteLine("Delete {0} time log entries?", found.Count());
+            var confirm = AnsiConsole.Confirm("Are you sure?", false);
+            if (!confirm)
             {
-                repository.Delete(found.First());
-                repository.SaveChanges();
-                WriteLine("Deleted time log entry {0}", found.First().ID);
+                WriteLine("Aborted.");
+                return 0;
             }
+            foreach (var t in found)
+            {
+                WriteLine("Deleting {0} ({1})", t.ID, t.StartTime);
+                repository.Delete(t);
+            }
+            repository.SaveChanges();
             CheckPause(opts);
             return 0;
         }
