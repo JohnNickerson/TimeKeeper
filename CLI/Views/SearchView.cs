@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
@@ -44,9 +45,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 row.AddRange(new List<IRenderable>
                 {
                     new Markup(e.StartTime.ToString("dd/MM/yyyy")),
-                    new Markup(e.Client),
-                    new Markup(e.Project),
-                    new Markup(e.Note),
+                    new Markup(EscapeMarkup(e.Client)),
+                    new Markup(EscapeMarkup(e.Project)),
+                    new Markup(EscapeMarkup(e.Note)),
                     new Markup(FormatLongTime(e.Duration()))
                 });
                 display.AddRow(row);
@@ -67,6 +68,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             AnsiConsole.Write(display);
             Console.WriteLine();
         }
+
+        /// <summary>
+        /// Escapes square brackets in a string for display in the console.
+        /// </summary>
+        /// <param name="text">The text to escape.</param>
+        /// <returns>The escaped text.</returns>
+        private string EscapeMarkup(string text)
+        {
+            return text.Replace("[", "[[").Replace("]", "]]");
+        }
+
         /// <summary>
         /// Formats a timespan value for printing, with an option to pad it out with spaces as required.
         /// </summary>
