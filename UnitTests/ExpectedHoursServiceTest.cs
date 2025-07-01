@@ -2,7 +2,7 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using UnitTests1;
 
-namespace AssimilationSoftware.TimeKeeper.Core.Tests.DAL
+namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ExpectedHoursServiceTest
     {

@@ -4,7 +4,7 @@ using UnitTests1;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
-namespace UnitTests
+namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ViewModelTests
     {

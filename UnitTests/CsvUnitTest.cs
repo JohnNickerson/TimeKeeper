@@ -1,8 +1,8 @@
 using AssimilationSoftware.TimeKeeper.Core.Extensions;
 
-namespace UnitTests;
+namespace AssimilationSoftware.TimeKeeper.UnitTests;
 
-public class UnitTest1
+public class ExtensionsTests
 {
     [Fact]
     public void Test_Basic_Tokenise()
