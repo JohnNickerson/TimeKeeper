@@ -74,6 +74,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         private void EnsureFile()
         {
+            if (!Directory.Exists(Path.GetDirectoryName(_filename)))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_filename));
+            }
             if (!File.Exists(_filename))
             {
                 File.AppendAllLines(_filename, new[] { csvHeader });

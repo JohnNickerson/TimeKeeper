@@ -3,8 +3,9 @@ using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using UnitTests1;
 
-namespace UnitTests1
+namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class HolidaysTests
     {

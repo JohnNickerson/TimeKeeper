@@ -46,6 +46,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public bool GetExpectedWfh(DateTime date)
         {
+            if (_holidays == null)
+            {
+                Refresh();
+            }
             if (_holidays.TryGetValue(date.Date, out var foundHoliday))
             {
                 return foundHoliday.WorkedFromHome;
