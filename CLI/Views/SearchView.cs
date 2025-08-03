@@ -45,9 +45,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 row.AddRange(new List<IRenderable>
                 {
                     new Markup(e.StartTime.ToString("dd/MM/yyyy")),
-                    new Markup(EscapeMarkup(e.Client)),
-                    new Markup(EscapeMarkup(e.Project)),
-                    new Markup(EscapeMarkup(e.Note)),
+                    new Markup(e.Client.EscapeMarkup()),
+                    new Markup(e.Project.EscapeMarkup()),
+                    new Markup(e.Note.EscapeMarkup()),
                     new Markup(FormatLongTime(e.Duration()))
                 });
                 display.AddRow(row);
@@ -67,16 +67,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             display.Rows.Add(totalRow);
             AnsiConsole.Write(display);
             Console.WriteLine();
-        }
-
-        /// <summary>
-        /// Escapes square brackets in a string for display in the console.
-        /// </summary>
-        /// <param name="text">The text to escape.</param>
-        /// <returns>The escaped text.</returns>
-        private string EscapeMarkup(string text)
-        {
-            return text.Replace("[", "[[").Replace("]", "]]");
         }
 
         /// <summary>
