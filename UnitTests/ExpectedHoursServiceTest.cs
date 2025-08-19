@@ -73,5 +73,25 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.NotNull(result);
             Assert.Equal("Pattern1", result.Name);
         }
+
+        [Fact]
+        public void SetWfh_ShouldSetWorkFromHomeCorrectly()
+        {
+            // Arrange
+            var date = new DateTime(2023, 10, 16);
+            var workPatterns = new List<DefaultWorkPattern>
+            {
+                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1" ,8 , false )
+            };
+            _workPatternsMapperMock.SaveAll(workPatterns);
+
+            // Act
+            _service.SetWfh(date, true);
+
+            // Assert
+            var pattern = _service.GetExpectedWfh(date);
+            Assert.NotNull(pattern);
+            Assert.True(pattern);
+        }
     }
 }

@@ -28,7 +28,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
             else
             {
-                return GetWorkPattern(date)?.DefaultHours[date.DayOfWeek] ?? 7.6M;
+                return GetWorkPattern(date)?.DefaultHours[date.DayOfWeek] ?? 8M;
             }
         }
 
@@ -106,15 +106,25 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 Refresh();
             }
+            Holiday wfhDay = new Holiday
+            {
+                Title = name,
+                Date = date,
+                ID = Guid.NewGuid(),
+                WorkHours = workHours,
+                WorkedFromHome = wfh
+            };
             if (_holidays.TryGetValue(date.Date, out _))
             {
-                _holidays[date.Date] = new Holiday
-                { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh };
+                // Overwrite
+                _holidays[date.Date] = wfhDay;
                 _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
             }
             else
             {
-                _holidayMapper.Save(new Holiday { Title = name, Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh });
+                // Add new holiday
+                _holidays[date.Date] = wfhDay;
+                _holidayMapper.Save(wfhDay);
             }
         }
 
@@ -145,6 +155,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void SetWfh(DateTime date, bool wfh = true)
         {
+            if (_holidays == null)
+            {
+                Refresh();
+            }
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
                 if (!wfh && currentHoliday.WorkHours == GetExpectedHours(currentHoliday.Date))
@@ -164,7 +178,16 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 var workHours = GetExpectedHours(date);
                 if (workHours > 0)
                 {
-                    _holidayMapper.Save(new Holiday { Title = "WFH", Date = date, ID = Guid.NewGuid(), WorkHours = workHours, WorkedFromHome = wfh });
+                    var wfhDay = new Holiday
+                    {
+                        Title = "WFH",
+                        Date = date,
+                        ID = Guid.NewGuid(),
+                        WorkHours = workHours,
+                        WorkedFromHome = wfh
+                    };
+                    _holidays[date.Date] = wfhDay;
+                    _holidayMapper.Save(wfhDay);
                 }
             }
         }
