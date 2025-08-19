@@ -81,7 +81,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var date = new DateTime(2023, 10, 16);
             var workPatterns = new List<DefaultWorkPattern>
             {
-                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1" ,8 , false )
+                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, false )
             };
             _workPatternsMapperMock.SaveAll(workPatterns);
 
@@ -92,6 +92,28 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var pattern = _service.GetExpectedWfh(date);
             Assert.NotNull(pattern);
             Assert.True(pattern);
+        }
+
+        [Fact]
+        public void SetWfh_TitleShouldBeInOffice_WhenSetToFalse()
+        {
+            // Arrange
+            var date = new DateTime(2023, 10, 16);
+            var workPatterns = new List<DefaultWorkPattern>
+            {
+                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, true )
+            };
+            _workPatternsMapperMock.SaveAll(workPatterns);
+
+            // Act
+            _service.SetWfh(date, false);
+
+            // Assert
+            var pattern = _service.GetExpectedWfh(date);
+            Assert.NotNull(pattern);
+            Assert.False(pattern);
+            var title = _service.GetHoliday(date, date.DayOfWeek)?.Title;
+            Assert.Equal("In Office", title);
         }
     }
 }

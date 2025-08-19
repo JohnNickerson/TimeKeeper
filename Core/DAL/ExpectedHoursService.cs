@@ -180,7 +180,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 {
                     var wfhDay = new Holiday
                     {
-                        Title = "WFH",
+                        Title = wfh ? "WFH" : "In Office",
                         Date = date,
                         ID = Guid.NewGuid(),
                         WorkHours = workHours,
