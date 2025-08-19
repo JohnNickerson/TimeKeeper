@@ -1,0 +1,160 @@
+# TimeKeeper
+
+## Version History
+
+- 2018-04-27: Build 0.6.5 released to Production
+	- Search options fixed.
+- 2018-06-15: Build 0.6.6 released to Production
+	- 37.5-hour work week configured.
+- 2018-06-22: Build 0.6.7 released to Production
+	- Configurable work hours across all commands in both interfaces.
+- 2018-07-20: Build 0.7.0 released to Production
+	- Public holidays support.
+- 2018-08-16: Build 0.7.1 released to Production
+	- Stop-Today on weekly report.
+	- Tag generation fix.
+	- Bug: Holidays features no longer working. Search lists nothing. Adding a new holiday deletes all data in the file.
+- 2018-08-17: Build 0.7.1.1 released to Production
+	- Fix: Holidays features restored.
+- 2018-12-20: Build 0.7.2 released to Production
+	- Holidays search results sort by date.
+	- WPF architecture overhaul.
+- 2019-01-11: Build 0.7.3 released to Production
+	- Fixed time textbox enable/disable databinding.
+- 2019-01-24: Build 0.7.4 released to Production
+	- Added time calculator.
+	- Fix for project/client/note history not loading on startup.
+- 2019-02-07: Build 0.7.5 released to Production
+	- Flex time and remaining time calculations in GUI.
+- 2019-02-08: Build 0.7.6 released to Production
+	- End Now reactivates after saving.
+	- Ctrl+S to save.
+	- Better spacing in configuration window.
+	- Fixed bugs causing occasional crash on save, empty project and client entries loading, and project and client boxes randomly clearing.
+- 2019-03-28: Build 0.8.1 released to Production
+	- UI bug fixes.
+	- Maroon 0.1.2.2 back end.
+- 2019-04-03: Build 0.8.1.1
+	- Patched to fix Remaining Time calculation.
+- 2019-05-09: Build 0.8.2
+	- Offer to commit pending entries on window activation.
+	- Default to billable.
+	- Allow search by partial project match.
+- 2019-06-06: Build 0.8.3
+	- Allow recording partial holidays.
+	- End of day alert.
+- 2019-07-12: Build 0.8.4
+	- Upgrade to Maroon 0.2.
+- 2019-09-12: Build 0.8.4.1
+	- Added Cuneiform 0.1 library.
+	- Updated import code to handle previous version.
+	- Fixed client lookup when entering new project names.
+	- Fixed performance of remaining time view.
+	- Fixed flex time window not updating after holiday changes on disk.
+- 2019-10-02: Build 0.8.4.2
+	- Patched Cuneiform to 0.1.1.
+- 2019-11-21: Build 0.8.5
+	- Added green tick indicator for end of day.
+- 2019-11-22: Build 0.8.5.1
+	- Patched to fix green tick visibility when starting a new day.
+- 2020-01-09: Build 0.8.6
+	- List holidays explicitly in weekly report.
+	- Look up projects older than two weeks.
+- 2020-05-13: Build 0.8.6.1
+	- Fixed repeated prompts to commit after refusing.
+	- Added code to create missing data folders if they don't exist.
+- 2020-05-28: Build 0.8.7
+	- Validate before saving.
+- 2020-07-23: Build 0.8.8.0
+	- Added the ability to add holidays from the GUI.
+	- Fixed config window not expanding environment variables in default paths.
+- 2020-10-12: Build 0.8.9.0
+	- Added padding to the "Add Holiday" window..
+	- Added enable/disable checkbox for holiday end date..
+	- Aligned holiday names and day names in weekly CLI report.
+- 2021-02-18: Build 0.8.9.2
+	- Added code to re-centre window at the bottom of the screen if necessary.
+	- Added automatic settings upgrade code.
+- 2021-05-27: Build 0.9.0
+	- Added a "worked from home" flag to the "holidays" data.
+	- Removed partially-implemented WFH flag from individual time record data.
+	- Added a display for the number of changes committed.
+	- Changed the holiday list in the expected hours service to a dictionary, for efficiency.
+- 2021-06-17: Build 0.9.1
+	- Changed pop-up commit prompt to a status bar message.
+	- Added status display of number of committed changes.
+	- Added day of week display to holiday search results.
+- 2021-07-29: Build 0.9.2
+	- Added a static class for references to XAML binding converters.
+	- Added "Commit" command button to status bar.
+	- Added a file system watcher to update history if changed via another process.
+	- Added confirmation pop-up if trying to save an entry for day other than today.
+	- Set better defaults for WFH days in the Add Holiday view.
+- 2021-12-02: Build 0.9.3
+	- Updated add-wfh command to allow WFH flag removal.
+- 2022-02-24: Build 0.9.4
+	- Changed hours to decimal.
+	- Updated default holiday names.
+- 2022-04-07: Build 0.9.5
+	- Refactored calculator into MVVM pattern.
+	- Fixed layout of "Add Holiday" window to be consistent with rest of app.
+	- Added daily overtime setting.
+- 2022-04-28: Build 0.9.5.1
+	- Moved overtime minutes to the Remaining Time view.
+	- Fixed TimeSpan division problems.
+	- Format fixes for Add Holiday view.
+	- Changed expected hours in weekly report to a line item.
+- 2022-07-07: Build 0.9.6
+	- Moved the Commit button beside the Save button.
+	- Eliminated the status bar.
+	- Started implementing default daily WFH option.
+	- Added the Humanizer package to help with verbalisations.
+	- Added a "Reload" command to the "File" menu.
+- 2022-07-21: Build 0.9.7
+	- Sort search results by date. 
+	- Added default WFH flags.
+- 2022-09-29: Build 0.9.8
+	- CLI code refactored. Added key binding to search command (F3).
+	- Changed remaining time view to display overtime-adjusted end time.
+	- Removed some obsolete code.
+	- Renamed "Add Holiday" to "Set Day Properties".
+- 2022-10-13: Build 1.0.0
+	- Added basic weekly view to GUI.
+- 2022-10-20: Build 1.0.1
+	- Weekly view GUI tweaks.
+- 2022-12-15: Build 1.0.2
+	- Changed repository and expected hours service references in CLI to lazy-load for efficiency when they are not needed.
+- 2023-02-23: Build 1.0.2.1
+	- Set minimum width for column contents in GUI weekly view.
+- 2024-01-07: Build 1.1.0
+	- Implemented "work pattern" data support, to set work hours and WFH default status over a date range.
+- 2024-01-08: Build 1.1.0.1
+	- Fixed error with removing a work pattern name if not provided.
+	- Added an option to remove a work pattern end date.
+- 2024-01-20: Build 1.2.0
+	- Simplified configuration to a single directory.
+- 2024-02-20: Build 1.2.0.1
+	- Fixed incorrect use of configuration path in GUI.
+    - Added "blank" default work pattern in case of setting up new data folder.
+    - Fixed missing folder bug in holidays CSV mapper.
+- 2024-05-08: Build 1.2.1
+	- Migrated table displays to Spectre library.
+- 2024-05-17: Build 1.2.1.1
+	- Moved holiday names into the CLI weekly view.
+	- Added WFH status display to the GUI weekly view.
+- 2024-07-14: Build 1.2.2
+	- CLI: Display holiday search with a Spectre.Table, holiday row tidy-up in weekly view.
+	- GUI: Put the holiday row in the main table in the weekly view.
+- 2024-08-03: Build 1.3.0
+	- Upgrade Core, CLI, and WPF projects to .NET 8.
+- 2024-08-20: Build 1.3.0.1
+	- Fix configuration serialisation.
+- 2025-05-07: Build 1.3.1
+	- Added Clockify import.
+- 2025-05-14: Build 1.3.2
+	- Added ID display to "search" command.
+	- Added "delete" command with ID and date range search options.
+- 2025-05-21: Build 1.3.2.1
+	- Fix markup display bug in search view with new square bracket escape formatting method.
+- 2025-08-20: Build 1.3.2.2
+	- Fix exception when setting WFH status.
