@@ -9,6 +9,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class ExpectedHoursService : IExpectedHoursService
     {
+        // TODO: Cache holidays inside the mapper, to avoid potential mismatches between this service and the stored data.
+        // In Maroon 0.5, mappers should be doing this automatically.
         private Dictionary<DateTime, Holiday> _holidays;
         private readonly IMapper<Holiday> _holidayMapper;
         private List<DefaultWorkPattern> _workPatterns;
@@ -60,6 +62,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
+        [Obsolete("Use GetExpectedHours(DateTime start, DateTime end) instead")]
         public decimal GetExpectedHours(DateTime start, DayOfWeek day)
         {
             // find the actual date within this week.
@@ -67,6 +70,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             return GetExpectedHours(today);
         }
 
+        [Obsolete("Use GetExpectedWfh(DateTime start, DateTime end) instead")]
         public bool GetExpectedWfh(DateTime start, DayOfWeek day)
         {
             // find the actual date within this week.
@@ -192,27 +196,22 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        public bool WorkedFromHome(DateTime date)
+        public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime? maxDate = null)
         {
-            if (_holidays.TryGetValue(date.Date, out var foundHoliday))
-            {
-                return foundHoliday.WorkedFromHome;
-            }
-            else
-            {
-                return GetExpectedWfh(date);
-            }
+            return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= (maxDate ?? minDate));
         }
 
-        public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime maxDate)
-        {
-            return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= maxDate);
-        }
-
+        [Obsolete("Use GetHolidays(DateTime minDate, DateTime maxDate) and select the first item instead")]
         public Holiday GetHoliday(DateTime start, DayOfWeek day)
         {
             var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
             var hol = GetHolidays(today, today);
+            return hol.FirstOrDefault();
+        }
+
+        public Holiday GetHoliday(DateTime date)
+        {
+            var hol = GetHolidays(date, date);
             return hol.FirstOrDefault();
         }
 

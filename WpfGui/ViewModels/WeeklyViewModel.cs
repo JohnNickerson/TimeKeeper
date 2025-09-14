@@ -36,7 +36,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             GetProjectHours();
         }
 
-        private void OnPropertyChanged([CallerMemberName] string propName = null)
+        private void OnPropertyChanged([CallerMemberName] string? propName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
         }
@@ -75,7 +75,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var totalRow = new WeeklyLineItem("Total");
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
-                var total = _api.GetTotal(day);
+                var total = _api.GetTotal(sunday.GoForthTo(day));
                 totalRow.SetHours(day, total);
             }
             workHours.Add(totalRow);
@@ -88,10 +88,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             bool anyLeave = false;
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
-                remainRow.SetHours(day, _api.GetRemainingTime(day));
-                expectedRow.SetHours(day, _api.GetExpectedHours(day));
-                wfhRow.SetNote(day, _api.GetExpectedWfh(day) ? "WFH" : " ");
-                var holidayName = _api.GetHoliday(day)?.Title;
+                remainRow.SetHours(day, _api.GetRemainingTime(sunday.GoForthTo(day)));
+                expectedRow.SetHours(day, _api.GetExpectedHours(sunday.GoForthTo(day)));
+                wfhRow.SetNote(day, _api.GetExpectedWfh(sunday.GoForthTo(day)) ? "WFH" : " ");
+                var holidayName = _api.GetHoliday(sunday.GoForthTo(day))?.Title;
                 if (!string.IsNullOrEmpty(holidayName) && holidayName != "WFH")
                 {
                     holidaysRow.SetNote(day, holidayName);

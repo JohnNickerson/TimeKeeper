@@ -17,16 +17,16 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public event PropertyChangedEventHandler PropertyChanged;
 
         #region Fields
-        private ICommand _addCommand;
-        private ICommand _divideCommand;
-        private ICommand _multiplyCommand;
-        private ICommand _negateCommand;
-        private ICommand _nowCommand;
-        private ICommand _popCommand;
-        private ICommand _pushDateCommand;
-        private ICommand _pushTimeCommand;
-        private ICommand _pushScalarCommand;
-        private ICommand _subtractCommand;
+        private ICommand? _addCommand;
+        private ICommand? _divideCommand;
+        private ICommand? _multiplyCommand;
+        private ICommand? _negateCommand;
+        private ICommand? _nowCommand;
+        private ICommand? _popCommand;
+        private ICommand? _pushDateCommand;
+        private ICommand? _pushTimeCommand;
+        private ICommand? _pushScalarCommand;
+        private ICommand? _subtractCommand;
 
         private int _dateYear;
         private int _dateMonth;
@@ -455,7 +455,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public ObservableCollection<object> DataStack { get; set; } = new ObservableCollection<object>();
 
-        public string AnswerText { get => DataStack.Count > 0 ? DataStack[0].ToString() : string.Empty; set { } }
+        public string AnswerText { get => DataStack?.Count > 0 ? DataStack?[0]?.ToString() ?? string.Empty : string.Empty; set { } }
 
         public ICommand AddCommand => _addCommand ?? (_addCommand = new RelayCommand(AddExecuted, CanAdd));
 

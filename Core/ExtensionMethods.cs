@@ -10,12 +10,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Adds up a list of TimeSpans.
         /// </summary>
-        /// <param name="timelist">The list of TimeSpan values to add.</param>
+        /// <param name="timeList">The list of TimeSpan values to add.</param>
         /// <returns>The sum of all TimeSpans in the list.</returns>
-        public static TimeSpan Sum(this IEnumerable<TimeSpan> timelist)
+        public static TimeSpan Sum(this IEnumerable<TimeSpan> timeList)
         {
             var result = new TimeSpan(0);
-            foreach (var n in timelist)
+            foreach (var n in timeList)
             {
                 result = result.Add(n);
             }

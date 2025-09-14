@@ -21,7 +21,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Search
 
         public bool IsSatisfiedBy(TimeLogEntry b)
         {
-            return !_workedFromHome || _expectedHoursService.WorkedFromHome(b.StartTime.Date);
+            return !_workedFromHome || _expectedHoursService.GetExpectedWfh(b.StartTime.Date);
         }
     }
 }

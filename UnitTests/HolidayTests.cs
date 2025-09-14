@@ -13,47 +13,47 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Friday_Holiday_Zero_Time()
         {
             // Arrange
-            var tmap = new MockTimeLogRepository();
-            var hmap = new MockHolidaysMapper();
+            var tMap = new MockTimeLogRepository();
+            var hMap = new MockHolidaysMapper();
             var wMapper = new MockWorkPatternMapper();
 
             var monday = DateTime.Today.GoBackTo(DayOfWeek.Monday);
-var friday = monday.GoForthTo(DayOfWeek.Friday);
+            var friday = monday.GoForthTo(DayOfWeek.Friday);
 
             wMapper.Save(new DefaultWorkPattern(monday, null, "Default", 7.5m, true));
 
-            var xps = new ExpectedHoursService(hmap, wMapper);
-            var vm = new ViewModel(tmap, xps);
+            var xps = new ExpectedHoursService(hMap, wMapper);
+            var vm = new ViewModel(tMap, xps);
 
-            var startdate = new DateTime(monday.Year, monday.Month, monday.Day, 8, 0, 0);
-            var tlog = new TimeLogEntry
+            var startDate = new DateTime(monday.Year, monday.Month, monday.Day, 8, 0, 0);
+            var tLog = new TimeLogEntry
             {
                 Billable = true,
                 Client = "Client",
-                EndTime = startdate.AddHours(7.5),
+                EndTime = startDate.AddHours(7.5),
                 ID = Guid.NewGuid(),
                 Note = "Note",
-                StartTime = startdate,
+                StartTime = startDate,
                 Project = "Ticket"
             };
-            tmap.Create(tlog);
-            tmap.SaveChanges();
+            tMap.Create(tLog);
+            tMap.SaveChanges();
             for (var x = 0; x < 3; x++)
             {
-                tlog.StartTime = tlog.StartTime.AddDays(1);
-                tlog.EndTime = tlog.EndTime.AddDays(1);
-                tlog.ID = Guid.NewGuid();
-                tmap.Create(tlog);
+                tLog.StartTime = tLog.StartTime.AddDays(1);
+                tLog.EndTime = tLog.EndTime.AddDays(1);
+                tLog.ID = Guid.NewGuid();
+                tMap.Create(tLog);
             }
 
-            hmap.Save(new Holiday { Date = friday, ID = Guid.NewGuid(), Title = "Holiday", WorkHours = 0 });
+            hMap.Save(new Holiday { Date = friday, ID = Guid.NewGuid(), Title = "Holiday", WorkHours = 0 });
             vm.Refresh();
 
             // Act
             vm.DistributeOvertime();
 
             // Assert
-            Assert.Equal(TimeSpan.Zero, vm.GetRemainingTime(DayOfWeek.Friday));
+            Assert.Equal(TimeSpan.Zero, vm.GetRemainingTime(friday));
         }
     }
 }

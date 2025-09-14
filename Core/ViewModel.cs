@@ -135,12 +135,24 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="project">The project of interest.</param>
         /// <param name="flexProject">The project, if any, that is being used for flex time.</param>
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
+        [Obsolete]
         public TimeSpan GetTime(DayOfWeek day, string project, string flexProject = null)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Project == project select t.Duration();
             if (project == flexProject)
             {
                 return daytime.Sum() + FlexTime[day];
+            }
+
+            return daytime.Sum();
+        }
+
+        public TimeSpan GetTime(DateTime date, string project, string flexProject = null)
+        {
+            var daytime = from t in WeekTime where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
+            if (project == flexProject)
+            {
+                return daytime.Sum() + FlexTime[date.DayOfWeek];
             }
 
             return daytime.Sum();
@@ -159,16 +171,16 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Gets the start time for a given day of the week.
+        /// Gets the start time for a given date.
         /// </summary>
-        /// <param name="day">The day of the week.</param>
+        /// <param name="date">The target day.</param>
         /// <returns>The recorded start time for the given day.</returns>
-        public DateTime? GetStartTime(DayOfWeek day)
+        public DateTime? GetStartTime(DateTime date)
         {
             var start = from t in Repository.Items
                         where t.StartTime >= MinDate
                         && t.EndTime <= MaxDate
-                        && t.StartTime.DayOfWeek == day
+                        && t.StartTime.Date == date.Date
                         select t.StartTime;
             var times = start as DateTime[] ?? start.ToArray();
             if (!times.Any())
@@ -181,11 +193,27 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day of the week whose break times to add up.</param>
         /// <returns>Total amount of non-productive time for the given day.</returns>
+        [Obsolete]
         public TimeSpan GetBreakTotal(DayOfWeek day)
         {
             var total = new TimeSpan(0);
 
             var daytime = WeekTime.Where(t => t.StartTime.DayOfWeek == day).OrderBy(t => t.StartTime).ToArray();
+            for (var i = 0; i < daytime.Length - 1; i++)
+            {
+                // If adjacent interval start and end times line up, this will just be zero. 
+                // If not, it's unrecorded time - a break - and the difference is added.
+                total = total.Add(daytime[i + 1].StartTime - daytime[i].EndTime);
+            }
+
+            return total;
+        }
+
+        public TimeSpan GetBreakTotal(DateTime date)
+        {
+            var total = new TimeSpan(0);
+
+            var daytime = WeekTime.Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
             for (var i = 0; i < daytime.Length - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
@@ -214,15 +242,15 @@ namespace AssimilationSoftware.TimeKeeper.Core
             EndToday = DateTime.Today.AddHours(hours).AddMinutes(minutes);
         }
 
-        public DateTime GetProjectedEndTime(DayOfWeek dayOfWeek)
+        public DateTime GetProjectedEndTime(DateTime date)
         {
-            var endTime = GetEndTime(dayOfWeek);
+            var endTime = GetEndTime(date);
             if (endTime != null)
             {
-                return endTime.Value + GetRemainingTime(dayOfWeek);
+                return endTime.Value + GetRemainingTime(date);
             }
 
-            return DateTime.Today + GetRemainingTime(dayOfWeek);
+            return DateTime.Today + GetRemainingTime(date);
         }
 
         /// <summary>
@@ -230,10 +258,17 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day whose total to get.</param>
         /// <returns>The total of productive hours for the given day.</returns>
+        [Obsolete]
         public TimeSpan GetTotal(DayOfWeek day)
         {
             var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration();
             return daytime.Sum() + FlexTime[day];
+        }
+
+        public TimeSpan GetTotal(DateTime date)
+        {
+            var daytime = from t in WeekTime where t.StartTime.Date == date.Date select t.Duration();
+            return daytime.Sum() + FlexTime[date.DayOfWeek];
         }
 
         /// <summary>
@@ -241,48 +276,54 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day of the week to calculate overtime.</param>
         /// <returns>Total work week / 5 - day total.</returns>
-        public TimeSpan GetRemainingTime(DayOfWeek day)
+        public TimeSpan GetRemainingTime(DateTime date)
         {
             // Expected working time per day minus time worked.
-            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day)) - GetTotal(day);
+            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(date)) - GetTotal(date);
         }
 
+        [Obsolete]
         public TimeSpan GetExpectedHours(DayOfWeek day)
         {
             return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day));
         }
 
-        public bool GetExpectedWfh(DayOfWeek day)
+        public TimeSpan GetExpectedHours(DateTime date)
         {
-            return ExpectedHours.GetExpectedWfh(Date, day);
+            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(date));
         }
 
-        public Holiday GetHoliday(DayOfWeek day)
+        public bool GetExpectedWfh(DateTime date)
         {
-            return ExpectedHours.GetHoliday(Date, day);
+            return ExpectedHours.GetExpectedWfh(date);
+        }
+
+        public Holiday GetHoliday(DateTime date)
+        {
+            return ExpectedHours.GetHoliday(date);
         }
 
         /// <summary>
-        /// Gets the end time for a given day of the week.
+        /// Gets the end time for a given date.
         /// </summary>
-        /// <param name="day">The day of the week.</param>
+        /// <param name="date">The target date.</param>
         /// <returns>The recorded end time for the given day, if any.</returns>
-        public DateTime? GetEndTime(DayOfWeek day)
+        public DateTime? GetEndTime(DateTime date)
         {
-            if (EndToday.HasValue && EndToday.Value.DayOfWeek == day)
+            if (EndToday.HasValue && EndToday.Value.Date == date.Date)
             {
                 return EndToday;
             }
 
             var result = Repository.Items
-                .Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate && t.EndTime.DayOfWeek == day)
+                .Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate && t.EndTime.Date == date.Date)
                 .Select(t => t.EndTime).ToList();
             if (result.Any())
             {
                 return result.Max();
             }
 
-            if (StartDateTime.DayOfWeek == day)
+            if (StartDateTime.Date == date.Date)
             {
                 return StartDateTime;
             }
@@ -302,7 +343,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             // Subtract count of future days already at quota.
             for (var futureDay = Date; futureDay <= MaxDate; futureDay = futureDay.AddDays(1))
             {
-                if (GetRemainingTime(futureDay.DayOfWeek).Ticks > 0)
+                if (GetRemainingTime(futureDay).Ticks > 0)
                 {
                     daysLeft++;
                 }
@@ -315,7 +356,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             while (from < Date)
             {
                 // Gather overtime.
-                var daily = GetRemainingTime(from.DayOfWeek);
+                var daily = GetRemainingTime(from);
                 // Daily remaining time is negative if overtime is positive.
                 overtime = overtime.Subtract(daily);
                 FlexTime[from.DayOfWeek] = daily;
@@ -326,7 +367,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.
-                if (GetRemainingTime(from.DayOfWeek).Ticks > 0 || from.DayOfWeek == Date.DayOfWeek)
+                if (GetRemainingTime(from).Ticks > 0 || from.DayOfWeek == Date.DayOfWeek)
                 {
                     FlexTime[from.DayOfWeek] = flextime;
                 }

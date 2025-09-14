@@ -26,10 +26,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     class Program
     {
         static bool _fraction;
-        static HolidaysCsvMapper _holMapper;
-        static WorkPatternCsvMapper _workPatternMapper;
-        static ExpectedHoursService _xhs;
-        static MergeDiskRepository<TimeLogEntry> _repository;
+        static HolidaysCsvMapper? _holMapper;
+        static WorkPatternCsvMapper? _workPatternMapper;
+        static ExpectedHoursService? _xhs;
+        static MergeDiskRepository<TimeLogEntry>? _repository;
 
         static void Main(string[] args)
         {
@@ -369,9 +369,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 breakRow.Add(new Markup("Breaks"));
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    startRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetStartTime(day))));
-                    endRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetEndTime(day))));
-                    breakRow.Add(new Markup(allTimes.GetBreakTotal(day).FormatLongTime(_fraction)));
+                    startRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetStartTime(sunday.GoForthTo(day)))));
+                    endRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetEndTime(sunday.GoForthTo(day)))));
+                    breakRow.Add(new Markup(allTimes.GetBreakTotal(sunday.GoForthTo(day)).FormatLongTime(_fraction)));
                 }
                 tab.Rows.Add(startRow);
                 tab.Rows.Add(endRow);
@@ -386,7 +386,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                     row.Add(new Markup(project));
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
-                        var entry = allTimes.GetTime(day, project);
+                        var entry = allTimes.GetTime(sunday.GoForthTo(day), project);
                         row.Add(new Markup(entry.FormatLongTime(_fraction)));
                     }
                     var projTotal = allTimes.GetTotal(project);
@@ -399,7 +399,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             totalRow.Add(new Markup("Total"));
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
-                var total = allTimes.GetTotal(day);
+                var total = allTimes.GetTotal(sunday.GoForthTo(day));
                 totalRow.Add(new Markup(total.FormatLongTime(_fraction)));
             }
             var weekTotal = allTimes.GetTotal();
@@ -425,10 +425,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 }
                 else
                 {
-                    remainRow.Add(new Markup(allTimes.GetRemainingTime(day).FormatLongTime(_fraction)));
-                    expectedRow.Add(new Markup(allTimes.GetExpectedHours(day).FormatLongTime(_fraction)));
-                    wfhRow.Add(new Markup(xhs.GetExpectedWfh(targetDay, day) ? "WFH" : " "));
-                    var holTitle = xhs.GetHoliday(targetDay, day)?.Title ?? "";
+                    remainRow.Add(new Markup(allTimes.GetRemainingTime(sunday.GoForthTo(day)).FormatLongTime(_fraction)));
+                    expectedRow.Add(new Markup(allTimes.GetExpectedHours(sunday.GoForthTo(day)).FormatLongTime(_fraction)));
+                    wfhRow.Add(new Markup(xhs.GetExpectedWfh(sunday.GoForthTo(day)) ? "WFH" : " "));
+                    var holTitle = xhs.GetHolidays(sunday.GoForthTo(day)).FirstOrDefault()?.Title ?? "";
                     holidayRow.Add(new Markup(holTitle == "WFH" ? "" : holTitle));
                     nonWfhHolidays |= holTitle != "" && holTitle != "WFH";
                 }
@@ -450,10 +450,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
             {
                 // Calculate end of day - final time plus remaining for the day.
-                if (allTimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && allTimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
+                if (allTimes.GetRemainingTime(DateTime.Today).Ticks > 0 && allTimes.GetEndTime(DateTime.Today).HasValue)
                 {
                     // Last time + time remaining + flex time debt (if applicable).
-                    WriteLine("\nToday can finish at: {0:h:mm tt}", allTimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
+                    WriteLine("\nToday can finish at: {0:h:mm tt}", allTimes.GetProjectedEndTime(DateTime.Today));
                 }
             }
             CheckPause(weeklyOptions);

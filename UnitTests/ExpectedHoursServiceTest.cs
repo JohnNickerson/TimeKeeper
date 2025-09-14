@@ -90,7 +90,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             // Assert
             var pattern = _service.GetExpectedWfh(date);
-            Assert.NotNull(pattern);
             Assert.True(pattern);
         }
 
@@ -110,9 +109,8 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             // Assert
             var pattern = _service.GetExpectedWfh(date);
-            Assert.NotNull(pattern);
             Assert.False(pattern);
-            var title = _service.GetHoliday(date, date.DayOfWeek)?.Title;
+            var title = _service.GetHoliday(date)?.Title;
             Assert.Equal("In Office", title);
         }
     }
