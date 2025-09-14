@@ -153,9 +153,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total amount of time worked on the given project.</returns>
         public TimeSpan GetTotal(string project)
         {
-            var projtime = from t in WeekTime where t.Project == project select t.Duration();
+            var projTime = from t in WeekTime where t.Project == project select t.Duration();
 
-            return projtime.Sum();
+            return projTime.Sum();
         }
 
         /// <summary>
@@ -298,13 +298,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             ClearFlexTime();
 
-            var daysleft = 0;
+            var daysLeft = 0;
             // Subtract count of future days already at quota.
-            for (var futureday = Date; futureday <= MaxDate; futureday = futureday.AddDays(1))
+            for (var futureDay = Date; futureDay <= MaxDate; futureDay = futureDay.AddDays(1))
             {
-                if (GetRemainingTime(futureday.DayOfWeek).Ticks > 0)
+                if (GetRemainingTime(futureDay.DayOfWeek).Ticks > 0)
                 {
-                    daysleft++;
+                    daysLeft++;
                 }
             }
 
@@ -322,7 +322,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 from = from.AddDays(1);
             }
 
-            var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysleft, 1));
+            var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysLeft, 1));
             while (from.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.

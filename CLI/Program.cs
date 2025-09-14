@@ -26,9 +26,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     class Program
     {
         static bool _fraction;
-        static HolidaysCsvMapper _holmapper;
+        static HolidaysCsvMapper _holMapper;
         static WorkPatternCsvMapper _workPatternMapper;
-        static ExpectedHoursService _xpec;
+        static ExpectedHoursService _xhs;
         static MergeDiskRepository<TimeLogEntry> _repository;
 
         static void Main(string[] args)
@@ -50,24 +50,44 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             var types = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<VerbAttribute>() != null).ToArray();
             Parser.Default.ParseArguments(args, types)
                 .WithParsed<ConfigureSubOptions>(opts => Initialise(opts))
-                .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, XPec))
-                .WithParsed<AddWfhOptions>(opts => AddWfh(opts, XPec))
+                .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, Xhs))
+                .WithParsed<AddWfhOptions>(opts => AddWfh(opts, Xhs))
                 .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolMapper))
                 .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolMapper))
-                .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, XPec, Repository))
-                .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, XPec, Repository, HolMapper))
-                .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, XPec, Repository))
-                .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, XPec, Repository))
-                .WithParsed<SearchOptions>(opts => Search(opts, XPec, Repository))
+                .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, Xhs, Repository))
+                .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, Xhs, Repository, HolMapper))
+                .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, Xhs, Repository))
+                .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, Xhs, Repository))
+                .WithParsed<SearchOptions>(opts => Search(opts, Xhs, Repository))
                 .WithParsed<DeleteTimeLogOptions>(opts => DeleteTimeLog(opts, Repository))
-                .WithParsed<YearlySubOptions>(opts => YearlyReport(opts, XPec, Repository))
+                .WithParsed<YearlySubOptions>(opts => YearlyReport(opts, Xhs, Repository))
                 .WithParsed<CommitOptions>(opts => CommitChanges(opts, Repository))
                 .WithParsed<ImportOptions>(opts => Import(opts, Repository))
-                .WithParsed<AddWorkPatternOptions>(opts => AddWorkPattern(opts, XPec))
+                .WithParsed<AddWorkPatternOptions>(opts => AddWorkPattern(opts, Xhs))
                 .WithParsed<DeleteWorkPatternOptions>(opts => DelWorkPattern(opts, WorkPatternMapper))
                 .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternMapper))
-                .WithParsed<UpdateWorkPatternOptions>(opts => UpdateWorkPattern(opts, XPec))
+                .WithParsed<UpdateWorkPatternOptions>(opts => UpdateWorkPattern(opts, Xhs))
                 .WithNotParsed(errs => HandleErrors(errs));
+        }
+
+        private static void CheckForCommit(MergeDiskRepository<TimeLogEntry> repository)
+        {
+            repository.FindAll();
+            var uncommitted = repository.GetPendingChanges().Count;
+            if (uncommitted > 64)
+            {
+                WriteLine("There are uncommitted changes. It's recommended to commit them now.");
+                var confirm = AnsiConsole.Confirm("Commit changes now?", false);
+                if (confirm)
+                {
+                    var committedCount = repository.CommitChanges();
+                    WriteLine($"{committedCount} change(s) committed.");
+                }
+            }
+            else
+            {
+                WriteLine($"There are {uncommitted} uncommitted change(s).");
+            }
         }
 
         private static int HandleErrors(object errs)
@@ -75,40 +95,40 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 1;
         }
 
-        static HolidaysCsvMapper HolMapper => _holmapper ?? (_holmapper = new HolidaysCsvMapper(Settings.Default.FilePath));
+        static HolidaysCsvMapper HolMapper => _holMapper ?? (_holMapper = new HolidaysCsvMapper(Settings.Default.FilePath));
         static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath));
-        static ExpectedHoursService XPec => _xpec ?? (_xpec = new ExpectedHoursService(HolMapper, WorkPatternMapper));
+        static ExpectedHoursService Xhs => _xhs ?? (_xhs = new ExpectedHoursService(HolMapper, WorkPatternMapper));
         static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv")), Settings.Default.FilePath));
 
-        public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xpec)
+        public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xhs)
         {
             // Write a new holiday record (or records) to the holidays list.
             {
                 for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                 {
-                    xpec.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
+                    xhs.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
                 }
             }
             CheckPause(addHolOpts);
             return 0;
         }
 
-        public static int AddWorkPattern(AddWorkPatternOptions options, ExpectedHoursService xpec)
+        public static int AddWorkPattern(AddWorkPatternOptions options, ExpectedHoursService xhs)
         {
-            xpec.AddWorkPattern(options.StartDay, options.EndDay, options.Name,
+            xhs.AddWorkPattern(options.StartDay, options.EndDay, options.Name,
                 options.WorkHours.Split(',').Select(h => decimal.Parse(h)).ToArray(),
                 options.WorkFromHome.Split(',').Select(w => bool.Parse(w)).ToArray());
             CheckPause(options);
             return 0;
         }
 
-        public static int AddWfh(AddWfhOptions addWfhOpts, ExpectedHoursService xpec)
+        public static int AddWfh(AddWfhOptions addWfhOpts, ExpectedHoursService xhs)
         {
             for (var d = addWfhOpts.StartDay.Date;
                 d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);
                 d = d.AddDays(1))
             {
-                xpec.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
+                xhs.SetWfh(d, !addWfhOpts.RemoveWfhFlag);
             }
             CheckPause(addWfhOpts);
             return 0;
@@ -137,14 +157,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int DelHoliday(DeleteHolidayOptions delHolOpts, IMapper<Holiday> holmapper)
+        public static int DelHoliday(DeleteHolidayOptions delHolOpts, IMapper<Holiday> holMapper)
         {
             // Remove the holiday with the given ID.
-            var found = holmapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
+            var found = holMapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
             // Only perform the deletion if it's a unique match.
             if (found.Count() == 1)
             {
-                holmapper.Delete(found.First());
+                holMapper.Delete(found.First());
             }
             CheckPause(delHolOpts);
             return 0;
@@ -161,9 +181,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int SearchHolidays(SearchHolidayOptions schHolOpts, IMapper<Holiday> holmapper)
+        public static int SearchHolidays(SearchHolidayOptions schHolOpts, IMapper<Holiday> holMapper)
         {
-            var results = holmapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
+            var results = holMapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
             var t = new Table();
             t.AddColumns(
                 new TableColumn("ID"),
@@ -243,20 +263,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int ShowFlexTime(FlexOptions flexOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        public static int ShowFlexTime(FlexOptions flexOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
             // Don't count this week. The end of last week is "one".
             var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
-            var startday = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
-            var alltimes = new ViewModel(repository, midweek: endDay, expectedHours: xpec);
-            alltimes.Refresh();
+            var startDay = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
+            var allTimes = new ViewModel(repository, midweek: endDay, expectedHours: xhs);
+            allTimes.Refresh();
             var t = new Table();
             t.AddColumns(
                                 new TableColumn("Week Ending"),
                                 new TableColumn("Hours"),
                                 new TableColumn("Overtime").RightAligned()
             );
-            var flexTime = alltimes.GetFlexReport(startday, endDay);
+            var flexTime = allTimes.GetFlexReport(startDay, endDay);
             foreach (var wks in flexTime.FlexTimes.OrderBy(tm => tm.WeekEndDate))
             {
                 t.Rows.Add(new List<IRenderable>
@@ -276,13 +296,13 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holmapper)
+        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holMapper)
         {
-            var targetday = DateTime.Today;
+            var targetDay = DateTime.Today;
             // Read an argument from the command line and go back that number of weeks.
             try
             {
-                targetday = targetday.AddDays(-7 * weeklyOptions.WeeksAgo);
+                targetDay = targetDay.AddDays(-7 * weeklyOptions.WeeksAgo);
             }
             catch (Exception)
             {
@@ -290,28 +310,28 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
             _fraction = weeklyOptions.Decimal;
 
-            var alltimes = new ViewModel(repository, midweek: targetday, expectedHours: xpec);
+            var allTimes = new ViewModel(repository, midweek: targetDay, expectedHours: xhs);
 
             // Add (optional) lunch duration.
 
-            alltimes.LoadTime();
+            allTimes.LoadTime();
 
             if (weeklyOptions.EndAt != 0)
             {
-                var changetime = weeklyOptions.EndAt;
+                var changeTime = weeklyOptions.EndAt;
                 int minutes;
-                var hours = Math.DivRem(changetime, 100, out minutes);
-                alltimes.SetTodayEndTime(hours, minutes);
+                var hours = Math.DivRem(changeTime, 100, out minutes);
+                allTimes.SetTodayEndTime(hours, minutes);
             }
             if (weeklyOptions.FlexOvertime)
             {
-                alltimes.DistributeOvertime();
+                allTimes.DistributeOvertime();
             }
 
-            var sunday = targetday.GoBackTo(DayOfWeek.Sunday);
-            var saturday = targetday.GoForthTo(DayOfWeek.Saturday);
+            var sunday = targetDay.GoBackTo(DayOfWeek.Sunday);
+            var saturday = targetDay.GoForthTo(DayOfWeek.Saturday);
             // Print the results.
-            if (targetday != DateTime.Today)
+            if (targetDay != DateTime.Today)
             {
                 WriteLine("Summary for week from {0:dd/MM/yyyy} to {1:dd/MM/yyyy}:", sunday, saturday);
                 WriteLine();
@@ -339,56 +359,56 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Start times.
             if (weeklyOptions.ShowStartAndEnd)
             {
-                var startrow = new List<IRenderable>();
-                startrow.Add(new Markup("Start"));
+                var startRow = new List<IRenderable>();
+                startRow.Add(new Markup("Start"));
 
-                var endrow = new List<IRenderable>();
-                endrow.Add(new Markup("End"));
+                var endRow = new List<IRenderable>();
+                endRow.Add(new Markup("End"));
 
-                var breakrow = new List<IRenderable>();
-                breakrow.Add(new Markup("Breaks"));
+                var breakRow = new List<IRenderable>();
+                breakRow.Add(new Markup("Breaks"));
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
-                    startrow.Add(new Markup(string.Format("{0:HH:mm}", alltimes.GetStartTime(day))));
-                    endrow.Add(new Markup(string.Format("{0:HH:mm}", alltimes.GetEndTime(day))));
-                    breakrow.Add(new Markup(alltimes.GetBreakTotal(day).FormatLongTime(_fraction)));
+                    startRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetStartTime(day))));
+                    endRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetEndTime(day))));
+                    breakRow.Add(new Markup(allTimes.GetBreakTotal(day).FormatLongTime(_fraction)));
                 }
-                tab.Rows.Add(startrow);
-                tab.Rows.Add(endrow);
-                tab.Rows.Add(breakrow);
+                tab.Rows.Add(startRow);
+                tab.Rows.Add(endRow);
+                tab.Rows.Add(breakRow);
                 tab.AddEmptyRow();
             }
-            foreach (var project in alltimes.Projects)
+            foreach (var project in allTimes.Projects)
             {
                 var row = new List<IRenderable>();
-                if (alltimes.GetTotal(project).Ticks > 0)
+                if (allTimes.GetTotal(project).Ticks > 0)
                 {
                     row.Add(new Markup(project));
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
-                        var entry = alltimes.GetTime(day, project);
+                        var entry = allTimes.GetTime(day, project);
                         row.Add(new Markup(entry.FormatLongTime(_fraction)));
                     }
-                    var projtotal = alltimes.GetTotal(project);
-                    row.Add(new Markup(projtotal.FormatLongTime(_fraction)));
+                    var projTotal = allTimes.GetTotal(project);
+                    row.Add(new Markup(projTotal.FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
             }
             tab.AddEmptyRow();
-            var totalrow = new List<IRenderable>();
-            totalrow.Add(new Markup("Total"));
+            var totalRow = new List<IRenderable>();
+            totalRow.Add(new Markup("Total"));
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
-                var total = alltimes.GetTotal(day);
-                totalrow.Add(new Markup(total.FormatLongTime(_fraction)));
+                var total = allTimes.GetTotal(day);
+                totalRow.Add(new Markup(total.FormatLongTime(_fraction)));
             }
-            var weektotal = alltimes.GetTotal();
-            totalrow.Add(new Markup(weektotal.FormatLongTime(_fraction)));
-            tab.Rows.Add(totalrow);
+            var weekTotal = allTimes.GetTotal();
+            totalRow.Add(new Markup(weekTotal.FormatLongTime(_fraction)));
+            tab.Rows.Add(totalRow);
 
-            var remain = alltimes.GetRemainingTime();
-            var remainrow = new List<IRenderable>();
-            remainrow.Add(new Markup("Remaining"));
+            var remain = allTimes.GetRemainingTime();
+            var remainRow = new List<IRenderable>();
+            remainRow.Add(new Markup("Remaining"));
             var expectedRow = new List<IRenderable>();
             expectedRow.Add(new Markup("Expected"));
             var wfhRow = new List<IRenderable>() { new Markup("WFH") };
@@ -398,25 +418,25 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 if (IsWeekend(day))
                 {
-                    remainrow.Add(new Markup("-"));
+                    remainRow.Add(new Markup("-"));
                     expectedRow.Add(new Markup("-"));
                     wfhRow.Add(new Markup(" "));
                     holidayRow.Add(new Markup(""));
                 }
                 else
                 {
-                    remainrow.Add(new Markup(alltimes.GetRemainingTime(day).FormatLongTime(_fraction)));
-                    expectedRow.Add(new Markup(alltimes.GetExpectedHours(day).FormatLongTime(_fraction)));
-                    wfhRow.Add(new Markup(xpec.GetExpectedWfh(targetday, day) ? "WFH" : " "));
-                    var holTitle = xpec.GetHoliday(targetday, day)?.Title ?? "";
+                    remainRow.Add(new Markup(allTimes.GetRemainingTime(day).FormatLongTime(_fraction)));
+                    expectedRow.Add(new Markup(allTimes.GetExpectedHours(day).FormatLongTime(_fraction)));
+                    wfhRow.Add(new Markup(xhs.GetExpectedWfh(targetDay, day) ? "WFH" : " "));
+                    var holTitle = xhs.GetHoliday(targetDay, day)?.Title ?? "";
                     holidayRow.Add(new Markup(holTitle == "WFH" ? "" : holTitle));
                     nonWfhHolidays |= holTitle != "" && holTitle != "WFH";
                 }
             }
-            expectedRow.Add(new Markup(alltimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction)));
+            expectedRow.Add(new Markup(allTimes.GetExpectedHours(sunday, saturday).FormatLongTime(_fraction)));
             tab.Rows.Add(expectedRow);
-            remainrow.Add(new Markup(remain.FormatLongTime(_fraction)));
-            tab.Rows.Add(remainrow);
+            remainRow.Add(new Markup(remain.FormatLongTime(_fraction)));
+            tab.Rows.Add(remainRow);
             tab.Rows.Add(wfhRow);
             if (nonWfhHolidays)
             {
@@ -430,20 +450,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             if (weeklyOptions.EndAt == 0 && weeklyOptions.WeeksAgo == 0)
             {
                 // Calculate end of day - final time plus remaining for the day.
-                if (alltimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && alltimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
+                if (allTimes.GetRemainingTime(DateTime.Today.DayOfWeek).Ticks > 0 && allTimes.GetEndTime(DateTime.Today.DayOfWeek).HasValue)
                 {
                     // Last time + time remaining + flex time debt (if applicable).
-                    WriteLine("\nToday can finish at: {0:h:mm tt}", alltimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
+                    WriteLine("\nToday can finish at: {0:h:mm tt}", allTimes.GetProjectedEndTime(DateTime.Today.DayOfWeek));
                 }
             }
             CheckPause(weeklyOptions);
             return 0;
         }
 
-        public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
-            alltimes.Refresh();
+            var allTimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
+            allTimes.Refresh();
             // Centre on a calendar month, specified as an option.
             var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
             // Include the full week from the beginning of the month.
@@ -457,9 +477,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 searchEndDate = searchEndDate.AddDays(1);
             }
-            alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
+            allTimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
-            var monthData = alltimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+            var monthData = allTimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
 
             if (monthData.Any())
             {
@@ -489,14 +509,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
                 // Total row.
                 tab.AddEmptyRow();
-                var totalrow = new List<IRenderable>();
-                totalrow.Add(new Markup("Total"));
+                var totalRow = new List<IRenderable>();
+                totalRow.Add(new Markup("Total"));
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                 {
-                    totalrow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    totalRow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 }
-                totalrow.Add(new Markup(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
-                tab.Rows.Add(totalrow);
+                totalRow.Add(new Markup(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                tab.Rows.Add(totalRow);
                 AnsiConsole.Write(tab);
                 WriteLine();
             }
@@ -508,9 +528,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
+            var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
             var qv = new QuarterlyView
             {
                 Year = qo.Year,
@@ -522,12 +542,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int Search(SearchOptions so, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        public static int Search(SearchOptions so, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var vm = new ViewModel(repository, xpec);
+            var vm = new ViewModel(repository, xhs);
             var sv = new SearchView
             {
-                Search = so.GetSearchSpecification(xpec),
+                Search = so.GetSearchSpecification(xhs),
                 Model = vm
             };
             sv.Run(so.Verbose);
@@ -535,52 +555,52 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xpec, MergeDiskRepository<TimeLogEntry> repository)
+        public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var alltimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xpec);
-            alltimes.Refresh();
+            var allTimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
+            allTimes.Refresh();
             var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
             var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
-            alltimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
+            allTimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
             // TODO: Summarise year by client or project, depending on an option.
-            var yeardata = alltimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+            var yearData = allTimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
 
-            if (yeardata.Count() > 0)
+            if (yearData.Count() > 0)
             {
                 var tab = new Table();
                 tab.AddColumn("Project");
                 // Header row.
-                foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
+                foreach (var v in (from i in yearData select i.Quarter).Distinct().OrderBy(i => i))
                 {
                     tab.AddColumn(new TableColumn(string.Format("Q{0}", v)).RightAligned());
                 }
                 tab.AddColumn(new TableColumn("Total").RightAligned());
 
                 // Table data.
-                foreach (var i in yeardata.Select(v => v.Project).OrderBy(v => v).Distinct())
+                foreach (var i in yearData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
                     var row = new List<IRenderable>();
                     row.Add(new Markup(i));
-                    foreach (var v in yeardata.Select(k => k.Quarter).Distinct())
+                    foreach (var v in yearData.Select(k => k.Quarter).Distinct())
                     {
-                        var d = yeardata.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
+                        var d = yearData.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
                         row.Add(new Markup(new TimeSpan(d.Sum()).FormatLongTime(_fraction)));
                     }
-                    row.Add(new Markup(new TimeSpan(yeardata.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    row.Add(new Markup(new TimeSpan(yearData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
 
                 // Total row.
                 tab.AddEmptyRow();
-                var totalrow = new List<IRenderable>();
-                totalrow.Add(new Markup("Total"));
-                foreach (var v in (from i in yeardata select i.Quarter).Distinct().OrderBy(i => i))
+                var totalRow = new List<IRenderable>();
+                totalRow.Add(new Markup("Total"));
+                foreach (var v in (from i in yearData select i.Quarter).Distinct().OrderBy(i => i))
                 {
-                    totalrow.Add(new Markup(new TimeSpan(yeardata.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    totalRow.Add(new Markup(new TimeSpan(yearData.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
                 }
-                totalrow.Add(new Markup(new TimeSpan(yeardata.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
-                tab.Rows.Add(totalrow);
+                totalRow.Add(new Markup(new TimeSpan(yearData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                tab.Rows.Add(totalRow);
                 AnsiConsole.Write(tab);
                 WriteLine();
             }
@@ -592,23 +612,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int CommitChanges(CommitOptions argsubs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int CommitChanges(CommitOptions argSubs, MergeDiskRepository<TimeLogEntry> repository)
         {
             // TODO: Check for conflicts.
             repository.FindAll();
             var committedCount = repository.CommitChanges();
             WriteLine($"{committedCount} change(s) committed.");
-            CheckPause(argsubs);
+            CheckPause(argSubs);
             return 0;
         }
 
-        public static int Import(ImportOptions argsubs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int Import(ImportOptions argSubs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            IDataImporter importer = argsubs.SourceType.ToLower() switch
+            IDataImporter importer = argSubs.SourceType.ToLower() switch
             {
-                "clockify" => new ClockifyCsvImporter(argsubs.FileName),
-                "tk07" => new TkCsvImporter(argsubs.FileName),
-                _ => throw new ArgumentException($"Unknown source type: {argsubs.SourceType}")
+                "clockify" => new ClockifyCsvImporter(argSubs.FileName),
+                "tk07" => new TkCsvImporter(argSubs.FileName),
+                _ => throw new ArgumentException($"Unknown source type: {argSubs.SourceType}")
             };
             try
             {
@@ -628,13 +648,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 WriteLine(ex.Message);
             }
 
-            CheckPause(argsubs);
+            CheckForCommit(Repository);
+            CheckPause(argSubs);
             return 0;
         }
 
-        private static void CheckPause(GeneralOptions argsubs)
+        private static void CheckPause(GeneralOptions argSubs)
         {
-            if (argsubs.PauseAtEnd)
+            if (argSubs.PauseAtEnd)
             {
                 WriteLine("Press a key to exit.");
                 Console.ReadKey();
