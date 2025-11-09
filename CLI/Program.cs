@@ -51,7 +51,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             Parser.Default.ParseArguments(args, types)
                 .WithParsed<ConfigureSubOptions>(opts => Initialise(opts))
                 .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, Xhs))
-                .WithParsed<AddWfhOptions>(opts => AddWfh(opts, Xhs))
+                .WithParsed<SetWfhOptions>(opts => SetWfh(opts, Xhs))
                 .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolMapper))
                 .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolMapper))
                 .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, Xhs, Repository))
@@ -122,7 +122,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int AddWfh(AddWfhOptions addWfhOpts, ExpectedHoursService xhs)
+        public static int SetWfh(SetWfhOptions addWfhOpts, ExpectedHoursService xhs)
         {
             for (var d = addWfhOpts.StartDay.Date;
                 d <= (addWfhOpts.EndDay ?? addWfhOpts.StartDay);

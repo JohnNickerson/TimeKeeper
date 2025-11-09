@@ -5,7 +5,7 @@ using CommandLine;
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {
     [Verb("set-wfh", HelpText = "Mark (or unmark) a day as Work From Home")]
-    public class AddWfhOptions : GeneralOptions
+    public class SetWfhOptions : GeneralOptions
     {
         [Option('s', "start", HelpText = "The first day of the WFH period.", Required = true)]
         public DateTime StartDay { get; set; }
