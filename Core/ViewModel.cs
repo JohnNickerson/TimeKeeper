@@ -282,12 +282,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(date)) - GetTotal(date);
         }
 
-        [Obsolete]
-        public TimeSpan GetExpectedHours(DayOfWeek day)
-        {
-            return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(Date, day));
-        }
-
         public TimeSpan GetExpectedHours(DateTime date)
         {
             return TimeSpan.FromHours((double)ExpectedHours.GetExpectedHours(date));

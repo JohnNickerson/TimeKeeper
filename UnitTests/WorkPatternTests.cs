@@ -27,7 +27,8 @@ public class WorkPatternTests
         Assert.NotNull(workPattern);
         Assert.Equal("Test Work Pattern", workPattern.Name);
         Assert.Equal(endDay, workPattern.EndDate);
-        Assert.True(expectedHoursService.GetExpectedWfh(DateTime.Today, DayOfWeek.Tuesday));
+        var tuesday = Core.ExtensionMethods.GoForthTo(DateTime.Today, DayOfWeek.Tuesday);
+        Assert.True(expectedHoursService.GetExpectedWfh(tuesday));
     }
 
     // TODO: Test with file system abstraction. I think the CLI is not saving its results after updates.

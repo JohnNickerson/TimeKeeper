@@ -62,22 +62,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        [Obsolete("Use GetExpectedHours(DateTime start, DateTime end) instead")]
-        public decimal GetExpectedHours(DateTime start, DayOfWeek day)
-        {
-            // find the actual date within this week.
-            var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
-            return GetExpectedHours(today);
-        }
-
-        [Obsolete("Use GetExpectedWfh(DateTime start, DateTime end) instead")]
-        public bool GetExpectedWfh(DateTime start, DayOfWeek day)
-        {
-            // find the actual date within this week.
-            var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
-            return GetExpectedWfh(today);
-        }
-
         public decimal GetExpectedHours(DateTime start, DateTime end)
         {
             decimal result = 0;
@@ -199,14 +183,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime? maxDate = null)
         {
             return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= (maxDate ?? minDate));
-        }
-
-        [Obsolete("Use GetHolidays(DateTime minDate, DateTime maxDate) and select the first item instead")]
-        public Holiday GetHoliday(DateTime start, DayOfWeek day)
-        {
-            var today = start.GoBackTo(DayOfWeek.Sunday).GoForthTo(day);
-            var hol = GetHolidays(today, today);
-            return hol.FirstOrDefault();
         }
 
         public Holiday GetHoliday(DateTime date)
