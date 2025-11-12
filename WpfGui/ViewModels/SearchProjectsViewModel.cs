@@ -16,7 +16,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     public class SearchProjectsViewModel : INotifyPropertyChanged
     {
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         private readonly ViewModel _api;
         private RelayCommand _okCommand;
         private RelayCommand _cancelCommand;
@@ -31,7 +31,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         #region Methods
         [NotifyPropertyChangedInvocator]
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
@@ -65,7 +65,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #endregion
 
         #region Properties
-        public SearchProjectsView View { get; set; }
+        public SearchProjectsView? View { get; set; }
         public bool Result { get; set; }
 
         public string SelectedProject

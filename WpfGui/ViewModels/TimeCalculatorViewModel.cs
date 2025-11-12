@@ -14,7 +14,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 {
     internal class TimeCalculatorViewModel : INotifyPropertyChanged
     {
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         #region Fields
         private ICommand? _addCommand;
