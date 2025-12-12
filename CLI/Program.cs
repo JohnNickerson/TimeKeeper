@@ -383,7 +383,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 var row = new List<IRenderable>();
                 if (allTimes.GetTotal(project).Ticks > 0)
                 {
-                    row.Add(new Markup(project));
+                    row.Add(new Markup(project.EscapeMarkup()));
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
                         var entry = allTimes.GetTime(sunday.GoForthTo(day), project);
@@ -497,7 +497,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
                     var projRow = new List<IRenderable>();
-                    projRow.Add(new Markup(i));
+                    projRow.Add(new Markup(i.EscapeMarkup()));
                     foreach (var v in monthData.Select(k => k.Week).Distinct())
                     {
                         var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
@@ -581,7 +581,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 foreach (var i in yearData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
                     var row = new List<IRenderable>();
-                    row.Add(new Markup(i));
+                    row.Add(new Markup(i.EscapeMarkup()));
                     foreach (var v in yearData.Select(k => k.Quarter).Distinct())
                     {
                         var d = yearData.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);

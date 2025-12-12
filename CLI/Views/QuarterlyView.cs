@@ -47,7 +47,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                 foreach (var project in quarterdata.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
                     var row = new List<IRenderable>();
-                    row.Add(new Markup(project));
+                    row.Add(new Markup(project.EscapeMarkup()));
                     foreach (var v in quarterdata.Select(k => k.Month).Distinct())
                     {
                         var d = quarterdata.Where(k => k.Project == project && k.Month == v).Select(k => k.Duration);
