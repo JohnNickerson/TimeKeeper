@@ -158,3 +158,5 @@
 	- Fix markup display bug in search view with new square bracket escape formatting method.
 - 2025-08-20: Build 1.3.2.2
 	- Fix exception when setting WFH status.
+- 2025-11-12: Build 1.3.3.0
+	- Rename 'add-wfh' command to 'set-wfh'.
