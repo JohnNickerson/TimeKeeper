@@ -64,7 +64,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                     //}
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                     {
-                        var entry = _api.GetTime(day, project);
+                        var entry = _api.GetTime(sunday.GoForthTo(day), project);
                         row.SetHours(day, entry);
                     }
                     var projTotal = _api.GetTotal(project);

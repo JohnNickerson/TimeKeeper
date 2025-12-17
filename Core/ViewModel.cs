@@ -135,18 +135,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <param name="project">The project of interest.</param>
         /// <param name="flexProject">The project, if any, that is being used for flex time.</param>
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
-        [Obsolete]
-        public TimeSpan GetTime(DayOfWeek day, string project, string flexProject = null)
-        {
-            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day && t.Project == project select t.Duration();
-            if (project == flexProject)
-            {
-                return daytime.Sum() + FlexTime[day];
-            }
-
-            return daytime.Sum();
-        }
-
         public TimeSpan GetTime(DateTime date, string project, string flexProject = null)
         {
             var daytime = from t in WeekTime where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
@@ -193,22 +181,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day of the week whose break times to add up.</param>
         /// <returns>Total amount of non-productive time for the given day.</returns>
-        [Obsolete]
-        public TimeSpan GetBreakTotal(DayOfWeek day)
-        {
-            var total = new TimeSpan(0);
-
-            var daytime = WeekTime.Where(t => t.StartTime.DayOfWeek == day).OrderBy(t => t.StartTime).ToArray();
-            for (var i = 0; i < daytime.Length - 1; i++)
-            {
-                // If adjacent interval start and end times line up, this will just be zero. 
-                // If not, it's unrecorded time - a break - and the difference is added.
-                total = total.Add(daytime[i + 1].StartTime - daytime[i].EndTime);
-            }
-
-            return total;
-        }
-
         public TimeSpan GetBreakTotal(DateTime date)
         {
             var total = new TimeSpan(0);
@@ -258,13 +230,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="day">The day whose total to get.</param>
         /// <returns>The total of productive hours for the given day.</returns>
-        [Obsolete]
-        public TimeSpan GetTotal(DayOfWeek day)
-        {
-            var daytime = from t in WeekTime where t.StartTime.DayOfWeek == day select t.Duration();
-            return daytime.Sum() + FlexTime[day];
-        }
-
         public TimeSpan GetTotal(DateTime date)
         {
             var daytime = from t in WeekTime where t.StartTime.Date == date.Date select t.Duration();
