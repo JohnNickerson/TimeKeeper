@@ -106,7 +106,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 for (var d = addHolOpts.StartDay.Date; d <= (addHolOpts.EndDay ?? addHolOpts.StartDay); d = d.AddDays(1))
                 {
-                    xhs.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
+                    if (addHolOpts.OverwriteExisting || xhs.GetExpectedHours(d) != addHolOpts.WorkHours)
+                    {
+                        xhs.SetExpectedHoursOverride(addHolOpts.Name, d, addHolOpts.WorkHours, addHolOpts.WorkedFromHome);
+                    }
                 }
             }
             CheckPause(addHolOpts);
@@ -477,9 +480,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 searchEndDate = searchEndDate.AddDays(1);
             }
-            allTimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
-            var monthData = allTimes.SearchResults.GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() }).Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+            var monthData = allTimes.SearchByDateRange(searchStartDate, searchEndDate)
+                .GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() })
+                .Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) })
+                .ToArray();
 
             if (monthData.Any())
             {
@@ -561,10 +566,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             allTimes.Refresh();
             var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
             var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
-            allTimes.SearchSpecification = new MinDateSpecification(searchStartDate).And(new MaxDateSpecification(searchEndDate));
 
             // TODO: Summarise year by client or project, depending on an option.
-            var yearData = allTimes.SearchResults.GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 }).Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) }).ToArray();
+            var yearData = allTimes.SearchByDateRange(searchStartDate, searchEndDate)
+                .GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 })
+                .Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) })
+                .ToArray();
 
             if (yearData.Count() > 0)
             {

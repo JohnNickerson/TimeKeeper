@@ -40,8 +40,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
             while (weekEnd <= DateTime.Today.GoBackTo(DayOfWeek.Sunday))
             {
                 // Fix the total.
-                _api.SearchSpecification = new MinDateSpecification(weekStart).And(new MaxDateSpecification(weekEnd));
-                var wktot = new TimeSpan(_api.SearchResults.Sum(log => log.Duration().Ticks));
+                var weekTotal = _api.GetTotal(weekStart, weekEnd);
                 // Set targetTotal for this particular week, from the expected hours service.
                 var targetTotal = _api.GetExpectedHours(weekStart, weekEnd);
                 //result.TotalFlexTime = result.TotalFlexTime + wktot - targetTotal;
@@ -49,7 +48,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
                 {
                     ExpectedHours = targetTotal,
                     WeekEndDate = weekEnd,
-                    WorkedHours = wktot
+                    WorkedHours = weekTotal
                 });
                 weekStart = weekStart.AddDays(7);
                 weekEnd = weekEnd.AddDays(7);

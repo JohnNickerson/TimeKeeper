@@ -166,9 +166,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public DateTime? GetStartTime(DateTime date)
         {
             var start = from t in Repository.Items
-                        where t.StartTime >= MinDate
-                        && t.EndTime <= MaxDate
-                        && t.StartTime.Date == date.Date
+                        where t.StartTime.Date == date.Date
                         select t.StartTime;
             var times = start as DateTime[] ?? start.ToArray();
             if (!times.Any())
@@ -236,6 +234,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return daytime.Sum() + FlexTime[date.DayOfWeek];
         }
 
+        public TimeSpan GetTotal(DateTime startDate, DateTime endDate)
+        {
+            var daytime = from t in Repository.Items
+                          where t.StartTime.Date >= startDate.Date && t.EndTime.Date <= endDate.Date
+                          select t.Duration();
+            return daytime.Sum();
+        }
+
         /// <summary>
         /// Gets the amount of overtime worked for a given day.
         /// </summary>
@@ -275,7 +281,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
 
             var result = Repository.Items
-                .Where(t => t.StartTime >= MinDate && t.EndTime <= MaxDate && t.EndTime.Date == date.Date)
+                .Where(t => t.EndTime.Date == date.Date)
                 .Select(t => t.EndTime).ToList();
             if (result.Any())
             {
@@ -388,6 +394,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return ExpectedHours.GetHolidays(minDate, maxDate);
         }
 
+        public TimeLogEntry[] SearchByDateRange(DateTime minDate, DateTime maxDate)
+        {
+            var specification = new MinDateSpecification(minDate).And(new MaxDateSpecification(maxDate));
+            return Repository.Items.Where(t => specification.IsSatisfiedBy(t)).ToArray();
+        }
         #endregion
 
         #region Properties
@@ -453,20 +464,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 var proj = (from t in WeekTime select t.Project).Distinct();
                 return proj.ToList();
-            }
-        }
-
-        public ISearchSpecification<TimeLogEntry> SearchSpecification { get; set; }
-
-        public TimeLogEntry[] SearchResults
-        {
-            get
-            {
-                if (SearchSpecification == null)
-                {
-                    SearchSpecification = new TrueSpecification<TimeLogEntry>();
-                }
-                return Repository.Items.Where(t => SearchSpecification.IsSatisfiedBy(t)).ToArray();
             }
         }
 

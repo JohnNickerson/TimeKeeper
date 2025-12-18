@@ -20,7 +20,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
         internal void Run(bool verbose = false)
         {
             Model.Refresh();
-            Model.SearchSpecification = Search;
 
             var display = new Table();
             if (verbose)
@@ -34,7 +33,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                     new TableColumn("Description"),
                     new TableColumn("Time").RightAligned()
 );
-            var sortedResults = Model.SearchResults.OrderBy(t => t.StartTime);
+            var sortedResults = Model.Find(Search.IsSatisfiedBy).OrderBy(t => t.StartTime);
             foreach (var e in sortedResults)
             {
                 var row = new List<IRenderable>();
@@ -58,7 +57,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
                     new Markup(string.Empty),
                     new Markup(string.Empty),
                     new Markup(string.Empty),
-                    new Markup(FormatLongTime(new TimeSpan(Model.SearchResults.Sum(t => t.Duration().Ticks))))
+                    new Markup(FormatLongTime(new TimeSpan(sortedResults.Sum(t => t.Duration().Ticks))))
             };
             if (verbose)
             {

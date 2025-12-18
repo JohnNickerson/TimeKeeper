@@ -261,8 +261,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(afternoonProject);
             /// Tuesday:
             ///     Set start time 8am
-            nowDateTime = nowDateTime.AddDays(1);
-            core.StartDateTime = nowDateTime;
+            core.StartDateTime = nowDateTime.AddDays(1);
 
             // Check total worked time for Monday.
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));

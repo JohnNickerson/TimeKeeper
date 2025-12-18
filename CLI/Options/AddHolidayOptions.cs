@@ -21,5 +21,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
 
         [Option("wfh", HelpText = "Set to true to indicate that the day was worked from home.", Default = false)]
         public bool WorkedFromHome { get; set; }
+
+        [Option("overwrite", HelpText = "Set to true to overwrite an existing holiday on the same date(s).", Default = false)]
+        public bool OverwriteExisting { get; set; }
     }
 }

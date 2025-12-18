@@ -26,10 +26,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             VM.Refresh();
             var SearchStartDate = startdate;
             var SearchEndDate = enddate;
-            VM.SearchSpecification = new MinDateSpecification(SearchStartDate).And(new MaxDateSpecification(SearchEndDate));
 
             // Pivot the data by month.
-            var quarterdata = VM.SearchResults.GroupBy(c => new { c.Project, c.StartTime.Month }).Select(g => new { g.Key.Project, g.Key.Month, Duration = g.Sum(a => a.Duration().Ticks) });
+            var quarterdata = VM.SearchByDateRange(SearchStartDate, SearchEndDate)
+                .GroupBy(c => new { c.Project, c.StartTime.Month })
+                .Select(g => new { g.Key.Project, g.Key.Month, Duration = g.Sum(a => a.Duration().Ticks) });
 
             // Display it.
             if (quarterdata.Count() > 0)
