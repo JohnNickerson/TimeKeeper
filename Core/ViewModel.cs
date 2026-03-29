@@ -17,7 +17,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         #region Fields
         private TimeLogEntry _model;
 
-        // TODO: Replace with search specification.
         protected DateTime MinDate;
         protected DateTime MaxDate;
 
@@ -36,7 +35,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         #endregion
 
         #region Events
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
@@ -104,7 +103,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void SaveEntry(TimeLogEntry model)
         {
             Repository.Create(model);
-            Repository.SaveChanges();
             Refresh();
             OnPropertiesChanged("Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
@@ -300,13 +298,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Spreads worked overtime so far 
         /// </summary>
         [Obsolete("This should be a query function.")]
-        public void DistributeOvertime()
+        public void DistributeOvertime(DateTime minDate, DateTime maxDate)
         {
             ClearFlexTime();
 
             var daysLeft = 0;
             // Subtract count of future days already at quota.
-            for (var futureDay = Date; futureDay <= MaxDate; futureDay = futureDay.AddDays(1))
+            for (var futureDay = Date; futureDay <= maxDate; futureDay = futureDay.AddDays(1))
             {
                 if (GetRemainingTime(futureDay).Ticks > 0)
                 {
@@ -314,29 +312,28 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 }
             }
 
-            var from = MinDate;
             var overtime = new TimeSpan();
             // Gather distributable overtime and count days left.
             // Sometimes there might be a public holiday pre-scheduled.
-            while (from < Date)
+            while (minDate < Date)
             {
                 // Gather overtime.
-                var daily = GetRemainingTime(from);
+                var daily = GetRemainingTime(minDate);
                 // Daily remaining time is negative if overtime is positive.
                 overtime = overtime.Subtract(daily);
-                FlexTime[from.DayOfWeek] = daily;
-                from = from.AddDays(1);
+                FlexTime[minDate.DayOfWeek] = daily;
+                minDate = minDate.AddDays(1);
             }
 
             var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysLeft, 1));
-            while (from.DayOfWeek != DayOfWeek.Saturday)
+            while (minDate.DayOfWeek != DayOfWeek.Saturday)
             {
                 // Distribute overtime.
-                if (GetRemainingTime(from).Ticks > 0 || from.DayOfWeek == Date.DayOfWeek)
+                if (GetRemainingTime(minDate).Ticks > 0 || minDate.DayOfWeek == Date.DayOfWeek)
                 {
-                    FlexTime[from.DayOfWeek] = flextime;
+                    FlexTime[minDate.DayOfWeek] = flextime;
                 }
-                from = from.AddDays(1);
+                minDate = minDate.AddDays(1);
             }
         }
 
@@ -371,7 +368,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public int CommitChanges()
         {
-            return ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
+            ((OriginShardRepository<TimeLogEntry>)Repository).Compress();
+            return 0;
         }
 
         public string GetClientForProject(string project)

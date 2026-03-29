@@ -8,7 +8,7 @@ using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
-    public class HolidaysCsvMapper : IMapper<Holiday>
+    public class HolidaysCsvMapper : IDataSource<Holiday>
     {
         private readonly string _filename;
         public HolidaysCsvMapper(string path, string fileName = "holidays.csv")
@@ -17,10 +17,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             EnsureFile();
         }
 
-        public void Save(Holiday item)
+        public Holiday Insert(Holiday item)
         {
             EnsureFile();
             File.AppendAllLines(_filename, item.ToCsv());
+            return item;
         }
 
         private void EnsureFile()
@@ -36,7 +37,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        public IEnumerable<Holiday> LoadAll()
+        public IEnumerable<Holiday> FindAll()
         {
             if (!File.Exists(_filename)) yield break;
             var skip1 = true;
@@ -64,30 +65,51 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void Delete(string iD)
         {
-            var allhols = LoadAll().Where(h => !h.ID.ToString().ToLower().StartsWith(iD));
-            SaveAll(allhols.ToList());
+            var allHols = FindAll().Where(h => !h.ID.ToString().ToLower().StartsWith(iD));
+            SaveAll(allHols.ToList());
         }
 
         public void Delete(Holiday hol)
         {
-            var allhols = LoadAll().Where(h => h.ID != hol.ID);
-            SaveAll(allhols.ToList());
+            var allHols = FindAll().Where(h => h.ID != hol.ID);
+            SaveAll(allHols.ToList());
         }
 
-        public void SaveAll(IEnumerable<Holiday> allhols)
+        public void SaveAll(IEnumerable<Holiday> allHols)
         {
             var contents = new StringBuilder();
             contents.AppendLine("Date,Name,ID,Hours,WFH");
-            foreach (var h in allhols)
+            foreach (var h in allHols)
             {
                 contents.AppendLine(string.Join(",", h.ToCsv()));
             }
             File.WriteAllText(_filename, contents.ToString());
         }
 
+        public void Purge(params Guid[] ids)
+        {
+            var idSet = ids.ToHashSet();
+            var allHols = FindAll().Where(h => !idSet.Contains(h.ID));
+            SaveAll(allHols.ToList());
+        }
+
         public Holiday Load(Guid id)
         {
-            return LoadAll().FirstOrDefault(h => h.ID == id);
+            return FindAll().FirstOrDefault(h => h.ID == id);
+        }
+
+        public Holiday FindRevision(Guid id)
+        {
+            return FindAll().FirstOrDefault(h => h.RevisionGuid == id);
+        }
+
+        public DateTime GetLastWriteTime()
+        {
+            if (File.Exists(_filename))
+            {
+                return File.GetLastWriteTimeUtc(_filename);
+            }
+            return DateTime.MinValue;
         }
     }
 }

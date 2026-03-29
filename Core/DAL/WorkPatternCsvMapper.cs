@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
-    public class WorkPatternCsvMapper : IMapper<DefaultWorkPattern>
+    public class WorkPatternCsvMapper : IDataSource<DefaultWorkPattern>
     {
         private readonly string _filename;
         private const string csvHeader = "StartDate,EndDate,Name,SunHours,MonHours,TueHours,WedHours,ThuHours,FriHours,SatHours,SunWFH,MonWFH,TueWFH,WedWFH,ThuWFH,FriWFH,SatWFH,ID";
 
-        public WorkPatternCsvMapper(string path, string fileName = "workpatterns.csv")
+        public WorkPatternCsvMapper(string path, string fileName = "workPatterns.csv")
         {
             _filename = Environment.ExpandEnvironmentVariables(Path.Combine(path, fileName));
             EnsureFile();
@@ -23,16 +23,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void Delete(DefaultWorkPattern item)
         {
-            var patterns = LoadAll().Where(p => p.ID != item.ID);
+            var patterns = FindAll().Where(p => p.ID != item.ID);
             SaveAll(patterns.ToList());
+        }
+
+        public void Purge(params Guid[] ids)
+        {
+            var idSet = ids.ToHashSet();
+            var allPatterns = FindAll().Where(h => !idSet.Contains(h.ID));
+            SaveAll(allPatterns.ToList());
         }
 
         public DefaultWorkPattern Load(Guid id)
         {
-            return LoadAll().FirstOrDefault(h => h.ID == id);
+            return FindAll().FirstOrDefault(h => h.ID == id);
         }
 
-        public IEnumerable<DefaultWorkPattern> LoadAll()
+        public IEnumerable<DefaultWorkPattern> FindAll()
         {
             if (!File.Exists(_filename)) yield break;
             var skip1 = true;
@@ -55,10 +62,11 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             yield break;
         }
 
-        public void Save(DefaultWorkPattern item)
+        public DefaultWorkPattern Insert(DefaultWorkPattern item)
         {
             EnsureFile();
             File.AppendAllLines(_filename, item.ToCsv());
+            return item;
         }
 
         public void SaveAll(IEnumerable<DefaultWorkPattern> items)
@@ -82,6 +90,20 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 File.AppendAllLines(_filename, new[] { csvHeader });
             }
+        }
+
+        public DefaultWorkPattern FindRevision(Guid id)
+        {
+            return FindAll().FirstOrDefault(h => h.RevisionGuid == id);
+        }
+
+        public DateTime GetLastWriteTime()
+        {
+            if (File.Exists(_filename))
+            {
+                return File.GetLastWriteTimeUtc(_filename);
+            }
+            return DateTime.MinValue;
         }
     }
 }

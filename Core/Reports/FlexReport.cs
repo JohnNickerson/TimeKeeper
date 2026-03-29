@@ -59,7 +59,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
 
         public List<FlexWeeklyTime> FlexTimes { get; set; }
         public TimeSpan TotalFlexTime => new TimeSpan(FlexTimes?.Sum(t => t.FlexTime.Ticks) ?? 0);
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         [NotifyPropertyChangedInvocator]
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)

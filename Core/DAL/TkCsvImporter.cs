@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using AssimilationSoftware.Maroon.Mappers.Csv;
+using AssimilationSoftware.Maroon.DataSources.Text;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
@@ -49,7 +49,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                             //WorkedFromHome = tokens[6].ToLower.Equals("true"),
                             ID = Guid.NewGuid(),
                             //RevisionGuid = tokens.Length > 6 ? Guid.TryParse(tokens[6], out RevisionGuid) : Guid.NewGuid(),
-                            ImportHash = line.CalculateHash(),
 
                             PrevRevision = null,
                             LastModified = DateTime.Now,

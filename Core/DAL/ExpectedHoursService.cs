@@ -9,14 +9,12 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
     public class ExpectedHoursService : IExpectedHoursService
     {
-        // TODO: Cache holidays inside the mapper, to avoid potential mismatches between this service and the stored data.
-        // In Maroon 0.5, mappers should be doing this automatically.
         private Dictionary<DateTime, Holiday> _holidays;
-        private readonly IMapper<Holiday> _holidayMapper;
+        private readonly IRepository<Holiday> _holidayMapper;
         private List<DefaultWorkPattern> _workPatterns;
-        private readonly IMapper<DefaultWorkPattern> _workPatternsMapper;
+        private readonly IRepository<DefaultWorkPattern> _workPatternsMapper;
 
-        public ExpectedHoursService(IMapper<Holiday> holidays, IMapper<DefaultWorkPattern> workPatterns)
+        public ExpectedHoursService(IRepository<Holiday> holidays, IRepository<DefaultWorkPattern> workPatterns)
         {
             _holidayMapper = holidays;
             _workPatternsMapper = workPatterns;
@@ -75,12 +73,12 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public void Refresh()
         {
             _holidays = new Dictionary<DateTime, Holiday>();
-            foreach (var h in _holidayMapper.LoadAll())
+            foreach (var h in _holidayMapper.FindAll())
             {
                 _holidays[h.Date] = h;
             }
             _workPatterns = new List<DefaultWorkPattern>();
-            _workPatterns.AddRange(_workPatternsMapper.LoadAll());
+            _workPatterns.AddRange(_workPatternsMapper.FindAll());
             if (!_workPatterns.Any())
             {
                 // TODO: Raise an error or something?
@@ -106,13 +104,13 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 // Overwrite
                 _holidays[date.Date] = wfhDay;
-                _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
+                _holidayMapper.Update(wfhDay);
             }
             else
             {
                 // Add new holiday
                 _holidays[date.Date] = wfhDay;
-                _holidayMapper.Save(wfhDay);
+                _holidayMapper.Create(wfhDay);
             }
         }
 
@@ -130,7 +128,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void AddWorkPattern(DateTime startDay, DateTime? endDay, string name, decimal[] hours, bool[] wfh)
         {
-            _workPatternsMapper.Save(new DefaultWorkPattern
+            _workPatternsMapper.Create(new DefaultWorkPattern
             {
                 DefaultHours = ToDictionary(hours),
                 DefaultWfh = ToDictionary(wfh),
@@ -158,8 +156,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 {
                     _holidays[date.Date] = new Holiday
                     { Title = currentHoliday.Title, Date = date, ID = Guid.NewGuid(), WorkHours = currentHoliday.WorkHours, WorkedFromHome = wfh };
+                    _holidayMapper.Create(_holidays[date.Date]);
                 }
-                _holidayMapper.SaveAll(_holidays.Values.OrderBy(h => h.Date));
             }
             else
             {
@@ -175,14 +173,14 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                         WorkedFromHome = wfh
                     };
                     _holidays[date.Date] = wfhDay;
-                    _holidayMapper.Save(wfhDay);
+                    _holidayMapper.Create(wfhDay);
                 }
             }
         }
 
         public IEnumerable<Holiday> GetHolidays(DateTime minDate, DateTime? maxDate = null)
         {
-            return _holidayMapper.LoadAll().Where(h => minDate <= h.Date && h.Date <= (maxDate ?? minDate));
+            return _holidayMapper.FindAll().Where(h => minDate <= h.Date && h.Date <= (maxDate ?? minDate));
         }
 
         public Holiday GetHoliday(DateTime date)
@@ -193,7 +191,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public void UpdateWorkPattern(string iD, DateTime? startDay, DateTime? endDay, bool removeEndDate, string name, decimal[] hours, bool[] wfh)
         {
-            var found = _workPatternsMapper.LoadAll().Where(w => w.ID.ToString().ToLower().StartsWith(iD.ToLower()));
+            var found = _workPatternsMapper.FindAll().Where(w => w.ID.ToString().ToLower().StartsWith(iD.ToLower()));
             if (found.Count() == 1)
             {
                 var foundItem = found.First();
@@ -204,7 +202,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 foundItem.Name = String.IsNullOrEmpty(name) ? foundItem.Name : name;
                 if (hours != null) foundItem.DefaultHours = ToDictionary(hours);
                 if (wfh != null) foundItem.DefaultWfh = ToDictionary(wfh);
-                _workPatternsMapper.Save(foundItem);
+                _workPatternsMapper.Update(foundItem);
             }
         }
     }
