@@ -14,8 +14,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
     public class SearchView
     {
-        public ViewModel Model { get; internal set; }
-        public ISearchSpecification<TimeLogEntry> Search { get; internal set; }
+        public required ViewModel Model { get; set; }
+        public required ISearchSpecification<TimeLogEntry> Search { get; set; }
 
         internal void Run(bool verbose = false)
         {

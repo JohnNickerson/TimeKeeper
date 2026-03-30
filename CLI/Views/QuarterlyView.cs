@@ -12,7 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
 {
     public class QuarterlyView
     {
-        public ViewModel VM { get; set; }
+        public required ViewModel VM { get; set; }
         public int Year { get; set; }
         public int Quarter { get; set; }
 
