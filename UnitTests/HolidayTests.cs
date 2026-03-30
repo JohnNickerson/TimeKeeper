@@ -3,6 +3,7 @@ using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using Moq;
 using UnitTests1;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests
@@ -22,7 +23,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             wMapper.Save(new DefaultWorkPattern(monday, null, "Default", 7.5m, true));
 
-            var xps = new ExpectedHoursService(hMap, wMapper);
+            var xps = new ExpectedHoursService(new MockRepository<Core.Model.Holiday>(), new MockRepository<Core.Model.DefaultWorkPattern>());
             var vm = new ViewModel(tMap, xps);
 
             var startDate = new DateTime(monday.Year, monday.Month, monday.Day, 8, 0, 0);
@@ -50,7 +51,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             vm.Refresh();
 
             // Act
-            vm.DistributeOvertime();
+            vm.DistributeOvertime(monday, friday);
 
             // Assert
             Assert.Equal(TimeSpan.Zero, vm.GetRemainingTime(friday));

@@ -3,12 +3,14 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using UnitTests1;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using Moq;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ViewModelTests
     {
         private MockWorkPatternMapper fortyHourWeek;
+        private MockRepository<DefaultWorkPattern> fortyHourWeekRepo = new MockRepository<DefaultWorkPattern>();
 
         public ViewModelTests()
         {
@@ -46,7 +48,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Basic_View_Model_Save()
         {
             var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
             var vm = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry model =
@@ -75,7 +77,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Compare_Remaining_Time()
         {
             var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime.Date, xph);
             Assert.Equal(DateTime.Today, core.Date);
@@ -103,7 +105,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Daily_Remaining_Time()
         {
             var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -128,7 +130,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Projected_Finish_Time()
         {
             var nowDateTime = DateTime.Today.AddHours(8);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -157,7 +159,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             {
                 nowDateTime = nowDateTime.AddDays(-1);
             }
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -177,7 +179,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
 
             core.Date = nowDateTime.AddDays(1);
-            core.DistributeOvertime();
+            core.DistributeOvertime(nowDateTime.GoBackTo(DayOfWeek.Monday), nowDateTime.GoForthTo(DayOfWeek.Friday));
 
             Assert.Equal(
                 new TimeSpan(40, 0, 0),
@@ -202,7 +204,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             {
                 nowDateTime = nowDateTime.AddDays(-1);
             }
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
             /// Monday:
@@ -267,7 +269,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
             Assert.Equal(0, core.GetTotal(nowDateTime.AddDays(1)).Ticks);
 
-            core.DistributeOvertime();
+            core.DistributeOvertime(
+            nowDateTime.GoBackTo(DayOfWeek.Monday),
+            nowDateTime.GoForthTo(DayOfWeek.Friday)
+            );
 
             // Check total worked time for Monday and Tuesday.
             Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowDateTime));
@@ -287,7 +292,8 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Date_Setting()
         {
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
             var vm = new ViewModel(new MockTimeLogRepository(), xph);
             var nowDateTime = DateTime.Today.AddHours(8);
 

@@ -11,19 +11,19 @@ public class WorkPatternTests
     public void TestWorkPatternUpdate()
     {
         // Arrange
-        Maroon.Interfaces.IMapper<Core.Model.Holiday> holidaysMapper = new MockHolidaysMapper();
-        Maroon.Interfaces.IMapper<Core.Model.DefaultWorkPattern> workPatternMapper = new MockWorkPatternMapper();
-        var expectedHoursService = new ExpectedHoursService(holidaysMapper, workPatternMapper);
+        Maroon.Interfaces.IDataSource<Core.Model.Holiday> holidaysMapper = new MockHolidaysMapper();
+        Maroon.Interfaces.IDataSource<Core.Model.DefaultWorkPattern> workPatternMapper = new MockWorkPatternMapper();
+        var expectedHoursService = new ExpectedHoursService(new Maroon.Repositories.SingleShardRepository<Core.Model.Holiday>(holidaysMapper), new Maroon.Repositories.SingleShardRepository<Core.Model.DefaultWorkPattern>(workPatternMapper));
 
         Core.Model.DefaultWorkPattern item = new(DateTime.Today, null, "Test Work Pattern", 8, false);
-        workPatternMapper.Save(item);
+        workPatternMapper.Insert(item);
 
         // Act
         DateTime endDay = DateTime.Today.AddDays(7);
         expectedHoursService.UpdateWorkPattern(item.ID.ToString(), null, endDay, false, null, null, [true, false, true, true, true, false, true]);
 
         // Assert
-        var workPattern = workPatternMapper.Load(item.ID);
+        var workPattern = workPatternMapper.FindRevision(item.RevisionGuid);
         Assert.NotNull(workPattern);
         Assert.Equal("Test Work Pattern", workPattern.Name);
         Assert.Equal(endDay, workPattern.EndDate);

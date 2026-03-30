@@ -14,7 +14,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         {
             _holidayMapperMock = new MockHolidaysMapper();
             _workPatternsMapperMock = new MockWorkPatternMapper();
-            _service = new ExpectedHoursService(_holidayMapperMock, _workPatternsMapperMock);
+            _service = new ExpectedHoursService(new MockRepository<Holiday>(), new MockRepository<DefaultWorkPattern>());
         }
 
         [Fact]
