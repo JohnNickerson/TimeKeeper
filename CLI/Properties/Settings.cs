@@ -64,8 +64,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             {
                 string settingsFile = "appsettings.json";
                 string machineFile = $"appsettings.{Environment.MachineName}.json";
+                // Use the application's directory, not the current working directory
+                string appDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? Directory.GetCurrentDirectory();
                 var builder = new ConfigurationBuilder()
-                    .SetBasePath(Directory.GetCurrentDirectory())
+                    .SetBasePath(appDirectory)
                     .AddJsonFile(settingsFile, optional: false, reloadOnChange: true)
                     .AddJsonFile(machineFile, optional: true, reloadOnChange: true);
                 Debug.WriteLine("Builder initialised.");
@@ -83,34 +85,34 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
                 Console.WriteLine($"Configuration file error: {ex.Message}. Using default config.");
                 defaultInstance = new();
             }
-       }
+        }
 
 
-    public void Save()
-    {
-        // TODO: Write to appsettings.{Environment.Name}.json with generic serialisation.
-        string jsonPath = Path.Combine(Directory.GetCurrentDirectory(), $"appsettings.{Environment.MachineName}.json");
-        System.Text.StringBuilder json = new();
-        json.AppendLine("{");
-        json.AppendLine("  \"Default\": {");
-        json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
-        json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
-        json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\"");
-        json.AppendLine("  }");
-        json.AppendLine("}");
-        File.WriteAllText(jsonPath, json.ToString());
+        public void Save()
+        {
+            // TODO: Write to appsettings.{Environment.Name}.json with generic serialisation.
+            string jsonPath = Path.Combine(Directory.GetCurrentDirectory(), $"appsettings.{Environment.MachineName}.json");
+            System.Text.StringBuilder json = new();
+            json.AppendLine("{");
+            json.AppendLine("  \"Default\": {");
+            json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
+            json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
+            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\"");
+            json.AppendLine("  }");
+            json.AppendLine("}");
+            File.WriteAllText(jsonPath, json.ToString());
 
-        // using (StreamWriter jsonStream = File.CreateText(jsonPath))
-        // {
-        //     Newtonsoft.Json.JsonSerializer jss = new();
-        //     // Serialize the object graph into a string.
-        //     jss.Serialize(jsonStream, Default);
-        // }
-    }
+            // using (StreamWriter jsonStream = File.CreateText(jsonPath))
+            // {
+            //     Newtonsoft.Json.JsonSerializer jss = new();
+            //     // Serialize the object graph into a string.
+            //     jss.Serialize(jsonStream, Default);
+            // }
+        }
 
-    public void Upgrade()
-    {
-        // 
-    }
+        public void Upgrade()
+        {
+            // 
+        }
     }
 }
