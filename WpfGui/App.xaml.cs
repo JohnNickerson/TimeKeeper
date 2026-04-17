@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Windows;
-using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
@@ -85,11 +84,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
                 }
             }
 
-            var timeMapper = new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv"));
+            var timeMapper = new Maroon.DataSources.Text.TimeLogCsvSource(Path.Combine(Settings.Default.FilePath, "time.csv"));
             var holidaysMapper = new HolidaysCsvMapper(Settings.Default.FilePath);
             var workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath);
             var expectedHoursService = new ExpectedHoursService(holidaysMapper, workPatternMapper);
-            var repository = new MergeDiskRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
+            var repository = new OriginShardRepository<TimeLogEntry>(timeMapper, timeLogDirectory);
 
             if (!File.Exists(Path.Combine(Settings.Default.FilePath, "time.csv")))
             {

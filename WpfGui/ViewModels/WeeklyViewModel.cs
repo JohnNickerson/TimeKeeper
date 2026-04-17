@@ -26,7 +26,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private RelayCommand _weekBackCommand;
         private RelayCommand _weekForwardCommand;
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         #endregion
 
         #region Methods

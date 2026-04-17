@@ -295,7 +295,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Spreads worked overtime so far 
+        /// Spreads worked overtime so far in a week.
         /// </summary>
         [Obsolete("This should be a query function.")]
         public void DistributeOvertime(DateTime minDate, DateTime maxDate)

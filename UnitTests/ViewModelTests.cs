@@ -4,6 +4,7 @@ using UnitTests1;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using Moq;
+using AssimilationSoftware.Maroon.Repositories;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
@@ -179,7 +180,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
 
             core.Date = nowDateTime.AddDays(1);
-            core.DistributeOvertime(nowDateTime.GoBackTo(DayOfWeek.Monday), nowDateTime.GoForthTo(DayOfWeek.Friday));
+            core.DistributeOvertime(nowDateTime.GoBackTo(DayOfWeek.Sunday), nowDateTime.GoForthTo(DayOfWeek.Saturday));
 
             Assert.Equal(
                 new TimeSpan(40, 0, 0),
@@ -204,7 +205,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             {
                 nowDateTime = nowDateTime.AddDays(-1);
             }
-            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
+            var xph = new ExpectedHoursService(new SingleShardRepository<Holiday>(new MockHolidaysMapper()), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
             /// Monday:
