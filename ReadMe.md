@@ -162,3 +162,5 @@
 	- Rename 'add-wfh' command to 'set-wfh'.
 - 2025-12-25: Build 1.3.4.0
 	- Allow 'add-holiday' command to skip existing holiday records if adding over the same range (eg Christmas leave over existing public holidays).
+- 2026-04-22: Build 1.3.4.1
+	- Fix CLI configuration problems.
