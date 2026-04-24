@@ -12,7 +12,7 @@ using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
-    public class ViewModel : INotifyPropertyChanged
+    public class ViewModel
     {
         #region Fields
         private TimeLogEntry _model;
@@ -28,23 +28,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         protected DateTime? EndToday;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
-        #endregion
-
-        #region Events
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        public void OnPropertyChanged(PropertyChangedEventArgs e)
-        {
-            PropertyChanged?.Invoke(this, e);
-        }
-
-        protected void OnPropertiesChanged(params string[] props)
-        {
-            foreach (var prop in props)
-            {
-                OnPropertyChanged(new PropertyChangedEventArgs(prop));
-            }
-        }
         #endregion
 
         #region Constructors
@@ -85,7 +68,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             Repository.FindAll();
             ExpectedHours.Refresh();
-            OnPropertiesChanged(nameof(NoteHistory), nameof(ClientHistory), nameof(ProjectHistory));
         }
 
         public void SaveEntry(TimeLogEntry model)
@@ -93,7 +75,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             Repository.Create(model);
             Repository.SaveChanges();
             Refresh();
-            OnPropertiesChanged("Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
         /// <summary>
@@ -347,7 +328,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             {
                 _model.StartTime = new DateTime(value.Year, value.Month, value.Day, _model.StartTime.Hour, _model.StartTime.Minute, _model.StartTime.Second);
                 _model.EndTime = new DateTime(value.Year, value.Month, value.Day, _model.EndTime.Hour, _model.EndTime.Minute, _model.EndTime.Second);
-                OnPropertiesChanged("Date", "StartDateTime");
             }
         }
 
@@ -360,7 +340,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             set
             {
                 _model.StartTime = value;
-                OnPropertiesChanged("Date", "StartTime", "StartDateTime", "Interval");
             }
         }
 
