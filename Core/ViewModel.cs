@@ -288,9 +288,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 return result.Max();
             }
 
-            if (StartDateTime.Date == date.Date)
+            if (_model.StartTime.Date == date.Date)
             {
-                return StartDateTime;
+                return _model.StartTime;
             }
 
             return null;
