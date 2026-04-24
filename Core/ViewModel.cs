@@ -25,11 +25,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected IExpectedHoursService ExpectedHours;
 
-        /// <summary>
-        /// Flex hours to add to totals after queries.
-        /// </summary>
-        protected Dictionary<DayOfWeek, TimeSpan> FlexTime;
-
         protected DateTime? EndToday;
 
         private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
@@ -80,12 +75,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             MinDate = midweek;
             MaxDate = midweek.AddDays(6);
             ExpectedHours = expectedHours;
-            FlexTime = new Dictionary<DayOfWeek, TimeSpan>();
-            var days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
-            foreach (var t in days)
-            {
-                FlexTime[t] = new TimeSpan(0);
-            }
             Refresh();
         }
         #endregion
@@ -140,7 +129,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
             var daytime = from t in WeekTime where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
             if (project == flexProject)
             {
-                return daytime.Sum() + FlexTime[date.DayOfWeek];
+                return daytime.Sum();
             }
 
             return daytime.Sum();
@@ -231,7 +220,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public TimeSpan GetTotal(DateTime date)
         {
             var daytime = from t in WeekTime where t.StartTime.Date == date.Date select t.Duration();
-            return daytime.Sum() + FlexTime[date.DayOfWeek];
+            return daytime.Sum();
         }
 
         public TimeSpan GetTotal(DateTime startDate, DateTime endDate)
@@ -294,58 +283,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
 
             return null;
-        }
-
-        /// <summary>
-        /// Spreads worked overtime so far 
-        /// </summary>
-        [Obsolete("This should be a query function.")]
-        public void DistributeOvertime()
-        {
-            ClearFlexTime();
-
-            var daysLeft = 0;
-            // Subtract count of future days already at quota.
-            for (var futureDay = Date; futureDay <= MaxDate; futureDay = futureDay.AddDays(1))
-            {
-                if (GetRemainingTime(futureDay).Ticks > 0)
-                {
-                    daysLeft++;
-                }
-            }
-
-            var from = MinDate;
-            var overtime = new TimeSpan();
-            // Gather distributable overtime and count days left.
-            // Sometimes there might be a public holiday pre-scheduled.
-            while (from < Date)
-            {
-                // Gather overtime.
-                var daily = GetRemainingTime(from);
-                // Daily remaining time is negative if overtime is positive.
-                overtime = overtime.Subtract(daily);
-                FlexTime[from.DayOfWeek] = daily;
-                from = from.AddDays(1);
-            }
-
-            var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysLeft, 1));
-            while (from.DayOfWeek != DayOfWeek.Saturday)
-            {
-                // Distribute overtime.
-                if (GetRemainingTime(from).Ticks > 0 || from.DayOfWeek == Date.DayOfWeek)
-                {
-                    FlexTime[from.DayOfWeek] = flextime;
-                }
-                from = from.AddDays(1);
-            }
-        }
-
-        private void ClearFlexTime()
-        {
-            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
-            {
-                FlexTime[d] = new TimeSpan(0);
-            }
         }
 
         public void AddHoliday(string name, DateTime date, decimal workHours, bool wfh)

@@ -50,7 +50,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             vm.Refresh();
 
             // Act
-            vm.DistributeOvertime();
 
             // Assert
             Assert.Equal(TimeSpan.Zero, vm.GetRemainingTime(friday));
