@@ -268,10 +268,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void UpdateHistories(object sender = null, FileSystemEventArgs e = null)
         {
-            ProjectHistory = _api.ProjectHistory;
-            ClientHistory = _api.ClientHistory;
-            NoteHistory = _api.NoteHistory;
-            RemainingTime?.FullRefresh(null, null);
+            ProjectHistory = _api.GetProjectHistory(_api.HistoryLength);
+            ClientHistory = _api.GetClientHistory(_api.HistoryLength);
+            NoteHistory = _api.GetNoteHistory(_api.HistoryLength);
+            RemainingTime?.FullRefresh(sender, new ElapsedEventArgs(DateTime.Now));
             OnPropertyChanged(nameof(ProjectHistory));
             OnPropertyChanged(nameof(ClientHistory));
             OnPropertyChanged(nameof(NoteHistory));

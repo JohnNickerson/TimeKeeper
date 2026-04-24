@@ -93,7 +93,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                 };
             core.SaveEntry(model);
 
-            Assert.Single(core.ClientHistory);
+            Assert.Single(core.GetClientHistory(core.HistoryLength));
             Assert.Single(core.GetWeekTime(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
             Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal());
             Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingTime());
@@ -102,7 +102,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Daily_Remaining_Time()
         {
-            var nowDateTime = DateTime.Now;
+            var nowDateTime = DateTime.Now.GoBackTo(DayOfWeek.Monday);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
@@ -127,7 +127,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Projected_Finish_Time()
         {
-            var nowDateTime = DateTime.Today.AddHours(8);
+            var nowDateTime = DateTime.Today.GoBackTo(DayOfWeek.Monday).AddHours(8);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);

@@ -39,8 +39,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             switch (propertyName)
             {
                 case nameof(SearchTerms):
-                    SearchResults = _api.AllProjectHistory.Where(p =>
-                        SearchTerms.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).All(s => p.ToLower().Contains(s.ToLower())));
+                    SearchResults = _api.GetAllProjects().Where(p =>
+                        SearchTerms.Split([' '], StringSplitOptions.RemoveEmptyEntries).All(s => p.ToLower().Contains(s.ToLower())));
                     break;
             }
         }

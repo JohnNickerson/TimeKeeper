@@ -27,7 +27,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected DateTime? EndToday;
 
-        private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
+        public readonly TimeSpan HistoryLength = new(14, 0, 0, 0);
         #endregion
 
         #region Constructors
@@ -356,13 +356,25 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return DateTime.Now;
         }
 
-        public List<string> NoteHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
+        public List<string> GetNoteHistory(TimeSpan timeWindow)
+        {
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
+        }
 
-        public List<string> ClientHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
+        public List<string> GetClientHistory(TimeSpan timeWindow)
+        {
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
+        }
 
-        public List<string> ProjectHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
+        public List<string> GetProjectHistory(TimeSpan timeWindow)
+        {
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
+        }
 
-        public IEnumerable<string> AllProjectHistory => (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
+        public IEnumerable<string> GetAllProjects()
+        {
+            return (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
+        }
 
         public TimeLogEntry[] GetWeekTime(DateTime startDate, DateTime endDate)
         {
