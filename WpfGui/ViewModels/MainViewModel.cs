@@ -152,7 +152,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void RemainingTimeExecuted()
         {
             _api.Refresh();
-            RemainingTime.Refresh(null, null);
+            RemainingTime.Refresh(this, new ElapsedEventArgs(DateTime.Now));
             _remainingTimeView = new RemainingTimeView { DataContext = RemainingTime, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
             RemainingTime.Window = _remainingTimeView;
             _remainingTimeView.Show();
