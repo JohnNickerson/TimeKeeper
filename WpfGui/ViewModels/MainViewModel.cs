@@ -161,7 +161,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void LastEndExecuted()
         {
             _api.Refresh();
-            StartTime = _api.LastEntryTime;
+            StartTime = _api.GetLastEntryTime();
             Date = StartTime;
         }
 

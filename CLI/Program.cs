@@ -326,10 +326,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 var hours = Math.DivRem(changeTime, 100, out minutes);
                 allTimes.SetTodayEndTime(hours, minutes);
             }
-            if (weeklyOptions.FlexOvertime)
-            {
-                allTimes.DistributeOvertime();
-            }
 
             var sunday = targetDay.GoBackTo(DayOfWeek.Sunday);
             var saturday = targetDay.GoForthTo(DayOfWeek.Saturday);

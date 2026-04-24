@@ -177,7 +177,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
 
             core.Date = nowDateTime.AddDays(1);
-            core.DistributeOvertime();
 
             Assert.Equal(
                 new TimeSpan(40, 0, 0),
@@ -186,10 +185,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                     nowDateTime.GoForthTo(DayOfWeek.Saturday)
                 )
             );
-            Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(new TimeSpan(0, 0, 0), core.GetRemainingTime(nowDateTime));
+            Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
+            Assert.Equal(new TimeSpan(0, -20, 0), core.GetRemainingTime(nowDateTime));
             Assert.Equal(
-                new TimeSpan(7, 55, 0),
+                new TimeSpan(8, 0, 0),
                 core.GetRemainingTime(nowDateTime.AddDays(1))
             );
         }
@@ -267,18 +266,13 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
             Assert.Equal(0, core.GetTotal(nowDateTime.AddDays(1)).Ticks);
 
-            core.DistributeOvertime();
-
-            // Check total worked time for Monday and Tuesday.
-            Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(new TimeSpan(0, 5, 0), core.GetTotal(nowDateTime.AddDays(1)));
             ///     Check projected finish time
             Assert.Equal(
-                nowDateTime.Date.AddHours(15).AddMinutes(55),
+                nowDateTime.Date.AddHours(16).AddMinutes(30),
                 core.GetProjectedEndTime(nowDateTime)
             );
             ///     Check daily time remaining
-            Assert.Equal(new TimeSpan(7, 55, 0), core.GetRemainingTime(nowDateTime));
+            Assert.Equal(TimeSpan.FromMinutes(-20), core.GetRemainingTime(nowDateTime));
         }
 
         /// <summary>
