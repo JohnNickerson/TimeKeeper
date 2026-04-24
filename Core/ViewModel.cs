@@ -36,8 +36,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void OnPropertyChanged(PropertyChangedEventArgs e)
         {
             PropertyChanged?.Invoke(this, e);
-
-            // TODO: Dependent properties.
         }
 
         protected void OnPropertiesChanged(params string[] props)
@@ -366,20 +364,17 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public DateTime LastEntryTime
+        public DateTime GetLastEntryTime()
         {
-            get
+            var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))
+                .OrderBy(t => t.EndTime)
+                .LastOrDefault();
+            if (recent != null)
             {
-                var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))
-                    .OrderBy(t => t.EndTime)
-                    .LastOrDefault();
-                if (recent != null)
-                {
-                    return recent.EndTime;
-                }
-
-                return DateTime.Now;
+                return recent.EndTime;
             }
+
+            return DateTime.Now;
         }
 
         public List<string> NoteHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
