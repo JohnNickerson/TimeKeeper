@@ -64,8 +64,8 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             Assert.Equal("testTicket", model.Project);
             Assert.Equal("testClient", model.Client);
-            Assert.Single(vm.WeekTime);
-            Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.WeekTime select i.Duration()).Sum());
+            Assert.Single(vm.GetWeekTime(nowDateTime, nowDateTime.AddDays(6)));
+            Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.GetWeekTime(nowDateTime, nowDateTime.AddDays(6)) select i.Duration()).Sum());
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(model);
 
             Assert.Single(core.ClientHistory);
-            Assert.Single(core.WeekTime);
+            Assert.Single(core.GetWeekTime(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
             Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal());
             Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingTime());
         }

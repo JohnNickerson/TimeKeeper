@@ -83,7 +83,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of all productive time for the week.</returns>
         public TimeSpan GetTotal()
         {
-            return WeekTime.Select(t => t.Duration()).Sum();
+            return GetWeekTime(MinDate.Date, MaxDate.Date).Select(t => t.Duration()).Sum();
         }
 
         /// <summary>
@@ -105,7 +105,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
         public TimeSpan GetTime(DateTime date, string project, string flexProject = null)
         {
-            var daytime = from t in WeekTime where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
+            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
             if (project == flexProject)
             {
                 return daytime.Sum();
@@ -121,7 +121,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total amount of time worked on the given project.</returns>
         public TimeSpan GetTotal(string project)
         {
-            var projTime = from t in WeekTime where t.Project == project select t.Duration();
+            var projTime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.Project == project select t.Duration();
 
             return projTime.Sum();
         }
@@ -151,7 +151,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var total = new TimeSpan(0);
 
-            var daytime = WeekTime.Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
+            var daytime = GetWeekTime(MinDate.Date, MaxDate.Date).Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
             for (var i = 0; i < daytime.Length - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
@@ -198,7 +198,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of productive hours for the given day.</returns>
         public TimeSpan GetTotal(DateTime date)
         {
-            var daytime = from t in WeekTime where t.StartTime.Date == date.Date select t.Duration();
+            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date select t.Duration();
             return daytime.Sum();
         }
 
@@ -364,7 +364,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public IEnumerable<string> AllProjectHistory => (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
 
-        public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate.Date && t.EndTime <= MaxDate.Date).ToArray();
+        public TimeLogEntry[] GetWeekTime(DateTime startDate, DateTime endDate)
+        {
+            return Repository.Items.Where(t => t.StartTime >= startDate.Date && t.EndTime <= endDate.Date).ToArray();
+        }
 
         /// <summary>
         /// Gets a list of the currently-recorded projects.
@@ -373,7 +376,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             get
             {
-                var proj = (from t in WeekTime select t.Project).Distinct();
+                var proj = (from t in GetWeekTime(MinDate.Date, MaxDate.Date) select t.Project).Distinct();
                 return proj.ToList();
             }
         }
