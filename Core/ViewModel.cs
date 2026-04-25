@@ -49,7 +49,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             // TODO: Remove the "midweek" value entirely. It's too stateful.
             _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
             Repository = repository;
-            Date = midweek;
 
             midweek = midweek.GoBackTo(DayOfWeek.Monday);
 
@@ -90,10 +89,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
-        public TimeSpan GetRemainingTime()
+        public TimeSpan GetRemainingWeeklyTime(DateTime date)
         {
             // Expected weekly total minus time worked.
-            return GetExpectedHours(Date.GoBackTo(DayOfWeek.Sunday), Date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
+            return GetExpectedHours(date.GoBackTo(DayOfWeek.Sunday), date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
         }
 
         /// <summary>

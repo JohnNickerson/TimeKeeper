@@ -78,7 +78,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime.Date, xph);
-            Assert.Equal(DateTime.Today, core.Date);
 
             TimeLogEntry model =
                 new()
@@ -96,7 +95,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.Single(core.GetClientHistory(core.HistoryLength));
             Assert.Single(core.GetWeekTime(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
             Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal());
-            Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingTime());
+            Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingWeeklyTime(nowDateTime));
         }
 
         [Fact]
@@ -145,7 +144,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                 };
             core.SaveEntry(timeLogEntry);
 
-            Assert.Equal(nowDateTime.Date, core.Date);
             Assert.Equal(nowDateTime.AddHours(7), core.GetProjectedEndTime(nowDateTime));
         }
 

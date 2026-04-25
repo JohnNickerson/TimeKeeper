@@ -80,7 +80,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
             workHours.Add(totalRow);
 
-            var remain = _api.GetRemainingTime();
+            var remain = _api.GetRemainingWeeklyTime(SearchDate);
             var remainRow = new WeeklyLineItem("Remaining");
             var expectedRow = new WeeklyLineItem("Expected");
             var wfhRow = new WeeklyLineItem("WFH");

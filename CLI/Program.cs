@@ -405,7 +405,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             totalRow.Add(new Markup(weekTotal.FormatLongTime(_fraction)));
             tab.Rows.Add(totalRow);
 
-            var remain = allTimes.GetRemainingTime();
+            var remain = allTimes.GetRemainingWeeklyTime(targetDay);
             var remainRow = new List<IRenderable>();
             remainRow.Add(new Markup("Remaining"));
             var expectedRow = new List<IRenderable>();
