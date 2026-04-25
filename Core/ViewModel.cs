@@ -382,7 +382,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Gets a list of the currently-recorded projects.
+        /// Gets a list of the current week projects.
         /// </summary>
         public List<String> Projects
         {
