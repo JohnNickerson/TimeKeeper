@@ -15,8 +15,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
     public class ViewModel
     {
         #region Fields
-        private TimeLogEntry _model;
-
         // TODO: Replace with search specification.
         protected DateTime MinDate;
         protected DateTime MaxDate;
@@ -45,7 +43,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
             // TODO: Remove the "midweek" value entirely. It's too stateful.
-            _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
             Repository = repository;
 
             midweek = midweek.GoBackTo(DayOfWeek.Monday);
@@ -238,11 +235,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 return result.Max();
             }
 
-            if (_model.StartTime.Date == date.Date)
-            {
-                return _model.StartTime;
-            }
-
             return null;
         }
 
@@ -300,19 +292,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         #endregion
 
         #region Properties
-        public DateTime Date
-        {
-            get
-            {
-                return _model.StartTime.Date;
-            }
-            set
-            {
-                _model.StartTime = new DateTime(value.Year, value.Month, value.Day, _model.StartTime.Hour, _model.StartTime.Minute, _model.StartTime.Second);
-                _model.EndTime = new DateTime(value.Year, value.Month, value.Day, _model.EndTime.Hour, _model.EndTime.Minute, _model.EndTime.Second);
-            }
-        }
-
         public DateTime GetLastEntryTime()
         {
             var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))

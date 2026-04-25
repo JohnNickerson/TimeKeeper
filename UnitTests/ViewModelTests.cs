@@ -174,8 +174,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
 
-            core.Date = nowDateTime.AddDays(1);
-
             Assert.Equal(
                 new TimeSpan(40, 0, 0),
                 core.GetExpectedHours(

@@ -44,7 +44,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void GetProjectHours()
         {
             // TODO: Possibly refactor into Core.ViewModel so it's not repeated.
-            _api.Date = SearchDate;
             _api.LoadTime();
 
             var sunday = SearchDate.GoBackTo(DayOfWeek.Sunday);
