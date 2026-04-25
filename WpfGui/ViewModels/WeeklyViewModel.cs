@@ -51,7 +51,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var saturday = SearchDate.GoForthTo(DayOfWeek.Saturday);
 
             var workHours = new List<WeeklyLineItem>();
-            foreach (var project in _api.Projects)
+            foreach (var project in _api.GetProjects())
             {
                 var row = new WeeklyLineItem();
                 if (_api.GetTotal(project).Ticks > 0)

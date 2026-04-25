@@ -260,7 +260,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(afternoonProject);
             /// Tuesday:
             ///     Set start time 8am
-            core.StartDateTime = nowDateTime.AddDays(1);
 
             // Check total worked time for Monday.
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
@@ -273,25 +272,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             );
             ///     Check daily time remaining
             Assert.Equal(TimeSpan.FromMinutes(-20), core.GetRemainingTime(nowDateTime));
-        }
-
-        /// <summary>
-        /// The StartDateTime, StartTime, Date and EndTime properties are all interlinked in funny ways. Make sure they all work as expected.
-        /// </summary>
-        [Fact]
-        public void Check_Date_Setting()
-        {
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
-            var vm = new ViewModel(new MockTimeLogRepository(), xph);
-            var nowDateTime = DateTime.Today.AddHours(8);
-
-            vm.StartDateTime = nowDateTime;
-
-            Assert.Equal(nowDateTime, vm.StartDateTime);
-            Assert.Equal(nowDateTime.Date, vm.Date);
-
-            Assert.Equal(nowDateTime, vm.StartDateTime);
-            Assert.Equal(nowDateTime.Date, vm.Date);
         }
     }
 }

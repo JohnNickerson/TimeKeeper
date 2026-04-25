@@ -377,7 +377,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 tab.Rows.Add(breakRow);
                 tab.AddEmptyRow();
             }
-            foreach (var project in allTimes.Projects)
+            foreach (var project in allTimes.GetProjects())
             {
                 var row = new List<IRenderable>();
                 if (allTimes.GetTotal(project).Ticks > 0)

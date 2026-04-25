@@ -331,18 +331,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             }
         }
 
-        public DateTime StartDateTime
-        {
-            get
-            {
-                return _model.StartTime;
-            }
-            set
-            {
-                _model.StartTime = value;
-            }
-        }
-
         public DateTime GetLastEntryTime()
         {
             var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))
@@ -384,13 +372,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Gets a list of the current week projects.
         /// </summary>
-        public List<String> Projects
+        public List<string> GetProjects()
         {
-            get
-            {
-                var proj = (from t in GetWeekTime(MinDate.Date, MaxDate.Date) select t.Project).Distinct();
-                return proj.ToList();
-            }
+            var proj = (from t in GetWeekTime(MinDate.Date, MaxDate.Date) select t.Project).Distinct();
+            return proj.ToList();
         }
 
         #endregion
