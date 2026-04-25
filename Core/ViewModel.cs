@@ -25,8 +25,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected IExpectedHoursService ExpectedHours;
 
-        protected DateTime? EndToday;
-
         public readonly TimeSpan HistoryLength = new(14, 0, 0, 0);
         #endregion
 
@@ -169,16 +167,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             Repository.FindAll();
         }
 
-        /// <summary>
-        /// Specifies the intended end of today's workday.
-        /// </summary>
-        /// <param name="hours"></param>
-        /// <param name="minutes"></param>
-        public void SetTodayEndTime(int hours, int minutes)
-        {
-            EndToday = DateTime.Today.AddHours(hours).AddMinutes(minutes);
-        }
-
         public DateTime GetProjectedEndTime(DateTime date)
         {
             var endTime = GetEndTime(date);
@@ -242,11 +230,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The recorded end time for the given day, if any.</returns>
         public DateTime? GetEndTime(DateTime date)
         {
-            if (EndToday.HasValue && EndToday.Value.Date == date.Date)
-            {
-                return EndToday;
-            }
-
             var result = Repository.Items
                 .Where(t => t.EndTime.Date == date.Date)
                 .Select(t => t.EndTime).ToList();
