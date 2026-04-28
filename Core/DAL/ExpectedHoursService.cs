@@ -38,7 +38,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        private DefaultWorkPattern GetWorkPattern(DateTime date)
+        public DefaultWorkPattern GetWorkPattern(DateTime date)
         {
             if (_workPatterns == null)
             {

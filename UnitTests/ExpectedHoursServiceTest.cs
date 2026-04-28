@@ -30,8 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
@@ -47,8 +46,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
@@ -66,8 +64,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
