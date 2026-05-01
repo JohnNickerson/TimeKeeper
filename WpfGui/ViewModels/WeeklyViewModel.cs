@@ -44,14 +44,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void GetProjectHours()
         {
             // TODO: Possibly refactor into Core.ViewModel so it's not repeated.
-            _api.Date = SearchDate;
             _api.LoadTime();
 
             var sunday = SearchDate.GoBackTo(DayOfWeek.Sunday);
             var saturday = SearchDate.GoForthTo(DayOfWeek.Saturday);
 
             var workHours = new List<WeeklyLineItem>();
-            foreach (var project in _api.Projects)
+            foreach (var project in _api.GetProjects())
             {
                 var row = new WeeklyLineItem();
                 if (_api.GetTotal(project).Ticks > 0)
@@ -80,7 +79,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
             workHours.Add(totalRow);
 
-            var remain = _api.GetRemainingTime();
+            var remain = _api.GetRemainingWeeklyTime(SearchDate);
             var remainRow = new WeeklyLineItem("Remaining");
             var expectedRow = new WeeklyLineItem("Expected");
             var wfhRow = new WeeklyLineItem("WFH");

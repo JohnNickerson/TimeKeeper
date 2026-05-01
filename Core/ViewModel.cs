@@ -12,11 +12,10 @@ using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core
 {
-    public class ViewModel : INotifyPropertyChanged
+    public class ViewModel
     {
         #region Fields
-        private TimeLogEntry _model;
-
+        // TODO: Replace with search specification.
         protected DateTime MinDate;
         protected DateTime MaxDate;
 
@@ -24,33 +23,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         protected IExpectedHoursService ExpectedHours;
 
-        /// <summary>
-        /// Flex hours to add to totals after queries.
-        /// </summary>
-        protected Dictionary<DayOfWeek, TimeSpan> FlexTime;
-
-        protected DateTime? EndToday;
-
-        private TimeSpan _timeWindow = new TimeSpan(14, 0, 0, 0);
-        #endregion
-
-        #region Events
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        public void OnPropertyChanged(PropertyChangedEventArgs e)
-        {
-            PropertyChanged?.Invoke(this, e);
-
-            // TODO: Dependent properties.
-        }
-
-        protected void OnPropertiesChanged(params string[] props)
-        {
-            foreach (var prop in props)
-            {
-                OnPropertyChanged(new PropertyChangedEventArgs(prop));
-            }
-        }
+        public readonly TimeSpan HistoryLength = new(14, 0, 0, 0);
         #endregion
 
         #region Constructors
@@ -70,21 +43,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
         {
             // TODO: Remove the "midweek" value entirely. It's too stateful.
-            _model = new TimeLogEntry { ID = Guid.NewGuid(), RevisionGuid = Guid.NewGuid() };
             Repository = repository;
-            Date = midweek;
 
             midweek = midweek.GoBackTo(DayOfWeek.Monday);
 
             MinDate = midweek;
             MaxDate = midweek.AddDays(6);
             ExpectedHours = expectedHours;
-            FlexTime = new Dictionary<DayOfWeek, TimeSpan>();
-            var days = (DayOfWeek[])Enum.GetValues(typeof(DayOfWeek));
-            foreach (var t in days)
-            {
-                FlexTime[t] = new TimeSpan(0);
-            }
             Refresh();
         }
         #endregion
@@ -97,14 +62,12 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             Repository.FindAll();
             ExpectedHours.Refresh();
-            OnPropertiesChanged(nameof(NoteHistory), nameof(ClientHistory), nameof(ProjectHistory));
         }
 
         public void SaveEntry(TimeLogEntry model)
         {
             Repository.Create(model);
             Refresh();
-            OnPropertiesChanged("Date", "StartTime", "EndTime", "Project", "Billable", "Client", "Tags", "Note");
         }
 
         /// <summary>
@@ -113,18 +76,18 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of all productive time for the week.</returns>
         public TimeSpan GetTotal()
         {
-            return WeekTime.Select(t => t.Duration()).Sum();
+            return GetWeekTime(MinDate.Date, MaxDate.Date).Select(t => t.Duration()).Sum();
         }
 
         /// <summary>
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
-        public TimeSpan GetRemainingTime()
+        public TimeSpan GetRemainingWeeklyTime(DateTime date)
         {
             // Expected weekly total minus time worked.
-            var sunday = Date.GoBackTo(DayOfWeek.Sunday);
-            var saturday = Date.GoForthTo(DayOfWeek.Saturday);
+            var sunday = date.GoBackTo(DayOfWeek.Sunday);
+            var saturday = date.GoForthTo(DayOfWeek.Saturday);
             return GetExpectedHours(sunday, saturday) - GetTotal(sunday, saturday);
         }
 
@@ -137,10 +100,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
         public TimeSpan GetTime(DateTime date, string project, string flexProject = null)
         {
-            var daytime = from t in WeekTime where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
+            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
             if (project == flexProject)
             {
-                return daytime.Sum() + FlexTime[date.DayOfWeek];
+                return daytime.Sum();
             }
 
             return daytime.Sum();
@@ -153,7 +116,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total amount of time worked on the given project.</returns>
         public TimeSpan GetTotal(string project)
         {
-            var projTime = from t in WeekTime where t.Project == project select t.Duration();
+            var projTime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.Project == project select t.Duration();
 
             return projTime.Sum();
         }
@@ -183,7 +146,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var total = new TimeSpan(0);
 
-            var daytime = WeekTime.Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
+            var daytime = GetWeekTime(MinDate.Date, MaxDate.Date).Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
             for (var i = 0; i < daytime.Length - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
@@ -200,16 +163,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void LoadTime()
         {
             Repository.FindAll();
-        }
-
-        /// <summary>
-        /// Specifies the intended end of today's workday.
-        /// </summary>
-        /// <param name="hours"></param>
-        /// <param name="minutes"></param>
-        public void SetTodayEndTime(int hours, int minutes)
-        {
-            EndToday = DateTime.Today.AddHours(hours).AddMinutes(minutes);
         }
 
         public DateTime GetProjectedEndTime(DateTime date)
@@ -230,8 +183,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of productive hours for the given day.</returns>
         public TimeSpan GetTotal(DateTime date)
         {
-            var daytime = from t in WeekTime where t.StartTime.Date == date.Date select t.Duration();
-            return daytime.Sum() + FlexTime[date.DayOfWeek];
+            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date select t.Duration();
+            return daytime.Sum();
         }
 
         public TimeSpan GetTotal(DateTime startDate, DateTime endDate)
@@ -275,11 +228,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The recorded end time for the given day, if any.</returns>
         public DateTime? GetEndTime(DateTime date)
         {
-            if (EndToday.HasValue && EndToday.Value.Date == date.Date)
-            {
-                return EndToday;
-            }
-
             var result = Repository.Items
                 .Where(t => t.EndTime.Date == date.Date)
                 .Select(t => t.EndTime).ToList();
@@ -288,63 +236,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
                 return result.Max();
             }
 
-            if (StartDateTime.Date == date.Date)
-            {
-                return StartDateTime;
-            }
-
             return null;
-        }
-
-        /// <summary>
-        /// Spreads worked overtime so far in a week.
-        /// </summary>
-        [Obsolete("This should be a query function.")]
-        public void DistributeOvertime(DateTime minDate, DateTime maxDate)
-        {
-            ClearFlexTime();
-
-            var daysLeft = 0;
-            // Subtract count of future days already at quota.
-            for (var futureDay = Date; futureDay <= maxDate; futureDay = futureDay.AddDays(1))
-            {
-                if (GetRemainingTime(futureDay).Ticks > 0)
-                {
-                    daysLeft++;
-                }
-            }
-
-            var overtime = new TimeSpan();
-            // Gather distributable overtime and count days left.
-            // Sometimes there might be a public holiday pre-scheduled.
-            while (minDate < Date)
-            {
-                // Gather overtime.
-                var daily = GetRemainingTime(minDate);
-                // Daily remaining time is negative if overtime is positive.
-                overtime = overtime.Subtract(daily);
-                FlexTime[minDate.DayOfWeek] = daily;
-                minDate = minDate.AddDays(1);
-            }
-
-            var flextime = new TimeSpan(overtime.Ticks / Math.Max(daysLeft, 1));
-            while (minDate.DayOfWeek != DayOfWeek.Saturday)
-            {
-                // Distribute overtime.
-                if (GetRemainingTime(minDate).Ticks > 0 || minDate.DayOfWeek == Date.DayOfWeek)
-                {
-                    FlexTime[minDate.DayOfWeek] = flextime;
-                }
-                minDate = minDate.AddDays(1);
-            }
-        }
-
-        private void ClearFlexTime()
-        {
-            foreach (DayOfWeek d in Enum.GetValues(typeof(DayOfWeek)))
-            {
-                FlexTime[d] = new TimeSpan(0);
-            }
         }
 
         public void AddHoliday(string name, DateTime date, decimal workHours, bool wfh)
@@ -402,69 +294,51 @@ namespace AssimilationSoftware.TimeKeeper.Core
         #endregion
 
         #region Properties
-        public DateTime Date
+        public DateTime GetLastEntryTime()
         {
-            get
+            var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))
+                .OrderBy(t => t.EndTime)
+                .LastOrDefault();
+            if (recent != null)
             {
-                return _model.StartTime.Date;
+                return recent.EndTime;
             }
-            set
-            {
-                _model.StartTime = new DateTime(value.Year, value.Month, value.Day, _model.StartTime.Hour, _model.StartTime.Minute, _model.StartTime.Second);
-                _model.EndTime = new DateTime(value.Year, value.Month, value.Day, _model.EndTime.Hour, _model.EndTime.Minute, _model.EndTime.Second);
-                OnPropertiesChanged("Date", "StartDateTime");
-            }
+
+            return DateTime.Now;
         }
 
-        public DateTime StartDateTime
+        public List<string> GetNoteHistory(TimeSpan timeWindow)
         {
-            get
-            {
-                return _model.StartTime;
-            }
-            set
-            {
-                _model.StartTime = value;
-                OnPropertiesChanged("Date", "StartTime", "StartDateTime", "Interval");
-            }
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
         }
 
-        public DateTime LastEntryTime
+        public List<string> GetClientHistory(TimeSpan timeWindow)
         {
-            get
-            {
-                var recent = Repository.Items.Where(t => t.EndTime < DateTime.Today.AddDays(1))
-                    .OrderBy(t => t.EndTime)
-                    .LastOrDefault();
-                if (recent != null)
-                {
-                    return recent.EndTime;
-                }
-
-                return DateTime.Now;
-            }
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
         }
 
-        public List<string> NoteHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Note) orderby t.Note select t.Note).Distinct().ToList();
+        public List<string> GetProjectHistory(TimeSpan timeWindow)
+        {
+            return (from t in Repository.Items where t.StartTime > DateTime.Today - timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
+        }
 
-        public List<string> ClientHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Client) orderby t.Client select t.Client).Distinct().ToList();
+        public IEnumerable<string> GetAllProjects()
+        {
+            return (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
+        }
 
-        public List<string> ProjectHistory => (from t in Repository.Items where t.StartTime > DateTime.Today - _timeWindow && !string.IsNullOrWhiteSpace(t.Project) orderby t.Project select t.Project).Distinct().ToList();
-
-        public IEnumerable<string> AllProjectHistory => (from t in Repository.Items where !string.IsNullOrWhiteSpace(t.Project) select t.Project).Distinct();
-
-        public TimeLogEntry[] WeekTime => Repository.Items.Where(t => t.StartTime >= MinDate.Date && t.EndTime <= MaxDate.Date).ToArray();
+        public TimeLogEntry[] GetWeekTime(DateTime startDate, DateTime endDate)
+        {
+            return Repository.Items.Where(t => t.StartTime >= startDate.Date && t.EndTime <= endDate.Date).ToArray();
+        }
 
         /// <summary>
-        /// Gets a list of the currently-recorded projects.
+        /// Gets a list of the current week projects.
         /// </summary>
-        public List<String> Projects
+        public List<string> GetProjects()
         {
-            get
-            {
-                var proj = (from t in WeekTime select t.Project).Distinct();
-                return proj.ToList();
-            }
+            var proj = (from t in GetWeekTime(MinDate.Date, MaxDate.Date) select t.Project).Distinct();
+            return proj.ToList();
         }
 
         #endregion

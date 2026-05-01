@@ -22,6 +22,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public decimal GetExpectedHours(DateTime date)
         {
+            if (_holidays == null)
+            {
+                Refresh();
+            }
             if (_holidays.TryGetValue(date.Date, out var foundHoliday))
             {
                 return foundHoliday.WorkHours;
@@ -32,7 +36,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
         }
 
-        private DefaultWorkPattern GetWorkPattern(DateTime date)
+        public DefaultWorkPattern GetWorkPattern(DateTime date)
         {
             if (_workPatterns == null)
             {

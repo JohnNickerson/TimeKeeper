@@ -67,8 +67,8 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             Assert.Equal("testTicket", model.Project);
             Assert.Equal("testClient", model.Client);
-            Assert.Single(vm.WeekTime);
-            Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.WeekTime select i.Duration()).Sum());
+            Assert.Single(vm.GetWeekTime(nowDateTime, nowDateTime.AddDays(6)));
+            Assert.Equal(new TimeSpan(1, 0, 0), (from i in vm.GetWeekTime(nowDateTime, nowDateTime.AddDays(6)) select i.Duration()).Sum());
         }
 
         /// <summary>
@@ -81,7 +81,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime.Date, xph);
-            Assert.Equal(DateTime.Today, core.Date);
 
             TimeLogEntry model =
                 new()
@@ -96,17 +95,17 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                 };
             core.SaveEntry(model);
 
-            Assert.Single(core.ClientHistory);
-            Assert.Single(core.WeekTime);
+            Assert.Single(core.GetClientHistory(core.HistoryLength));
+            Assert.Single(core.GetWeekTime(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
             Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal());
-            Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingTime());
+            Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingWeeklyTime(nowDateTime));
         }
 
         [Fact]
         public void Check_Daily_Remaining_Time()
         {
-            var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
+            var nowDateTime = DateTime.Now.GoBackTo(DayOfWeek.Monday);
+            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -130,8 +129,8 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Projected_Finish_Time()
         {
-            var nowDateTime = DateTime.Today.AddHours(8);
-            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
+            var nowDateTime = DateTime.Today.GoBackTo(DayOfWeek.Monday).AddHours(8);
+            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -148,7 +147,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                 };
             core.SaveEntry(timeLogEntry);
 
-            Assert.Equal(nowDateTime.Date, core.Date);
             Assert.Equal(nowDateTime.AddHours(7), core.GetProjectedEndTime(nowDateTime));
         }
 
@@ -179,9 +177,6 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
 
-            core.Date = nowDateTime.AddDays(1);
-            core.DistributeOvertime(nowDateTime.GoBackTo(DayOfWeek.Sunday), nowDateTime.GoForthTo(DayOfWeek.Saturday));
-
             Assert.Equal(
                 new TimeSpan(40, 0, 0),
                 core.GetExpectedHours(
@@ -189,10 +184,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
                     nowDateTime.GoForthTo(DayOfWeek.Saturday)
                 )
             );
-            Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(new TimeSpan(0, 0, 0), core.GetRemainingTime(nowDateTime));
+            Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
+            Assert.Equal(new TimeSpan(0, -20, 0), core.GetRemainingTime(nowDateTime));
             Assert.Equal(
-                new TimeSpan(7, 55, 0),
+                new TimeSpan(8, 0, 0),
                 core.GetRemainingTime(nowDateTime.AddDays(1))
             );
         }
@@ -264,47 +259,18 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(afternoonProject);
             /// Tuesday:
             ///     Set start time 8am
-            core.StartDateTime = nowDateTime.AddDays(1);
 
             // Check total worked time for Monday.
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
             Assert.Equal(0, core.GetTotal(nowDateTime.AddDays(1)).Ticks);
 
-            core.DistributeOvertime(
-            nowDateTime.GoBackTo(DayOfWeek.Monday),
-            nowDateTime.GoForthTo(DayOfWeek.Friday)
-            );
-
-            // Check total worked time for Monday and Tuesday.
-            Assert.Equal(new TimeSpan(8, 0, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(new TimeSpan(0, 5, 0), core.GetTotal(nowDateTime.AddDays(1)));
             ///     Check projected finish time
             Assert.Equal(
-                nowDateTime.Date.AddHours(15).AddMinutes(55),
+                nowDateTime.Date.AddHours(16).AddMinutes(30),
                 core.GetProjectedEndTime(nowDateTime)
             );
             ///     Check daily time remaining
-            Assert.Equal(new TimeSpan(7, 55, 0), core.GetRemainingTime(nowDateTime));
-        }
-
-        /// <summary>
-        /// The StartDateTime, StartTime, Date and EndTime properties are all interlinked in funny ways. Make sure they all work as expected.
-        /// </summary>
-        [Fact]
-        public void Check_Date_Setting()
-        {
-            
-            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
-            var vm = new ViewModel(new MockTimeLogRepository(), xph);
-            var nowDateTime = DateTime.Today.AddHours(8);
-
-            vm.StartDateTime = nowDateTime;
-
-            Assert.Equal(nowDateTime, vm.StartDateTime);
-            Assert.Equal(nowDateTime.Date, vm.Date);
-
-            Assert.Equal(nowDateTime, vm.StartDateTime);
-            Assert.Equal(nowDateTime.Date, vm.Date);
+            Assert.Equal(TimeSpan.FromMinutes(-20), core.GetRemainingTime(nowDateTime));
         }
     }
 }

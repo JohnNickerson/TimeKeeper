@@ -36,7 +36,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         {
             if (e.PropertyName == nameof(MainViewModel.StartTime))
             {
-                Refresh(null, null);
+                Refresh(sender, new ElapsedEventArgs(DateTime.Now));
             }
         }
 

@@ -30,8 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
@@ -47,8 +46,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
@@ -66,8 +64,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             _workPatternsMapperMock.SaveAll(workPatterns);
 
             // Act
-            var result = _service.GetType().GetMethod("GetWorkPattern", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                .Invoke(_service, new object[] { date }) as DefaultWorkPattern;
+            var result = _service.GetWorkPattern(date);
 
             // Assert
             Assert.NotNull(result);
@@ -112,6 +109,21 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             Assert.False(pattern);
             var title = _service.GetHoliday(date)?.Title;
             Assert.Equal("In Office", title);
+        }
+
+        [Fact]
+        public void GetExpectedHours_ShouldReturnHolidayHours_WhenHolidayExists()
+        {
+            // Arrange
+            var date = new DateTime(2023, 10, 17);
+            var holiday = new Holiday { Date = date, WorkHours = 4 };
+            _holidayMapperMock.SaveAll(new List<Holiday> { holiday });
+
+            // Act
+            var result = _service.GetExpectedHours(date);
+
+            // Assert
+            Assert.Equal(4, result);
         }
     }
 }

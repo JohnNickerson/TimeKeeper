@@ -152,7 +152,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void RemainingTimeExecuted()
         {
             _api.Refresh();
-            RemainingTime.Refresh(null, null);
+            RemainingTime.Refresh(this, new ElapsedEventArgs(DateTime.Now));
             _remainingTimeView = new RemainingTimeView { DataContext = RemainingTime, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window };
             RemainingTime.Window = _remainingTimeView;
             _remainingTimeView.Show();
@@ -161,7 +161,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void LastEndExecuted()
         {
             _api.Refresh();
-            StartTime = _api.LastEntryTime;
+            StartTime = _api.GetLastEntryTime();
             Date = StartTime;
         }
 
@@ -268,10 +268,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         private void UpdateHistories(object? sender = null, FileSystemEventArgs? e = null)
         {
-            ProjectHistory = _api.ProjectHistory;
-            ClientHistory = _api.ClientHistory;
-            NoteHistory = _api.NoteHistory;
-            RemainingTime?.FullRefresh(null, null);
+            ProjectHistory = _api.GetProjectHistory(_api.HistoryLength);
+            ClientHistory = _api.GetClientHistory(_api.HistoryLength);
+            NoteHistory = _api.GetNoteHistory(_api.HistoryLength);
+            RemainingTime?.FullRefresh(sender, new ElapsedEventArgs(DateTime.Now));
             OnPropertyChanged(nameof(ProjectHistory));
             OnPropertyChanged(nameof(ClientHistory));
             OnPropertyChanged(nameof(NoteHistory));

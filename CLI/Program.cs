@@ -345,17 +345,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Add (optional) lunch duration.
 
             allTimes.LoadTime();
+            DateTime? endToday = null;
 
             if (weeklyOptions.EndAt != 0)
             {
                 var changeTime = weeklyOptions.EndAt;
                 int minutes;
                 var hours = Math.DivRem(changeTime, 100, out minutes);
-                allTimes.SetTodayEndTime(hours, minutes);
-            }
-            if (weeklyOptions.FlexOvertime)
-            {
-                allTimes.DistributeOvertime(targetDay.GoBackTo(DayOfWeek.Monday), targetDay.GoBackTo(DayOfWeek.Monday).AddDays(6));
+                endToday = DateTime.Today.AddHours(hours).AddMinutes(minutes);
             }
 
             var sunday = targetDay.GoBackTo(DayOfWeek.Sunday);
@@ -389,14 +386,20 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Start times.
             if (weeklyOptions.ShowStartAndEnd)
             {
-                var startRow = new List<IRenderable>();
-                startRow.Add(new Markup("Start"));
+                var startRow = new List<IRenderable>
+                {
+                    new Markup("Start")
+                };
 
-                var endRow = new List<IRenderable>();
-                endRow.Add(new Markup("End"));
+                var endRow = new List<IRenderable>
+                {
+                    new Markup("End")
+                };
 
-                var breakRow = new List<IRenderable>();
-                breakRow.Add(new Markup("Breaks"));
+                var breakRow = new List<IRenderable>
+                {
+                    new Markup("Breaks")
+                };
                 foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
                 {
                     startRow.Add(new Markup(string.Format("{0:HH:mm}", allTimes.GetStartTime(sunday.GoForthTo(day)))));
@@ -408,7 +411,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 tab.Rows.Add(breakRow);
                 tab.AddEmptyRow();
             }
-            foreach (var project in allTimes.Projects)
+            foreach (var project in allTimes.GetProjects())
             {
                 var row = new List<IRenderable>();
                 if (allTimes.GetTotal(project).Ticks > 0)
@@ -425,8 +428,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 }
             }
             tab.AddEmptyRow();
-            var totalRow = new List<IRenderable>();
-            totalRow.Add(new Markup("Total"));
+            var totalRow = new List<IRenderable>
+            {
+                new Markup("Total")
+            };
             foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
             {
                 var total = allTimes.GetTotal(sunday.GoForthTo(day));
@@ -436,11 +441,15 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             totalRow.Add(new Markup(weekTotal.FormatLongTime(_fraction)));
             tab.Rows.Add(totalRow);
 
-            var remain = allTimes.GetRemainingTime();
-            var remainRow = new List<IRenderable>();
-            remainRow.Add(new Markup("Remaining"));
-            var expectedRow = new List<IRenderable>();
-            expectedRow.Add(new Markup("Expected"));
+            var remain = allTimes.GetRemainingWeeklyTime(targetDay);
+            var remainRow = new List<IRenderable>
+            {
+                new Markup("Remaining")
+            };
+            var expectedRow = new List<IRenderable>
+            {
+                new Markup("Expected")
+            };
             var wfhRow = new List<IRenderable>() { new Markup("WFH") };
             var holidayRow = new List<IRenderable>() { new Markup("") };
             var nonWfhHolidays = false;
@@ -483,7 +492,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 if (allTimes.GetRemainingTime(DateTime.Today).Ticks > 0 && allTimes.GetEndTime(DateTime.Today).HasValue)
                 {
                     // Last time + time remaining + flex time debt (if applicable).
-                    WriteLine("\nToday can finish at: {0:h:mm tt}", allTimes.GetProjectedEndTime(DateTime.Today));
+                    WriteLine("\nToday can finish at: {0:h:mm tt}", endToday ?? allTimes.GetProjectedEndTime(DateTime.Today));
                 }
             }
             CheckPause(weeklyOptions);
@@ -528,8 +537,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 // Table data.
                 foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
-                    var projRow = new List<IRenderable>();
-                    projRow.Add(new Markup(i.EscapeMarkup()));
+                    var projRow = new List<IRenderable>
+                    {
+                        new Markup(i.EscapeMarkup())
+                    };
                     foreach (var v in monthData.Select(k => k.Week).Distinct())
                     {
                         var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
@@ -541,8 +552,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
                 // Total row.
                 tab.AddEmptyRow();
-                var totalRow = new List<IRenderable>();
-                totalRow.Add(new Markup("Total"));
+                var totalRow = new List<IRenderable>
+                {
+                    new Markup("Total")
+                };
                 foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
                 {
                     totalRow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
@@ -614,8 +627,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 // Table data.
                 foreach (var i in yearData.Select(v => v.Project).OrderBy(v => v).Distinct())
                 {
-                    var row = new List<IRenderable>();
-                    row.Add(new Markup(i.EscapeMarkup()));
+                    var row = new List<IRenderable>
+                    {
+                        new Markup(i.EscapeMarkup())
+                    };
                     foreach (var v in yearData.Select(k => k.Quarter).Distinct())
                     {
                         var d = yearData.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
@@ -627,8 +642,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
                 // Total row.
                 tab.AddEmptyRow();
-                var totalRow = new List<IRenderable>();
-                totalRow.Add(new Markup("Total"));
+                var totalRow = new List<IRenderable>
+                {
+                    new Markup("Total")
+                };
                 foreach (var v in (from i in yearData select i.Quarter).Distinct().OrderBy(i => i))
                 {
                     totalRow.Add(new Markup(new TimeSpan(yearData.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
