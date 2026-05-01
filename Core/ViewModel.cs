@@ -123,7 +123,9 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public TimeSpan GetRemainingTime()
         {
             // Expected weekly total minus time worked.
-            return GetExpectedHours(Date.GoBackTo(DayOfWeek.Sunday), Date.GoForthTo(DayOfWeek.Saturday)) - GetTotal();
+            var sunday = Date.GoBackTo(DayOfWeek.Sunday);
+            var saturday = Date.GoForthTo(DayOfWeek.Saturday);
+            return GetExpectedHours(sunday, saturday) - GetTotal(sunday, saturday);
         }
 
         /// <summary>

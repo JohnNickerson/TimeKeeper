@@ -167,7 +167,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 if (DataStack[0] is TimeSpan a && DataStack[1] is decimal b)
                 {
-                    DataStack[0] = (new TimeSpan((long)(((TimeSpan)a).Ticks * (Decimal)b)));
+                    DataStack[0] = new TimeSpan((long)(((TimeSpan)a).Ticks * (Decimal)b));
                     DataStack.RemoveAt(1);
                 }
                 else if (DataStack[0] is decimal c && DataStack[1] is TimeSpan d)
