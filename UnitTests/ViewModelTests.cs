@@ -105,7 +105,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Daily_Remaining_Time()
         {
             var nowDateTime = DateTime.Now.GoBackTo(DayOfWeek.Monday);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var mockHolidaysRepository = new MockRepository<Holiday>();
+            var mockWorkPatternRepository = new MockRepository<DefaultWorkPattern>();
+            mockWorkPatternRepository.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
+            var xph = new ExpectedHoursService(mockHolidaysRepository, mockWorkPatternRepository);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
@@ -130,7 +133,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Projected_Finish_Time()
         {
             var nowDateTime = DateTime.Today.GoBackTo(DayOfWeek.Monday).AddHours(8);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var mockHolidaysRepository = new MockRepository<Holiday>();
+            var mockWorkPatternRepository = new MockRepository<DefaultWorkPattern>();
+            mockWorkPatternRepository.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
+            var xph = new ExpectedHoursService(mockHolidaysRepository, mockWorkPatternRepository);
 
             var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
 
