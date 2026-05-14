@@ -166,3 +166,5 @@
 	- Fix CLI configuration problems.
 - 2026-04-28: Build 1.3.4.2
 	- Fix null reference error in GetExpectedHours method.
+- 2026-05-14: Build 1.3.4.3
+	- Fix missing library error.
