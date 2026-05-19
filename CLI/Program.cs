@@ -652,6 +652,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 "clockify" => new ClockifyCsvImporter(argSubs.FileName),
                 "tk07" => new TkCsvImporter(argSubs.FileName),
+                "clockify-txt" => new ClockifyTxtImporter(argSubs.FileName),
                 _ => throw new ArgumentException($"Unknown source type: {argSubs.SourceType}")
             };
             try
