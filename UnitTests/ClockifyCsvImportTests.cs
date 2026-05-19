@@ -8,7 +8,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
     public class ClockifyImportTests
     {
         [Fact]
-        public void Test_Clockify_Import_Constructor()
+        public void Test_Clockify_Csv_Import_Constructor()
         {
             // Arrange
             var fileName = "test.csv";
@@ -22,7 +22,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         }
 
         [Fact]
-        public void Test_Clockify_FileSystem_Constructor()
+        public void Test_Clockify_Csv_Import_FileSystem_Constructor()
         {
             // Arrange
             var fileName = "clockify.csv";
@@ -36,7 +36,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         }
 
         [Fact]
-        public void Test_Clockify_Validate()
+        public void Test_Clockify_Csv_Import_Validate()
         {
             // Arrange
             var csvLine = "\"Admin\",\"\",\"\",\"\",\"John\",\"\",\"mokalusofborg@gmail.com\",\"wfh\",\"No\",\"02/05/2025\",\"11:38:00\",\"02/05/2025\",\"12:00:11\",\"00:22:11\",\"0.37\",\"0.00\",\"0.00\"";
@@ -53,7 +53,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         }
 
         [Fact]
-        public void Test_Clockify_Import_LoadAll()
+        public void Test_Clockify_Csv_Import_LoadAll()
         {
             // Arrange
             var fileName = @"D:\Temp\TimekeeperTest\test.csv";
