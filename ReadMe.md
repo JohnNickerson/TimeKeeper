@@ -168,3 +168,5 @@
 	- Fix null reference error in GetExpectedHours method.
 - 2026-05-14: Build 1.3.4.3
 	- Fix missing library error.
+- 2026-05-20: Build 1.3.5.0
+	- Add Clockify TXT import format.
