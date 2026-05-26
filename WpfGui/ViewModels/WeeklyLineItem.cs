@@ -31,9 +31,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private string _saturdayNote;
         private string _timeFormat = "0.00;-0.00;---";
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        private void OnPropertyChanged([CallerMemberName] string propName = null)
+        private void OnPropertyChanged([CallerMemberName] string? propName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
         }
