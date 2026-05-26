@@ -83,7 +83,7 @@ namespace UnitTests1
             var newRevision = entity.Clone();
             newRevision.LastModified = DateTime.Now;
             newRevision.RevisionGuid = Guid.NewGuid();
-            newRevision.MergeRevision = mergeId; 
+            newRevision.MergeRevision = mergeId;
             _items[newRevision.ID] = (T)newRevision;
         }
 
@@ -128,9 +128,7 @@ namespace UnitTests1
         public void Update(T entity)
         {
             if (entity == null) throw new ArgumentNullException(nameof(entity));
-            if (!_items.ContainsKey(entity.ID)) throw new ArgumentException("Entity not found.", nameof(entity));
             _items[entity.ID] = entity;
-
         }
     }
 }

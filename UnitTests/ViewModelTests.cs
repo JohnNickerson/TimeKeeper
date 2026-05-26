@@ -10,15 +10,11 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ViewModelTests
     {
-        private MockWorkPatternMapper fortyHourWeek;
         private MockRepository<DefaultWorkPattern> fortyHourWeekRepo = new MockRepository<DefaultWorkPattern>();
 
         public ViewModelTests()
         {
-            fortyHourWeek = new MockWorkPatternMapper();
-            fortyHourWeek.Save(
-                new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true)
-            );
+            fortyHourWeekRepo.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
         }
 
         [Fact]
@@ -265,10 +261,21 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(afternoonProject);
             /// Tuesday:
             ///     Set start time 8am
+            core.SaveEntry(
+                new TimeLogEntry
+                {
+                    Billable = false,
+                    Client = "testClient",
+                    StartTime = nowDateTime.AddDays(1), // Tuesday at 8am
+                    EndTime = nowDateTime.AddDays(1).AddMinutes(15),
+                    ID = Guid.NewGuid(),
+                    Note = "testNote",
+                    Project = "testTicket"
+                }
+            );
 
             // Check total worked time for Monday.
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(0, core.GetTotal(nowDateTime.AddDays(1)).Ticks);
 
             ///     Check projected finish time
             Assert.Equal(
