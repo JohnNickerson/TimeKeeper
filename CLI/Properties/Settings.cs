@@ -53,7 +53,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             }
             set
             {
-                _filePath = Environment.ExpandEnvironmentVariables(value);
+                var expanded = Environment.ExpandEnvironmentVariables(value ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(expanded))
+                {
+                    if (File.Exists(expanded) && !Directory.Exists(expanded))
+                    {
+                        expanded = Path.GetDirectoryName(expanded) ?? expanded;
+                    }
+                    else if (Path.HasExtension(expanded))
+                    {
+                        var ext = Path.GetExtension(expanded);
+                        if (string.Equals(ext, ".csv", StringComparison.OrdinalIgnoreCase) || string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            expanded = Path.GetDirectoryName(expanded) ?? expanded;
+                        }
+                    }
+                }
+                _filePath = expanded;
             }
         }
 

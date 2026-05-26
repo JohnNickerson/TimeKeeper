@@ -17,8 +17,35 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public WorkPatternCsvMapper(string path, string fileName = "workPatterns.csv")
         {
-            _filename = Environment.ExpandEnvironmentVariables(Path.Combine(path, fileName));
+            _filename = Environment.ExpandEnvironmentVariables(Path.Combine(NormalizePath(path), fileName));
             EnsureFile();
+        }
+
+        private static string NormalizePath(string path)
+        {
+            if (path == null)
+            {
+                throw new ArgumentNullException(nameof(path));
+            }
+
+            path = Environment.ExpandEnvironmentVariables(path.Trim());
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                throw new ArgumentException("Path cannot be empty.", nameof(path));
+            }
+
+            if (File.Exists(path) && !Directory.Exists(path))
+            {
+                return Path.GetDirectoryName(path) ?? path;
+            }
+
+            var ext = Path.GetExtension(path);
+            if (!string.IsNullOrWhiteSpace(ext) && string.Equals(ext, ".csv", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.GetDirectoryName(path) ?? path;
+            }
+
+            return path;
         }
 
         public void Delete(DefaultWorkPattern item)
@@ -82,9 +109,20 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         private void EnsureFile()
         {
-            if (!Directory.Exists(Path.GetDirectoryName(_filename)))
+            var dir = Path.GetDirectoryName(_filename);
+            if (string.IsNullOrWhiteSpace(dir))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(_filename));
+                throw new InvalidOperationException($"Invalid file path: {_filename}");
+            }
+
+            if (File.Exists(dir) && !Directory.Exists(dir))
+            {
+                dir = Path.GetDirectoryName(dir) ?? throw new InvalidOperationException($"Invalid directory path for file: {_filename}");
+            }
+
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
             }
             if (!File.Exists(_filename))
             {
