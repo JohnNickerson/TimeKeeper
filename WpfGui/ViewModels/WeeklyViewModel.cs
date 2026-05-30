@@ -50,10 +50,10 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var saturday = SearchDate.GoForthTo(DayOfWeek.Saturday);
 
             var workHours = new List<WeeklyLineItem>();
-            foreach (var project in _api.GetProjects())
+            foreach (var project in _api.GetProjects(sunday, saturday))
             {
                 var row = new WeeklyLineItem();
-                if (_api.GetTotal(project).Ticks > 0)
+                if (_api.GetTotal(project, sunday, saturday).Ticks > 0)
                 {
                     row.Project = project;
                     //for (var weekDay = sunday; weekDay <= saturday; weekDay = weekDay.AddDays(1))
@@ -66,7 +66,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                         var entry = _api.GetTime(sunday.GoForthTo(day), project);
                         row.SetHours(day, entry);
                     }
-                    var projTotal = _api.GetTotal(project);
+                    var projTotal = _api.GetTotal(project, sunday, saturday);
                     workHours.Add(row);
                 }
             }

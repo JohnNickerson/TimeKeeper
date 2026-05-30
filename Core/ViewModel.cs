@@ -15,9 +15,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
     public class ViewModel
     {
         #region Fields
-        // TODO: Replace with search specification.
-        protected DateTime MinDate;
-        protected DateTime MaxDate;
 
         protected IRepository<TimeLogEntry> Repository;
 
@@ -30,28 +27,13 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <summary>
         /// Constructs a new timesheet for the current week.
         /// </summary>
-        public ViewModel(IRepository<TimeLogEntry> mapper, IExpectedHoursService expectedHoursService) : this(mapper, DateTime.Today, expectedHoursService)
+        public ViewModel(IRepository<TimeLogEntry> repository, IExpectedHoursService expectedHoursService)
         {
-        }
-
-        /// <summary>
-        /// Creates a new timesheet for a given week with configurable daily expected hours.
-        /// </summary>
-        /// <param name="repository">A repository for managing data.</param>
-        /// <param name="midweek">The date around which the week centres.</param>
-        /// <param name="expectedHours">A service giving the expected working hours for a given historical date.</param>
-        public ViewModel(IRepository<TimeLogEntry> repository, DateTime midweek, IExpectedHoursService expectedHours)
-        {
-            // TODO: Remove the "midweek" value entirely. It's too stateful.
             Repository = repository;
-
-            midweek = midweek.GoBackTo(DayOfWeek.Monday);
-
-            MinDate = midweek;
-            MaxDate = midweek.AddDays(6);
-            ExpectedHours = expectedHours;
+            ExpectedHours = expectedHoursService;
             Refresh();
         }
+
         #endregion
 
         #region Methods
@@ -71,23 +53,14 @@ namespace AssimilationSoftware.TimeKeeper.Core
         }
 
         /// <summary>
-        /// Gets the overall total number of productive hours for the week.
-        /// </summary>
-        /// <returns>The total of all productive time for the week.</returns>
-        public TimeSpan GetTotal()
-        {
-            return GetWeekTime(MinDate.Date, MaxDate.Date).Select(t => t.Duration()).Sum();
-        }
-
-        /// <summary>
         /// Gets weekly overtime.
         /// </summary>
         /// <returns>Weekly time minus time already worked.</returns>
         public TimeSpan GetRemainingWeeklyTime(DateTime date)
         {
-            // Expected weekly total minus time worked.
             var sunday = date.GoBackTo(DayOfWeek.Sunday);
-            var saturday = date.GoForthTo(DayOfWeek.Saturday);
+            var saturday = sunday.AddDays(6);
+            // Expected weekly total minus time worked.
             return GetExpectedHours(sunday, saturday) - GetTotal(sunday, saturday);
         }
 
@@ -100,7 +73,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The time entry for the given day and project, or a zero-length timespan if empty.</returns>
         public TimeSpan GetTime(DateTime date, string project, string flexProject = null)
         {
-            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date && t.Project == project select t.Duration();
+            var daytime = from t in GetWeekTime(date, date) where t.Project == project select t.Duration();
             if (project == flexProject)
             {
                 return daytime.Sum();
@@ -114,9 +87,11 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// </summary>
         /// <param name="project">The project whose time to get.</param>
         /// <returns>The total amount of time worked on the given project.</returns>
-        public TimeSpan GetTotal(string project)
+        public TimeSpan GetTotal(string project, DateTime startDate, DateTime endDate)
         {
-            var projTime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.Project == project select t.Duration();
+            var projTime = from t in Repository.Items
+                           where t.Project == project && t.StartTime.Date >= startDate.Date && t.EndTime.Date <= endDate.Date
+                           select t.Duration();
 
             return projTime.Sum();
         }
@@ -146,7 +121,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         {
             var total = new TimeSpan(0);
 
-            var daytime = GetWeekTime(MinDate.Date, MaxDate.Date).Where(t => t.StartTime.Date == date.Date).OrderBy(t => t.StartTime).ToArray();
+            var daytime = GetWeekTime(date, date).OrderBy(t => t.StartTime).ToArray();
             for (var i = 0; i < daytime.Length - 1; i++)
             {
                 // If adjacent interval start and end times line up, this will just be zero. 
@@ -183,7 +158,7 @@ namespace AssimilationSoftware.TimeKeeper.Core
         /// <returns>The total of productive hours for the given day.</returns>
         public TimeSpan GetTotal(DateTime date)
         {
-            var daytime = from t in GetWeekTime(MinDate.Date, MaxDate.Date) where t.StartTime.Date == date.Date select t.Duration();
+            var daytime = from t in GetWeekTime(date, date) select t.Duration();
             return daytime.Sum();
         }
 
@@ -329,15 +304,19 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public TimeLogEntry[] GetWeekTime(DateTime startDate, DateTime endDate)
         {
+            if (startDate.Date == endDate.Date)
+            {
+                return Repository.Items.Where(t => t.StartTime.Date == startDate.Date).ToArray();
+            }
             return Repository.Items.Where(t => t.StartTime >= startDate.Date && t.EndTime <= endDate.Date).ToArray();
         }
 
         /// <summary>
         /// Gets a list of the current week projects.
         /// </summary>
-        public List<string> GetProjects()
+        public List<string> GetProjects(DateTime startDate, DateTime endDate)
         {
-            var proj = (from t in GetWeekTime(MinDate.Date, MaxDate.Date) select t.Project).Distinct();
+            var proj = (from t in GetWeekTime(startDate, endDate) select t.Project).Distinct();
             return proj.ToList();
         }
 
