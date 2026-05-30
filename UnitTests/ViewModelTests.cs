@@ -77,7 +77,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var nowDateTime = DateTime.Now;
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
-            var core = new ViewModel(new MockTimeLogRepository(), nowDateTime.Date, xph);
+            var core = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry model =
                 new()
@@ -94,7 +94,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             Assert.Single(core.GetClientHistory(core.HistoryLength));
             Assert.Single(core.GetWeekTime(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
-            Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal());
+            Assert.Equal(new TimeSpan(1, 0, 0), core.GetTotal(nowDateTime.Date, nowDateTime.Date.AddDays(6)));
             Assert.Equal(new TimeSpan(39, 0, 0), core.GetRemainingWeeklyTime(nowDateTime));
         }
 
@@ -104,7 +104,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var nowDateTime = DateTime.Now.GoBackTo(DayOfWeek.Monday);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
-            var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
+            var core = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry model =
                 new()
@@ -129,7 +129,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var nowDateTime = DateTime.Today.GoBackTo(DayOfWeek.Monday).AddHours(8);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
-            var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
+            var core = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry timeLogEntry =
                 new()
@@ -157,7 +157,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             }
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
-            var core = new ViewModel(new MockTimeLogRepository(), nowDateTime, xph);
+            var core = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry timeLogEntry =
                 new()

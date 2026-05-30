@@ -69,7 +69,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #region Constructors
         public MainViewModel(IMergeRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
         {
-            _api = new ViewModel(mapper, midweek, expectedHoursService);
+            _api = new ViewModel(mapper, expectedHoursService);
             _repository = mapper;
             _dispatcher = Dispatcher.CurrentDispatcher;
             IsPaused = false;
@@ -119,7 +119,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             var workPatternsMapper = new WorkPatternCsvMapper(Settings.Default.FilePath);
             var xph = new ExpectedHoursService(holidaysMapper, workPatternsMapper);
 
-            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.FilePath), Settings.Default.FilePath), DateTime.Now, xph);
+            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.FilePath), Settings.Default.FilePath), xph);
             _api.Refresh();
             UpdateHistories();
         }

@@ -271,7 +271,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             // Don't count this week. The end of last week is "one".
             var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
             var startDay = flexOptions.StartDate ?? endDay.AddDays(-7 * flexOptions.Weeks);
-            var allTimes = new ViewModel(repository, midweek: endDay, expectedHours: xhs);
+            var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
             var t = new Table();
             t.AddColumns(
@@ -313,7 +313,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             }
             _fraction = weeklyOptions.Decimal;
 
-            var allTimes = new ViewModel(repository, midweek: targetDay, expectedHours: xhs);
+            var allTimes = new ViewModel(repository, xhs);
 
             // Add (optional) lunch duration.
 
@@ -384,10 +384,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 tab.Rows.Add(breakRow);
                 tab.AddEmptyRow();
             }
-            foreach (var project in allTimes.GetProjects())
+            foreach (var project in allTimes.GetProjects(sunday, saturday))
             {
                 var row = new List<IRenderable>();
-                if (allTimes.GetTotal(project).Ticks > 0)
+                if (allTimes.GetTotal(project, sunday, saturday).Ticks > 0)
                 {
                     row.Add(new Markup(project.EscapeMarkup()));
                     foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
@@ -395,7 +395,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                         var entry = allTimes.GetTime(sunday.GoForthTo(day), project);
                         row.Add(new Markup(entry.FormatLongTime(_fraction)));
                     }
-                    var projTotal = allTimes.GetTotal(project);
+                    var projTotal = allTimes.GetTotal(project, sunday, saturday);
                     row.Add(new Markup(projTotal.FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
@@ -410,7 +410,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 var total = allTimes.GetTotal(sunday.GoForthTo(day));
                 totalRow.Add(new Markup(total.FormatLongTime(_fraction)));
             }
-            var weekTotal = allTimes.GetTotal();
+            var weekTotal = allTimes.GetTotal(sunday, saturday);
             totalRow.Add(new Markup(weekTotal.FormatLongTime(_fraction)));
             tab.Rows.Add(totalRow);
 
@@ -474,7 +474,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var allTimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
+            var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
             // Centre on a calendar month, specified as an option.
             var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
@@ -548,7 +548,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var vm = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
+            var vm = new ViewModel(repository, xhs);
             var qv = new QuarterlyView
             {
                 Year = qo.Year,
@@ -575,7 +575,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
         {
-            var allTimes = new ViewModel(repository, midweek: DateTime.Today, expectedHours: xhs);
+            var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
             var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
             var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
