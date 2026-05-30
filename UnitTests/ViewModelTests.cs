@@ -150,11 +150,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Flex_Time()
         {
-            var nowDateTime = DateTime.Today.AddHours(8);
-            while (nowDateTime.DayOfWeek != DayOfWeek.Monday)
-            {
-                nowDateTime = nowDateTime.AddDays(-1);
-            }
+            var nowDateTime = DateTime.Today.AddHours(8).GoBackTo(DayOfWeek.Monday);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
@@ -192,11 +188,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         [Fact]
         public void Check_Flex_Finish_Time()
         {
-            var nowDateTime = DateTime.Today.AddHours(8);
-            while (nowDateTime.DayOfWeek != DayOfWeek.Monday)
-            {
-                nowDateTime = nowDateTime.AddDays(-1);
-            }
+            var nowDateTime = DateTime.Today.AddHours(8).GoBackTo(DayOfWeek.Monday);
             var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);

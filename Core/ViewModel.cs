@@ -304,6 +304,10 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public TimeLogEntry[] GetWeekTime(DateTime startDate, DateTime endDate)
         {
+            if (startDate.Date == endDate.Date)
+            {
+                return Repository.Items.Where(t => t.StartTime.Date == startDate.Date).ToArray();
+            }
             return Repository.Items.Where(t => t.StartTime >= startDate.Date && t.EndTime <= endDate.Date).ToArray();
         }
 
