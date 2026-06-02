@@ -11,7 +11,7 @@ public class ClockifyTxtImporter : IDataImporter
 {
     public string FileName { get; set; }
 
-        private readonly IFileSystem fileSystem;
+    private readonly IFileSystem fileSystem;
 
     public ClockifyTxtImporter(string fileName)
     {
@@ -62,7 +62,12 @@ public class ClockifyTxtImporter : IDataImporter
                 Note = string.IsNullOrWhiteSpace(tags) ? description : taskOrTags,
                 StartTime = startTime,
                 EndTime = endTime,
-                Billable = false // The Txt export doesn't include billable status, so we'll default to false.
+                Billable = false, // The Txt export doesn't include billable status, so we'll default to false.
+                ID = Guid.NewGuid(),
+                RevisionGuid = Guid.NewGuid(),
+                PrevRevision = null,
+                LastModified = DateTime.Now,
+                IsDeleted = false
             });
         }
         return logEntries;
