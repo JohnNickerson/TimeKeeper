@@ -18,7 +18,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private readonly ViewModel _api;
         private readonly MainViewModel _parentVm;
         private bool _isDayFinished;
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         public event EventHandler EndOfDay;
 
         public RemainingTimeViewModel(ViewModel api, MainViewModel parentVm)
@@ -32,7 +32,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             ticker.Start();
         }
 
-        private void UpdateStartTime(object sender, PropertyChangedEventArgs e)
+        private void UpdateStartTime(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainViewModel.StartTime))
             {
@@ -40,7 +40,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
-        public void Refresh(object sender, ElapsedEventArgs args)
+        public void Refresh(object? sender, ElapsedEventArgs args)
         {
             OnPropertyChanged(nameof(WeeklyTimeRemaining));
             OnPropertyChanged(nameof(DailyTimeRemaining));
@@ -77,7 +77,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
-        public void FullRefresh(object sender, ElapsedEventArgs args)
+        public void FullRefresh(object? sender, ElapsedEventArgs args)
         {
             _api.Refresh();
             Refresh(sender, args);
