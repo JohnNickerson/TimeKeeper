@@ -170,3 +170,7 @@
 	- Fix missing library error.
 - 2026-05-20: Build 1.3.5.0
 	- Add Clockify TXT import format.
+- 2026-06-02: Build 1.3.5.1
+	- Fix handling of dashed task and tags in import.
+- 2026-06-02: Build 1.3.5.2
+	- Fix metadata values in Clockify TXT importer.
