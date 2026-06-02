@@ -38,7 +38,7 @@ public class ClockifyTxtImporter : IDataImporter
         for (int i = 0; i < lines.Count(); i += 5)
         {
             var dateLine = lines.ElementAt(i);
-            var descriptionLine = lines.ElementAt(i + 1).Split('-').Select(s => s.Trim());
+            var descriptionLine = lines.ElementAt(i + 1).Split(" - ").Select(s => s.Trim());
             var durationLine = lines.ElementAt(i + 2);
             var timeLine = lines.ElementAt(i + 3).Split('-').Select(s => s.Trim());
             var userLine = lines.ElementAt(i + 4);
