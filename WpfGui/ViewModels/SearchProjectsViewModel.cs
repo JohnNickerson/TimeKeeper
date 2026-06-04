@@ -18,8 +18,8 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
     {
         public event PropertyChangedEventHandler? PropertyChanged;
         private readonly ViewModel _api;
-        private RelayCommand _okCommand;
-        private RelayCommand _cancelCommand;
+        private RelayCommand? _okCommand;
+        private RelayCommand? _cancelCommand;
         private string _searchTerms;
         private IEnumerable<string> _searchResults;
         private string _selectedProject;
@@ -27,6 +27,9 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         public SearchProjectsViewModel(ViewModel api)
         {
             _api = api;
+            _searchTerms = "";
+            _searchResults = new List<string>();
+            _selectedProject = "";
         }
 
         #region Methods
@@ -48,13 +51,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private void OkExecuted()
         {
             Result = true;
-            View.Close();
+            View?.Close();
         }
 
         private void CancelExecuted()
         {
             Result = false;
-            View.Close();
+            View?.Close();
         }
         #endregion
 

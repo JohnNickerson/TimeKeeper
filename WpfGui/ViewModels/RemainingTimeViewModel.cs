@@ -32,7 +32,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             ticker.Start();
         }
 
-        private void UpdateStartTime(object sender, PropertyChangedEventArgs e)
+        private void UpdateStartTime(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainViewModel.StartTime))
             {
