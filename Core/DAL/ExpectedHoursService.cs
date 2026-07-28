@@ -151,9 +151,12 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 Refresh();
             }
+
+            var defaultHours = GetWorkPattern(date)?.DefaultHours[date.DayOfWeek] ?? 8M;
+
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
-                if (!wfh && currentHoliday.WorkHours == GetExpectedHours(currentHoliday.Date))
+                if (!wfh && currentHoliday.WorkHours == defaultHours)
                 {
                     // Not a WFH day and setting the default hours - just remove the record.
                     _holidays.Remove(currentHoliday.Date);
@@ -167,7 +170,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             }
             else
             {
-                var workHours = GetExpectedHours(date);
+                var workHours = defaultHours;
                 if (workHours > 0)
                 {
                     var wfhDay = new Holiday
