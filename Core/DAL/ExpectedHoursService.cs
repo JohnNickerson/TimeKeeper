@@ -96,23 +96,26 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             {
                 Refresh();
             }
-            Holiday wfhDay = new Holiday
-            {
-                Title = name,
-                Date = date,
-                ID = Guid.NewGuid(),
-                WorkHours = workHours,
-                WorkedFromHome = wfh
-            };
-            if (_holidays.TryGetValue(date.Date, out _))
+            if (_holidays.TryGetValue(date.Date, out var currentValue))
             {
                 // Overwrite
-                _holidays[date.Date] = wfhDay;
-                _holidayMapper.Update(wfhDay);
+                currentValue.Title = name;
+                currentValue.WorkHours = workHours;
+                currentValue.WorkedFromHome = wfh;
+                _holidays[date.Date] = currentValue;
+                _holidayMapper.Update(currentValue);
             }
             else
             {
                 // Add new holiday
+                Holiday wfhDay = new Holiday
+                {
+                    Title = name,
+                    Date = date,
+                    ID = Guid.NewGuid(),
+                    WorkHours = workHours,
+                    WorkedFromHome = wfh
+                };
                 _holidays[date.Date] = wfhDay;
                 _holidayMapper.Create(wfhDay);
             }
@@ -150,20 +153,23 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 Refresh();
             }
 
-            var defaultHours = GetWorkPattern(date)?.DefaultHours[date.DayOfWeek] ?? 8M;
+            DefaultWorkPattern defaultWorkPattern = GetWorkPattern(date);
+            var defaultHours = defaultWorkPattern?.DefaultHours[date.DayOfWeek] ?? 8M;
+            var defaultWfh = defaultWorkPattern?.DefaultWfh[date.DayOfWeek] ?? false;
 
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
-                if (!wfh && currentHoliday.WorkHours == defaultHours)
+                // We already have a holiday record for this date. We need to update it.
+                // TODO: If we are resetting WFH to default, and it has standard hours, remove the existing record.
+                if (wfh == defaultWfh && currentHoliday.WorkHours == defaultHours)
                 {
-                    // Not a WFH day and setting the default hours - just remove the record.
                     _holidays.Remove(currentHoliday.Date);
                 }
                 else
                 {
-                    _holidays[date.Date] = new Holiday
-                    { Title = currentHoliday.Title, Date = date, ID = Guid.NewGuid(), WorkHours = currentHoliday.WorkHours, WorkedFromHome = wfh };
-                    _holidayMapper.Create(_holidays[date.Date]);
+                    // We are adjusting an existing holiday.
+                    currentHoliday.WorkedFromHome = wfh;
+                    _holidayMapper.Update(currentHoliday);
                 }
             }
             else
