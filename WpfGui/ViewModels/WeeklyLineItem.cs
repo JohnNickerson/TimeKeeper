@@ -22,13 +22,13 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private decimal _thursdayHours;
         private decimal _fridayHours;
         private decimal _saturdayHours;
-        private string _sundayNote;
-        private string _mondayNote;
-        private string _tuesdayNote;
-        private string _wednesdayNote;
-        private string _thursdayNote;
-        private string _fridayNote;
-        private string _saturdayNote;
+        private string? _sundayNote;
+        private string? _mondayNote;
+        private string? _tuesdayNote;
+        private string? _wednesdayNote;
+        private string? _thursdayNote;
+        private string? _fridayNote;
+        private string? _saturdayNote;
         private string _timeFormat = "0.00;-0.00;---";
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -179,7 +179,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
-        public string SundayNote
+        public string? SundayNote
         {
             get { return _sundayNote; }
             set
@@ -191,7 +191,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string MondayNote
+        public string? MondayNote
         {
             get { return _mondayNote; }
             set
@@ -203,7 +203,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string TuesdayNote
+        public string? TuesdayNote
         {
             get { return _tuesdayNote; }
             set
@@ -215,7 +215,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string WednesdayNote
+        public string? WednesdayNote
         {
             get { return _wednesdayNote; }
             set
@@ -227,7 +227,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string ThursdayNote
+        public string? ThursdayNote
         {
             get { return _thursdayNote; }
             set
@@ -239,7 +239,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string FridayNote
+        public string? FridayNote
         {
             get { return _fridayNote; }
             set
@@ -251,7 +251,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
                 }
             }
         }
-        public string SaturdayNote
+        public string? SaturdayNote
         {
             get { return _saturdayNote; }
             set

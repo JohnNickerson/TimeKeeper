@@ -471,7 +471,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public List<string> ClientHistory { get; set; }
 
-        public List<string> ProjectHistory { get; set; }
+        public List<string> ProjectHistory { get; set; } = new();
 
         public string StatusMessage
         {
