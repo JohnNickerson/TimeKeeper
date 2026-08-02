@@ -14,7 +14,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
         {
             return new[]
             {
-                $"{Date.Date:yyyy-MM-dd},{Title},{ID},{WorkHours},{WorkedFromHome},{RevisionGuid},{PrevRevision}"
+                $"{Date.Date:yyyy-MM-dd},{Title},{ID},{WorkHours},{WorkedFromHome},{RevisionGuid},{PrevRevision},{MergeRevision}"
             };
         }
     }

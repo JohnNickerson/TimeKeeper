@@ -12,7 +12,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     {
         private readonly string _filename;
         private readonly IFileSystem _fileSystem;
-        private static readonly string csvHeader = "Date,Name,ID,Hours,WFH,RevisionID,PrevRevisionID";
+        private static readonly string csvHeader = "Date,Name,ID,Hours,WFH,RevisionID,PrevRevisionID,MergeRevisionID";
 
         public HolidaysCsvMapper(string path, string fileName = "holidays.csv", IFileSystem fileSystem = null)
         {
@@ -99,7 +99,8 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                         WorkHours = bits.Length >= 4 ? decimal.Parse(bits[3]) : 0,
                         WorkedFromHome = bits.Length >= 5 && bool.Parse(bits[4]),
                         RevisionGuid = Guid.Parse(bits[5]),
-                        PrevRevision = string.IsNullOrEmpty(bits[6]) ? null : Guid.Parse(bits[6])
+                        PrevRevision = string.IsNullOrEmpty(bits[6]) ? null : Guid.Parse(bits[6]),
+                        MergeRevision = string.IsNullOrEmpty(bits[7]) ? null : Guid.Parse(bits[7])
                     };
                 }
             }
