@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
+using System.IO.Abstractions;
 using System.Linq;
 using System.Text;
 using AssimilationSoftware.Maroon.Interfaces;
@@ -11,13 +11,17 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
     public class HolidaysCsvMapper : IDataSource<Holiday>
     {
         private readonly string _filename;
-        public HolidaysCsvMapper(string path, string fileName = "holidays.csv")
+        private readonly IFileSystem _fileSystem;
+        private static readonly string csvHeader = "Date,Name,ID,Hours,WFH,RevisionID,PrevRevisionID";
+
+        public HolidaysCsvMapper(string path, string fileName = "holidays.csv", IFileSystem fileSystem = null)
         {
-            _filename = Path.Combine(NormalizePath(path), fileName);
+            _fileSystem = fileSystem ?? new FileSystem();
+            _filename = _fileSystem.Path.Combine(NormalizePath(path), fileName);
             EnsureFile();
         }
 
-        private static string NormalizePath(string path)
+        private string NormalizePath(string path)
         {
             if (path == null)
             {
@@ -30,15 +34,15 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                 throw new ArgumentException("Path cannot be empty.", nameof(path));
             }
 
-            if (File.Exists(path) && !Directory.Exists(path))
+            if (_fileSystem.File.Exists(path) && !_fileSystem.Directory.Exists(path))
             {
-                return Path.GetDirectoryName(path) ?? path;
+                return _fileSystem.Path.GetDirectoryName(path) ?? path;
             }
 
-            var ext = Path.GetExtension(path);
+            var ext = _fileSystem.Path.GetExtension(path);
             if (!string.IsNullOrWhiteSpace(ext) && string.Equals(ext, ".csv", StringComparison.OrdinalIgnoreCase))
             {
-                return Path.GetDirectoryName(path) ?? path;
+                return _fileSystem.Path.GetDirectoryName(path) ?? path;
             }
 
             return path;
@@ -47,38 +51,38 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public Holiday Insert(Holiday item)
         {
             EnsureFile();
-            File.AppendAllLines(_filename, item.ToCsv());
+            _fileSystem.File.AppendAllLines(_filename, item.ToCsv());
             return item;
         }
 
         private void EnsureFile()
         {
-            var dir = Path.GetDirectoryName(_filename);
+            var dir = _fileSystem.Path.GetDirectoryName(_filename);
             if (string.IsNullOrWhiteSpace(dir))
             {
                 throw new InvalidOperationException($"Invalid file path: {_filename}");
             }
 
-            if (File.Exists(dir) && !Directory.Exists(dir))
+            if (_fileSystem.File.Exists(dir) && !_fileSystem.Directory.Exists(dir))
             {
-                dir = Path.GetDirectoryName(dir) ?? throw new InvalidOperationException($"Invalid directory path for file: {_filename}");
+                dir = _fileSystem.Path.GetDirectoryName(dir) ?? throw new InvalidOperationException($"Invalid directory path for file: {_filename}");
             }
 
-            if (!Directory.Exists(dir))
+            if (!_fileSystem.Directory.Exists(dir))
             {
-                Directory.CreateDirectory(dir);
+                _fileSystem.Directory.CreateDirectory(dir);
             }
-            if (!File.Exists(_filename))
+            if (!_fileSystem.File.Exists(_filename))
             {
-                File.AppendAllLines(_filename, new[] { "Date,Name,ID,Hours,WFH" });
+                _fileSystem.File.AppendAllLines(_filename, [csvHeader]);
             }
         }
 
         public IEnumerable<Holiday> FindAll()
         {
-            if (!File.Exists(_filename)) yield break;
+            if (!_fileSystem.File.Exists(_filename)) yield break;
             var skip1 = true;
-            foreach (var lin in File.ReadAllLines(_filename))
+            foreach (var lin in _fileSystem.File.ReadAllLines(_filename))
             {
                 if (skip1)
                 {
@@ -93,7 +97,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                         Title = bits[1],
                         ID = new Guid(bits[2]),
                         WorkHours = bits.Length >= 4 ? decimal.Parse(bits[3]) : 0,
-                        WorkedFromHome = bits.Length >= 5 && bool.Parse(bits[4])
+                        WorkedFromHome = bits.Length >= 5 && bool.Parse(bits[4]),
+                        RevisionGuid = Guid.Parse(bits[5]),
+                        PrevRevision = string.IsNullOrEmpty(bits[6]) ? null : Guid.Parse(bits[6])
                     };
                 }
             }
@@ -115,12 +121,12 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         public void SaveAll(IEnumerable<Holiday> allHols)
         {
             var contents = new StringBuilder();
-            contents.AppendLine("Date,Name,ID,Hours,WFH");
+            contents.AppendLine(csvHeader);
             foreach (var h in allHols)
             {
                 contents.AppendLine(string.Join(",", h.ToCsv()));
             }
-            File.WriteAllText(_filename, contents.ToString());
+            _fileSystem.File.WriteAllText(_filename, contents.ToString());
         }
 
         public void Purge(params Guid[] ids)
@@ -142,9 +148,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
 
         public DateTime GetLastWriteTime()
         {
-            if (File.Exists(_filename))
+            if (_fileSystem.File.Exists(_filename))
             {
-                return File.GetLastWriteTimeUtc(_filename);
+                return _fileSystem.File.GetLastWriteTimeUtc(_filename);
             }
             return DateTime.MinValue;
         }

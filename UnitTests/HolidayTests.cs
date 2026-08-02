@@ -1,4 +1,5 @@
 using System;
+using System.IO.Abstractions.TestingHelpers;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
@@ -54,6 +55,40 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             // Assert
             Assert.Equal(TimeSpan.Zero, vm.GetRemainingTime(friday));
+        }
+
+        [Fact]
+        public void Holiday_Mapper_Round_Trip()
+        {
+            // Arrange
+            var holidayMapper = new HolidaysCsvMapper(".", "holidays.csv", new MockFileSystem());
+            var holiday = new Holiday()
+            {
+                Date = DateTime.Today,
+                ID = Guid.NewGuid(),
+                IsDeleted = false,
+                MergeRevision = null,
+                PrevRevision = null,
+                RevisionGuid = Guid.NewGuid(),
+                Title = "Persimmon Day",
+                WorkedFromHome = true,
+                WorkHours = 7.25M
+            };
+
+            // Act
+            holidayMapper.Insert(holiday);
+            var holidayRead = holidayMapper.FindAll().First();
+
+            // Assert all values are equal
+            Assert.Equal(holiday.Date, holidayRead.Date);
+            Assert.Equal(holiday.ID, holidayRead.ID);
+            Assert.Equal(holiday.IsDeleted, holidayRead.IsDeleted);
+            Assert.Equal(holiday.MergeRevision, holidayRead.MergeRevision);
+            Assert.Equal(holiday.PrevRevision, holidayRead.PrevRevision);
+            Assert.Equal(holiday.RevisionGuid, holidayRead.RevisionGuid);
+            Assert.Equal(holiday.Title, holidayRead.Title);
+            Assert.Equal(holiday.WorkedFromHome, holidayRead.WorkedFromHome);
+            Assert.Equal(holiday.WorkHours, holidayRead.WorkHours);
         }
     }
 }

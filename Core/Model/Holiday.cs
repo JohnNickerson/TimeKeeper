@@ -9,5 +9,13 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
         public DateTime Date { get; set; }
         public decimal WorkHours { get; set; }
         public bool WorkedFromHome { get; set; }
+
+        public string[] ToCsv()
+        {
+            return new[]
+            {
+                $"{Date.Date:yyyy-MM-dd},{Title},{ID},{WorkHours},{WorkedFromHome},{RevisionGuid},{PrevRevision}"
+            };
+        }
     }
 }
