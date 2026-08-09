@@ -15,6 +15,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('f', "folder", Required = true, HelpText = "The location of the data folder.")]
         public string DataFilePath { get; set; }
 
+        [Option('i', "default-import", Required = false, HelpText = "The default import type to use when importing data.", Default = "clockify")]
+        public string DefaultImportType { get; set; } = "clockify";
+
         public bool IsValid => !string.IsNullOrEmpty(DataFilePath);
     }
 
