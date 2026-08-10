@@ -160,7 +160,7 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
             if (_holidays.TryGetValue(date.Date, out var currentHoliday))
             {
                 // We already have a holiday record for this date. We need to update it.
-                // TODO: If we are resetting WFH to default, and it has standard hours, remove the existing record.
+                // If we are resetting WFH to default, and it has standard hours, remove the existing record.
                 if (wfh == defaultWfh && currentHoliday.WorkHours == defaultHours)
                 {
                     _holidays.Remove(currentHoliday.Date);
@@ -187,6 +187,10 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                     };
                     _holidays[date.Date] = wfhDay;
                     _holidayMapper.Create(wfhDay);
+                }
+                else
+                {
+                    Console.WriteLine($"No work hours for {date:yyyy-MM-dd}. Not creating a holiday record.");
                 }
             }
         }
