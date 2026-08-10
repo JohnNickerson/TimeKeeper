@@ -689,11 +689,18 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static int Initialise(ConfigureSubOptions configOptions)
         {
-            Settings.Default.FilePath = configOptions.DataFilePath;
-
+            if (configOptions.IsConfigSupplied)
+            {
+                Settings.Default.FilePath = configOptions.DataFilePath;
+            }
             WriteLine();
             Settings.Default.Configured = true;
             Settings.Default.Save();
+
+            if (configOptions.Verbose)
+            {
+                Console.WriteLine($"Data file path set to: {Settings.Default.FilePath}");
+            }
             return 0;
         }
 
