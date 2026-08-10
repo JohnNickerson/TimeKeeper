@@ -69,9 +69,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             }
             // Create a list of time log mappers for external time logs, which will be used by the repository to load all time log entries.
             var extTimeLogMappers = new List<Maroon.Interfaces.IDataSource<TimeLogEntry>>();
-            foreach (var extTimeLogFile in Directory.GetFiles(timeLogDirectory, "time_*.csv"))
+            foreach (var extTimeLogFile in Directory.GetFiles(timeLogDirectory, "time-*.csv"))
             {
-                extTimeLogMappers.Add(new Maroon.DataSources.Text.TimeLogCsvSource(extTimeLogFile));
+                if (!extTimeLogFile.Contains($"time-{Environment.MachineName}.csv"))
+                {
+                    extTimeLogMappers.Add(new Maroon.DataSources.Text.TimeLogCsvSource(extTimeLogFile));
+                }
             }
 
             var holidaysDirectory = Environment.ExpandEnvironmentVariables(Settings.Default.FilePath);
@@ -91,21 +94,26 @@ namespace AssimilationSoftware.TimeKeeper.Wpf
             }
             // Create a list of mappers for external holidays, which will be used by the holidays repository to load all holidays.
             var extHolidaysMappers = new List<Maroon.Interfaces.IDataSource<Holiday>>();
-            foreach (var extHolidayFile in Directory.GetFiles(holidaysDirectory, "holidays_*.csv"))
+            foreach (var extHolidayFile in Directory.GetFiles(holidaysDirectory, "holidays-*.csv"))
             {
-                extHolidaysMappers.Add(new HolidaysCsvMapper(extHolidayFile));
+                if (!extHolidayFile.Contains($"holidays-{Environment.MachineName}.csv"))
+                {
+                    extHolidaysMappers.Add(new HolidaysCsvMapper(extHolidayFile));
+                }
             }
             var extWorkPatternsMappers = new List<Maroon.Interfaces.IDataSource<DefaultWorkPattern>>();
-            foreach (var extWorkPatternsFile in Directory.GetFiles(Settings.Default.FilePath, "workpatterns_*.csv"))
+            foreach (var extWorkPatternsFile in Directory.GetFiles(Settings.Default.FilePath, "workpatterns-*.csv"))
             {
-                // TODO: Exclude the current machine's file.
-                extWorkPatternsMappers.Add(new WorkPatternCsvMapper(extWorkPatternsFile));
+                if (!extWorkPatternsFile.Contains($"workpatterns-{Environment.MachineName}.csv"))
+                {
+                    extWorkPatternsMappers.Add(new WorkPatternCsvMapper(extWorkPatternsFile));
+                }
             }
 
-            var timeMapper = new Maroon.DataSources.Text.TimeLogCsvSource(Path.Combine(Settings.Default.FilePath, $"time_{Environment.MachineName}.csv"));
-            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.FilePath, $"holidays_{Environment.MachineName}.csv");
+            var timeMapper = new Maroon.DataSources.Text.TimeLogCsvSource(Path.Combine(Settings.Default.FilePath, $"time-{Environment.MachineName}.csv"));
+            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.FilePath, $"holidays-{Environment.MachineName}.csv");
             var holidaysRepository = new OriginShardRepository<Holiday>(holidaysMapper, extHolidaysMappers.ToArray());
-            var workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath, $"workpatterns_{Environment.MachineName}.csv");
+            var workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath, $"workpatterns-{Environment.MachineName}.csv");
             var workPatternRepository = new OriginShardRepository<DefaultWorkPattern>(workPatternMapper, extWorkPatternsMappers.ToArray());
             var expectedHoursService = new ExpectedHoursService(holidaysRepository, workPatternRepository);
             var repository = new OriginShardRepository<TimeLogEntry>(timeMapper, extTimeLogMappers.ToArray());

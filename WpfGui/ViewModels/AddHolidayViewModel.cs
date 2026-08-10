@@ -48,19 +48,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 for (var d = StartDate.Date; d <= (EndDate ?? StartDate.Date); d = d.AddDays(1))
                 {
-                    // Avoid adding two holidays for the same day.
-                    if (_api.GetExpectedHours(d, d).TotalHours > 0)
-                    {
-                        _api.AddHoliday(Name, d, WorkHours, WorkedFromHome);
-                    }
+                    _api.AddHoliday(Name, d, WorkHours, WorkedFromHome);
                 }
             }
             else
             {
-                if (_api.GetExpectedHours(StartDate.Date, StartDate.Date).TotalHours > 0)
-                {
-                    _api.AddHoliday(Name, StartDate.Date, WorkHours, WorkedFromHome);
-                }
+                _api.AddHoliday(Name, StartDate.Date, WorkHours, WorkedFromHome);
             }
             _window.Close();
         }
