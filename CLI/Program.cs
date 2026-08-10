@@ -699,9 +699,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 Settings.Default.DefaultImportType = configOptions.DefaultImportType;
             }
             WriteLine();
-            Settings.Default.Configured = true;
-            Settings.Default.Save();
-
+            if (configOptions.IsConfigSupplied)
+            {
+                Settings.Default.Configured = true;
+                Settings.Default.Save();
+            }
+            
             if (configOptions.Verbose)
             {
                 Console.WriteLine($"Data file path set to: {Settings.Default.FilePath}");

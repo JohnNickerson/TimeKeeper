@@ -107,13 +107,14 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
         public void Save()
         {
             // TODO: Write to appsettings.{Environment.Name}.json with generic serialisation.
-            string jsonPath = Path.Combine(Directory.GetCurrentDirectory(), $"appsettings.{Environment.MachineName}.json");
+            var appDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? Directory.GetCurrentDirectory();
+            string jsonPath = Path.Combine(appDirectory, $"appsettings.{Environment.MachineName}.json");
             System.Text.StringBuilder json = new();
             json.AppendLine("{");
             json.AppendLine("  \"Default\": {");
             json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
             json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
-            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\"");
+            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\",");
             json.AppendLine($"    \"{nameof(DefaultImportType)}\": \"{DefaultImportType}\"");
             json.AppendLine("  }");
             json.AppendLine("}");
