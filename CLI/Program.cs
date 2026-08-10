@@ -682,6 +682,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 "clockify-txt" => new ClockifyTxtImporter(argSubs.FileName),
                 _ => throw new ArgumentException($"Unknown source type: {argSubs.SourceType}")
             };
+            Console.WriteLine($"Importing from {argSubs.FileName} as {argSubs.SourceType} format...");
             try
             {
                 var i = 0;
@@ -716,11 +717,26 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static int Initialise(ConfigureSubOptions configOptions)
         {
-            Settings.Default.FilePath = configOptions.DataFilePath;
-
+            if (!string.IsNullOrEmpty(configOptions.DataFilePath))
+            {
+                Settings.Default.FilePath = configOptions.DataFilePath;
+            }
+            if (!string.IsNullOrEmpty(configOptions.DefaultImportType))
+            {
+                Settings.Default.DefaultImportType = configOptions.DefaultImportType;
+            }
             WriteLine();
-            Settings.Default.Configured = true;
-            Settings.Default.Save();
+            if (configOptions.IsConfigSupplied)
+            {
+                Settings.Default.Configured = true;
+                Settings.Default.Save();
+            }
+            
+            if (configOptions.Verbose)
+            {
+                Console.WriteLine($"Data file path set to: {Settings.Default.FilePath}");
+                Console.WriteLine($"Default import type set to: {Settings.Default.DefaultImportType}");
+            }
             return 0;
         }
 

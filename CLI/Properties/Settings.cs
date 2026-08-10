@@ -73,6 +73,18 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             }
         }
 
+        private string _defaultImportType = "clockify";
+        public string DefaultImportType
+        {
+            get
+            {
+                return _defaultImportType;
+            }
+            set
+            {
+                _defaultImportType = value;
+            }
+        }
 
         static Settings()
         {
@@ -84,8 +96,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
                 string appDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? Directory.GetCurrentDirectory();
                 var builder = new ConfigurationBuilder()
                     .SetBasePath(appDirectory)
-                    .AddJsonFile(settingsFile, optional: false, reloadOnChange: true)
-                    .AddJsonFile(machineFile, optional: true, reloadOnChange: true);
+                    .AddJsonFile(settingsFile, optional: false, reloadOnChange: false);
+
+                if (File.Exists(Path.Combine(appDirectory, machineFile)))
+                {
+                    builder.AddJsonFile(machineFile, optional: true, reloadOnChange: false);
+                }
                 Debug.WriteLine("Builder initialised.");
 
                 IConfigurationRoot configuration = builder.Build();
@@ -107,13 +123,15 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
         public void Save()
         {
             // TODO: Write to appsettings.{Environment.Name}.json with generic serialisation.
-            string jsonPath = Path.Combine(Directory.GetCurrentDirectory(), $"appsettings.{Environment.MachineName}.json");
+            var appDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? Directory.GetCurrentDirectory();
+            string jsonPath = Path.Combine(appDirectory, $"appsettings.{Environment.MachineName}.json");
             System.Text.StringBuilder json = new();
             json.AppendLine("{");
             json.AppendLine("  \"Default\": {");
             json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
             json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
-            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\"");
+            json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\",");
+            json.AppendLine($"    \"{nameof(DefaultImportType)}\": \"{DefaultImportType}\"");
             json.AppendLine("  }");
             json.AppendLine("}");
             File.WriteAllText(jsonPath, json.ToString());

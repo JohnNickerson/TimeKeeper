@@ -174,3 +174,5 @@
 	- Fix handling of dashed task and tags in import.
 - 2026-06-02: Build 1.3.5.2
 	- Fix metadata values in Clockify TXT importer.
+- 2026-07-29: Build 1.3.6.0
+	- Fix set-wfh test errors.
