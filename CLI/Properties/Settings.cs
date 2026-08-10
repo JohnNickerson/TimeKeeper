@@ -80,8 +80,12 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
                 string appDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? Directory.GetCurrentDirectory();
                 var builder = new ConfigurationBuilder()
                     .SetBasePath(appDirectory)
-                    .AddJsonFile(settingsFile, optional: false, reloadOnChange: true)
-                    .AddJsonFile(machineFile, optional: true, reloadOnChange: true);
+                    .AddJsonFile(settingsFile, optional: false, reloadOnChange: false);
+
+                if (File.Exists(Path.Combine(appDirectory, machineFile)))
+                {
+                    builder.AddJsonFile(machineFile, optional: true, reloadOnChange: false);
+                }
                 Debug.WriteLine("Builder initialised.");
 
                 IConfigurationRoot configuration = builder.Build();
