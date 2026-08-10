@@ -11,10 +11,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
     [Verb("import", HelpText = "Imports data from external files.")]
     public class ImportOptions : GeneralOptions
     {
-        [Option('f', "file", HelpText = "The name of the file to import (CSV format).", Required = true)]
+        [Option('f', "file", HelpText = "The name of the file to import", Required = true)]
         public string FileName { get; set; }
 
-        [Option('t', "type", HelpText = "The format of the source file. Supported formats: 'clockify', 'tk07', 'clockify-txt']")]
+        [Option('t', "type", HelpText = "The format of the source file. Supported formats: 'clockify', 'tk07', 'clockify-txt'. If not specified, the configured default import type will be used.", Required = false)]
         public string SourceType { get; set; } = Settings.Default.DefaultImportType;
     }
 }
