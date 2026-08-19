@@ -176,3 +176,5 @@
 	- Fix metadata values in Clockify TXT importer.
 - 2026-07-29: Build 1.3.6.0
 	- Fix set-wfh test errors.
+- 2026-08-19: Build 1.3.7.0
+	- Default file import configuration value.
