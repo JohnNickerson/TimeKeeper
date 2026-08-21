@@ -33,13 +33,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         static void Main(string[] args)
         {
-            if (Settings.Default.UpgradeRequired)
-            {
-                Settings.Default.Upgrade();
-                Settings.Default.UpgradeRequired = false;
-                Settings.Default.Save();
-            }
-
             if (!Settings.Default.Configured)
             {
                 Parser.Default.ParseArguments<ConfigureSubOptions>(args)

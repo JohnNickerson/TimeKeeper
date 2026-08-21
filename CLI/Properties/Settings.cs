@@ -31,19 +31,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             }
         }
 
-        private bool _upgradeRequired = true;
-        public bool UpgradeRequired
-        {
-            get
-            {
-                return _upgradeRequired;
-            }
-            set
-            {
-                _upgradeRequired = value;
-            }
-        }
-
         private string _filePath = Environment.ExpandEnvironmentVariables("%OneDrive%\\Work");
         public string FilePath
         {
@@ -113,7 +100,6 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             json.AppendLine("{");
             json.AppendLine("  \"Default\": {");
             json.AppendLine($"    \"{nameof(Configured)}\": {Configured.ToString().ToLower()},");
-            json.AppendLine($"    \"{nameof(UpgradeRequired)}\": {UpgradeRequired.ToString().ToLower()},");
             json.AppendLine($"    \"{nameof(FilePath)}\": \"{FilePath.Replace("\\", "\\\\")}\",");
             json.AppendLine($"    \"{nameof(DefaultImportType)}\": \"{DefaultImportType}\"");
             json.AppendLine("  }");
