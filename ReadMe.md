@@ -178,3 +178,5 @@
 	- Fix set-wfh test errors.
 - 2026-08-19: Build 1.3.7.0
 	- Default file import configuration value.
+- 2026-11-03: Build 1.4.0.0
+	- Test build on Maroon 0.5.
