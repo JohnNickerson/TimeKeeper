@@ -15,9 +15,15 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         private readonly string _filename;
         private const string csvHeader = "StartDate,EndDate,Name,SunHours,MonHours,TueHours,WedHours,ThuHours,FriHours,SatHours,SunWFH,MonWFH,TueWFH,WedWFH,ThuWFH,FriWFH,SatWFH,ID";
 
-        public WorkPatternCsvMapper(string path, string fileName = "workPatterns.csv")
+        public WorkPatternCsvMapper(string path, string fileName)
         {
             _filename = Environment.ExpandEnvironmentVariables(Path.Combine(NormalizePath(path), fileName));
+            EnsureFile();
+        }
+
+        public WorkPatternCsvMapper(string filePath)
+        {
+            _filename = Environment.ExpandEnvironmentVariables(filePath);
             EnsureFile();
         }
 

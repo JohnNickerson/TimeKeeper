@@ -14,10 +14,17 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
         private readonly IFileSystem _fileSystem;
         private static readonly string csvHeader = "Date,Name,ID,Hours,WFH,RevisionID,PrevRevisionID,MergeRevisionID";
 
-        public HolidaysCsvMapper(string path, string fileName = "holidays.csv", IFileSystem fileSystem = null)
+        public HolidaysCsvMapper(string path, string fileName, IFileSystem fileSystem = null)
         {
             _fileSystem = fileSystem ?? new FileSystem();
             _filename = _fileSystem.Path.Combine(NormalizePath(path), fileName);
+            EnsureFile();
+        }
+
+        public HolidaysCsvMapper(string filePath, IFileSystem fileSystem = null)
+        {
+            _fileSystem = fileSystem ?? new FileSystem();
+            _filename = Environment.ExpandEnvironmentVariables(filePath);
             EnsureFile();
         }
 

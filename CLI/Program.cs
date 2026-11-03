@@ -91,7 +91,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static IEnumerable<HolidaysCsvMapper> GetHolidayMappers()
         {
-            foreach (var f in Directory.GetFiles(Settings.Default.FilePath, "holidays-*.csv"))
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "holidays-*.csv"))
             {
                 yield return new HolidaysCsvMapper(f);
             }
@@ -99,7 +99,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static IEnumerable<WorkPatternCsvMapper> GetWorkPatternMappers()
         {
-            foreach (var f in Directory.GetFiles(Settings.Default.FilePath, "workPatterns-*.csv"))
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "workPatterns-*.csv"))
             {
                 yield return new WorkPatternCsvMapper(f);
             }
@@ -107,7 +107,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         private static IEnumerable<TimeLogCsvSource> GetTimeLogSources()
         {
-            foreach (var f in Directory.GetFiles(Settings.Default.FilePath, "time-*.csv"))
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "time-*.csv"))
             {
                 yield return new TimeLogCsvSource(f);
             }

@@ -61,7 +61,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Holiday_Mapper_Round_Trip()
         {
             // Arrange
-            var holidayMapper = new HolidaysCsvMapper(".", "holidays.csv", new MockFileSystem());
+            var holidayMapper = new HolidaysCsvMapper(".", "holidays-MACHINE.csv", new MockFileSystem());
             var holiday = new Holiday()
             {
                 Date = DateTime.Today,
