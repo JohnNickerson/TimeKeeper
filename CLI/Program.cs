@@ -47,8 +47,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, Xhs))
                 .WithParsed<SetWfhOptions>(opts => SetWfh(opts, Xhs))
                 .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolidayRepository))
-                .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolMapper))
+                .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolidayRepository))
                 .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, Xhs, Repository))
+                // TODO: Why is HolMapper used here? Shouldn't be needed.
                 .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, Xhs, Repository, HolMapper))
                 .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, Xhs, Repository))
                 .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, Xhs, Repository))
@@ -59,7 +60,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<ImportOptions>(opts => Import(opts, Repository))
                 .WithParsed<AddWorkPatternOptions>(opts => AddWorkPattern(opts, Xhs))
                 .WithParsed<DeleteWorkPatternOptions>(opts => DelWorkPattern(opts, WorkPatternRepository))
-                .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternMapper))
+                .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternRepository))
                 .WithParsed<UpdateWorkPatternOptions>(opts => UpdateWorkPattern(opts, Xhs))
                 .WithNotParsed(errs => HandleErrors(errs));
         }
@@ -204,7 +205,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int SearchHolidays(SearchHolidayOptions schHolOpts, IDataSource<Holiday> holMapper)
+        public static int SearchHolidays(SearchHolidayOptions schHolOpts, OriginShardRepository<Holiday> holMapper)
         {
             var results = holMapper.FindAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
             var t = new Table();
@@ -234,7 +235,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, IDataSource<DefaultWorkPattern> workPatternMapper)
+        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, OriginShardRepository<DefaultWorkPattern> workPatternMapper)
         {
             if (opts == null) return 1;
             var results = workPatternMapper.FindAll().Where(p => opts.Specification.IsSatisfiedBy(p));
