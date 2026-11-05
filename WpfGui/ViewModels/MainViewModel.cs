@@ -11,13 +11,13 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using AssimilationSoftware.Maroon.Interfaces;
-using AssimilationSoftware.Maroon.Mappers.Csv;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Annotations;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
+using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
 using AssimilationSoftware.TimeKeeper.Wpf.Views;
@@ -30,7 +30,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #region Fields
 
         private ViewModel _api;
-        private readonly IMergeRepository<TimeLogEntry> _repository;
+        private readonly IRepository<TimeLogEntry> _repository;
 
         private ICommand _saveCommand;
         private ICommand _preferencesCommand;
@@ -62,12 +62,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private int _pendingCount;
         private FileSystemWatcher _fileWatcher;
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         #endregion
 
         #region Constructors
-        public MainViewModel(IMergeRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
+        public MainViewModel(IRepository<TimeLogEntry> mapper, DateTime midweek, IExpectedHoursService expectedHoursService)
         {
             _api = new ViewModel(mapper, expectedHoursService);
             _repository = mapper;
@@ -115,11 +115,11 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
 
             // Apply configuration.
-            var holidaysMapper = new HolidaysCsvMapper(Settings.Default.FilePath);
-            var workPatternsMapper = new WorkPatternCsvMapper(Settings.Default.FilePath);
+            var holidaysMapper = new OriginShardRepository<Holiday>(new HolidaysCsvMapper(Settings.Default.FilePath));
+            var workPatternsMapper = new OriginShardRepository<DefaultWorkPattern>(new WorkPatternCsvMapper(Settings.Default.FilePath));
             var xph = new ExpectedHoursService(holidaysMapper, workPatternsMapper);
 
-            _api = new ViewModel(new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Settings.Default.FilePath), Settings.Default.FilePath), xph);
+            _api = new ViewModel(new OriginShardRepository<TimeLogEntry>(new Maroon.DataSources.Text.TimeLogCsvSource(Settings.Default.FilePath)), xph);
             _api.Refresh();
             UpdateHistories();
         }
@@ -266,7 +266,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             UpdateHistories();
         }
 
-        private void UpdateHistories(object sender = null, FileSystemEventArgs e = null)
+        private void UpdateHistories(object? sender = null, FileSystemEventArgs? e = null)
         {
             ProjectHistory = _api.GetProjectHistory(_api.HistoryLength);
             ClientHistory = _api.GetClientHistory(_api.HistoryLength);
@@ -278,7 +278,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         }
 
         [NotifyPropertyChangedInvocator]
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
@@ -301,7 +301,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public void CheckForCommit()
         {
-            PendingCount = _repository.GetPendingChanges().Count;
+            PendingCount = _repository.FindObsoleteRevisionIds().Count();
             if (PendingCount > CommitLimit)
             {
                 StatusMessage = $"{PendingCount} changes are pending";
@@ -471,7 +471,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         public List<string> ClientHistory { get; set; }
 
-        public List<string> ProjectHistory { get; set; }
+        public List<string> ProjectHistory { get; set; } = new();
 
         public string StatusMessage
         {

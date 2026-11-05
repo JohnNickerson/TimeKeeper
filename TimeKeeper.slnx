@@ -1,18 +1,6 @@
 <Solution>
-  <Configurations>
-    <Platform Name="Any CPU" />
-    <Platform Name="Mixed Platforms" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="CLI/CLI.csproj">
-    <Build Solution="*|x86" Project="false" />
-  </Project>
-  <Project Path="Core/Core.csproj">
-    <Build Solution="*|x86" Project="false" />
-  </Project>
+  <Project Path="CLI/CLI.csproj" />
+  <Project Path="Core/Core.csproj" />
   <Project Path="UnitTests/UnitTests.csproj" />
-  <Project Path="WpfGui/TimeKeeper.csproj">
-    <Platform Project="x86" />
-    <Build Solution="*|Any CPU" Project="false" />
-  </Project>
+  <Project Path="WpfGui/TimeKeeper.csproj" />
 </Solution>

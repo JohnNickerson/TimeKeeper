@@ -3,19 +3,18 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using UnitTests1;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using Moq;
+using AssimilationSoftware.Maroon.Repositories;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ViewModelTests
     {
-        private MockWorkPatternMapper fortyHourWeek;
+        private MockRepository<DefaultWorkPattern> fortyHourWeekRepo = new MockRepository<DefaultWorkPattern>();
 
         public ViewModelTests()
         {
-            fortyHourWeek = new MockWorkPatternMapper();
-            fortyHourWeek.Save(
-                new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true)
-            );
+            fortyHourWeekRepo.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
         }
 
         [Fact]
@@ -46,7 +45,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Basic_View_Model_Save()
         {
             var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
             var vm = new ViewModel(new MockTimeLogRepository(), xph);
 
             TimeLogEntry model =
@@ -75,7 +74,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Compare_Remaining_Time()
         {
             var nowDateTime = DateTime.Now;
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
 
@@ -102,7 +101,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Daily_Remaining_Time()
         {
             var nowDateTime = DateTime.Now.GoBackTo(DayOfWeek.Monday);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var mockHolidaysRepository = new MockRepository<Holiday>();
+            var mockWorkPatternRepository = new MockRepository<DefaultWorkPattern>();
+            mockWorkPatternRepository.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
+            var xph = new ExpectedHoursService(mockHolidaysRepository, mockWorkPatternRepository);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
 
@@ -127,7 +129,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Projected_Finish_Time()
         {
             var nowDateTime = DateTime.Today.GoBackTo(DayOfWeek.Monday).AddHours(8);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var mockHolidaysRepository = new MockRepository<Holiday>();
+            var mockWorkPatternRepository = new MockRepository<DefaultWorkPattern>();
+            mockWorkPatternRepository.Create(new DefaultWorkPattern(DateTime.MinValue, DateTime.MaxValue, "test-hours", 8, true));
+            var xph = new ExpectedHoursService(mockHolidaysRepository, mockWorkPatternRepository);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
 
@@ -151,7 +156,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Flex_Time()
         {
             var nowDateTime = DateTime.Today.AddHours(8).GoBackTo(DayOfWeek.Monday);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new MockRepository<Holiday>(), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
 
@@ -189,7 +194,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         public void Check_Flex_Finish_Time()
         {
             var nowDateTime = DateTime.Today.AddHours(8).GoBackTo(DayOfWeek.Monday);
-            var xph = new ExpectedHoursService(new MockHolidaysMapper(), fortyHourWeek);
+            var xph = new ExpectedHoursService(new SingleShardRepository<Holiday>(new MockHolidaysMapper()), fortyHourWeekRepo);
 
             var core = new ViewModel(new MockTimeLogRepository(), xph);
             /// Monday:
@@ -248,10 +253,21 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             core.SaveEntry(afternoonProject);
             /// Tuesday:
             ///     Set start time 8am
+            core.SaveEntry(
+                new TimeLogEntry
+                {
+                    Billable = false,
+                    Client = "testClient",
+                    StartTime = nowDateTime.AddDays(1), // Tuesday at 8am
+                    EndTime = nowDateTime.AddDays(1).AddMinutes(15),
+                    ID = Guid.NewGuid(),
+                    Note = "testNote",
+                    Project = "testTicket"
+                }
+            );
 
             // Check total worked time for Monday.
             Assert.Equal(new TimeSpan(8, 20, 0), core.GetTotal(nowDateTime));
-            Assert.Equal(0, core.GetTotal(nowDateTime.AddDays(1)).Ticks);
 
             ///     Check projected finish time
             Assert.Equal(

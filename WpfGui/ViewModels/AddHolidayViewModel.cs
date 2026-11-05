@@ -21,7 +21,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         private const string _defaultHolidayName = "Personal Leave";
         private const string _defaultWfhName = "WFH";
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         public AddHolidayViewModel(AddHolidayView window, Core.ViewModel api)
         {
@@ -32,7 +32,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             _name = _defaultHolidayName;
         }
 
-        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
@@ -48,19 +48,12 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             {
                 for (var d = StartDate.Date; d <= (EndDate ?? StartDate.Date); d = d.AddDays(1))
                 {
-                    // Avoid adding two holidays for the same day.
-                    if (_api.GetExpectedHours(d, d).TotalHours > 0)
-                    {
-                        _api.AddHoliday(Name, d, WorkHours, WorkedFromHome);
-                    }
+                    _api.AddHoliday(Name, d, WorkHours, WorkedFromHome);
                 }
             }
             else
             {
-                if (_api.GetExpectedHours(StartDate.Date, StartDate.Date).TotalHours > 0)
-                {
-                    _api.AddHoliday(Name, StartDate.Date, WorkHours, WorkedFromHome);
-                }
+                _api.AddHoliday(Name, StartDate.Date, WorkHours, WorkedFromHome);
             }
             _window.Close();
         }

@@ -180,3 +180,5 @@
 	- Default file import configuration value.
 - 2026-08-26: Build 1.3.8.0
 	- Remove UpgradeRequired setting.
+- 2026-11-03: Build 1.4.0.0
+	- Test build on Maroon 0.5.

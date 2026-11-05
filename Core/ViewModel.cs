@@ -49,7 +49,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
         public void SaveEntry(TimeLogEntry model)
         {
             Repository.Create(model);
-            Repository.SaveChanges();
             Refresh();
         }
 
@@ -238,7 +237,8 @@ namespace AssimilationSoftware.TimeKeeper.Core
 
         public int CommitChanges()
         {
-            return ((MergeDiskRepository<TimeLogEntry>)Repository).CommitChanges();
+            ((OriginShardRepository<TimeLogEntry>)Repository).Compress();
+            return 0;
         }
 
         public string GetClientForProject(string project)

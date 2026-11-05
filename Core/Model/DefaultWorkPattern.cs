@@ -69,23 +69,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.Model
             DefaultWfh = new Dictionary<DayOfWeek, bool>();
         }
 
-        public override ModelObject Clone()
-        {
-            return new DefaultWorkPattern
-            {
-                DefaultHours = new Dictionary<DayOfWeek, decimal>(DefaultHours),
-                DefaultWfh = new Dictionary<DayOfWeek, bool>(DefaultWfh),
-                StartDate = StartDate,
-                EndDate = EndDate,
-                PrevRevision = PrevRevision,
-                ID = ID,
-                LastModified = LastModified,
-                RevisionGuid = RevisionGuid,
-                IsDeleted = IsDeleted,
-                Name = Name
-            };
-        }
-
         public static bool TryParse(string pattern, out DefaultWorkPattern obj)
         {
             obj = new DefaultWorkPattern();

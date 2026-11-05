@@ -40,7 +40,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
-        public void Refresh(object? sender, ElapsedEventArgs args)
+        public void Refresh(object? sender, ElapsedEventArgs? args)
         {
             OnPropertyChanged(nameof(WeeklyTimeRemaining));
             OnPropertyChanged(nameof(DailyTimeRemaining));
@@ -77,7 +77,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             }
         }
 
-        public void FullRefresh(object? sender, ElapsedEventArgs args)
+        public void FullRefresh(object? sender, ElapsedEventArgs? args)
         {
             _api.Refresh();
             Refresh(sender, args);
@@ -118,7 +118,7 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
 
         // DaysLeft = Count days from Today to MaxDate with ExpectedHours > 0.
         private int DaysLeft => Math.Max(RemainingDays.Count(r => _api.GetExpectedHours(r, r).Ticks > 0), 1);
-        
+
         private DateTime[] RemainingDays
         {
             get

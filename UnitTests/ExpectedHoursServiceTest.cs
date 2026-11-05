@@ -6,15 +6,15 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 {
     public class ExpectedHoursServiceTest
     {
-        private readonly MockHolidaysMapper _holidayMapperMock;
-        private readonly MockWorkPatternMapper _workPatternsMapperMock;
+        private readonly MockRepository<Holiday> _holidayRepo;
+        private readonly MockRepository<DefaultWorkPattern> _workPatternsRepo;
         private readonly ExpectedHoursService _service;
 
         public ExpectedHoursServiceTest()
         {
-            _holidayMapperMock = new MockHolidaysMapper();
-            _workPatternsMapperMock = new MockWorkPatternMapper();
-            _service = new ExpectedHoursService(_holidayMapperMock, _workPatternsMapperMock);
+            _holidayRepo = new MockRepository<Holiday>();
+            _workPatternsRepo = new MockRepository<DefaultWorkPattern>();
+            _service = new ExpectedHoursService(_holidayRepo, _workPatternsRepo);
         }
 
         [Fact]
@@ -24,10 +24,10 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var date = new DateTime(2023, 10, 15);
             var workPatterns = new List<DefaultWorkPattern>
             {
-                new DefaultWorkPattern { StartDate = new DateTime(2023, 1, 1), EndDate = new DateTime(2023, 12, 31), Name = "Pattern1" },
-                new DefaultWorkPattern { StartDate = new DateTime(2023, 10, 1), EndDate = new DateTime(2023, 10, 31), Name = "Pattern2" }
+                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, true),
+                new DefaultWorkPattern(new DateTime(2023, 10, 1), new DateTime(2023, 10, 31), "Pattern2", 8, true)
             };
-            _workPatternsMapperMock.SaveAll(workPatterns);
+            foreach (var wp in workPatterns) _workPatternsRepo.Create(wp);
 
             // Act
             var result = _service.GetWorkPattern(date);
@@ -42,8 +42,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         {
             // Arrange
             var date = new DateTime(2023, 10, 15);
-            var workPatterns = new List<DefaultWorkPattern>();
-            _workPatternsMapperMock.SaveAll(workPatterns);
+            // no patterns created - repository remains empty
 
             // Act
             var result = _service.GetWorkPattern(date);
@@ -59,9 +58,9 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var date = new DateTime(2023, 10, 15);
             var workPatterns = new List<DefaultWorkPattern>
             {
-                new DefaultWorkPattern { StartDate = new DateTime(2023, 1, 1), EndDate = new DateTime(2023, 12, 31), Name = "Pattern1" }
+                new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, true)
             };
-            _workPatternsMapperMock.SaveAll(workPatterns);
+            foreach (var wp in workPatterns) _workPatternsRepo.Create(wp);
 
             // Act
             var result = _service.GetWorkPattern(date);
@@ -80,7 +79,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             {
                 new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, false )
             };
-            _workPatternsMapperMock.SaveAll(workPatterns);
+            foreach (var wp in workPatterns) _workPatternsRepo.Create(wp);
 
             // Act
             _service.SetWfh(date, true);
@@ -99,7 +98,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             {
                 new DefaultWorkPattern(new DateTime(2023, 1, 1), new DateTime(2023, 12, 31), "Pattern1", 8, true )
             };
-            _workPatternsMapperMock.SaveAll(workPatterns);
+            foreach (var wp in workPatterns) _workPatternsRepo.Create(wp);
 
             // Act
             _service.SetWfh(date, false);
@@ -117,13 +116,13 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             // Arrange
             var date = new DateTime(2023, 10, 17);
             var holiday = new Holiday { Date = date, WorkHours = 4 };
-            _holidayMapperMock.SaveAll(new List<Holiday> { holiday });
+            _holidayRepo.Create(holiday);
 
             // Act
             var result = _service.GetExpectedHours(date);
 
             // Assert
-            Assert.Equal(4, result);
+            Assert.Equal(4M, result);
         }
     }
 }

@@ -6,7 +6,7 @@ using AssimilationSoftware.Maroon.Model;
 
 namespace UnitTests1
 {
-    class MockTimeLogMapper : IMapper<TimeLogEntry>
+    class MockTimeLogMapper : IDataSource<TimeLogEntry>
     {
         List<TimeLogEntry> _entries = new List<TimeLogEntry>();
 
@@ -16,6 +16,27 @@ namespace UnitTests1
             {
                 _entries.Remove(item);
             }
+        }
+
+        public IEnumerable<TimeLogEntry> FindAll()
+        {
+            return _entries;
+        }
+
+        public TimeLogEntry? FindRevision(Guid id)
+        {
+            return _entries.FirstOrDefault(e => e.RevisionGuid == id);
+        }
+
+        public DateTime GetLastWriteTime()
+        {
+            return _entries.Count > 0 ? _entries.Max(e => e.LastModified) : DateTime.MinValue;
+        }
+
+        public TimeLogEntry Insert(TimeLogEntry item)
+        {
+            _entries.Add(item);
+            return item;
         }
 
         public TimeLogEntry Load(Guid id)
@@ -32,6 +53,11 @@ namespace UnitTests1
         public IEnumerable<TimeLogEntry> LoadAll()
         {
             return _entries;
+        }
+
+        public void Purge(params Guid[] ids)
+        {
+            _entries = _entries.Where(e => !ids.Contains(e.RevisionGuid)).ToList();
         }
 
         public void Save(TimeLogEntry item)

@@ -76,24 +76,5 @@ namespace AssimilationSoftware.TimeKeeper.Core.Extensions
             tokens.Add(token.ToString());
             return tokens;
         }
-
-        public static string CalculateHash(this string raw)
-        {
-            try
-            {
-                using (var cryptoProvider = new SHA1CryptoServiceProvider())
-                {
-                    var hash = cryptoProvider.ComputeHash(Encoding.UTF8.GetBytes(raw));
-                    return BitConverter.ToString(hash);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e.Message);
-                return null;
-            }
-
-        }
-
     }
 }

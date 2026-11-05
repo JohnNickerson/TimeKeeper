@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AssimilationSoftware.Maroon.Interfaces;
-using AssimilationSoftware.Maroon.Mappers.Csv;
+using AssimilationSoftware.Maroon.DataSources.Text;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.CLI.Options;
@@ -27,9 +27,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
     {
         static bool _fraction;
         static HolidaysCsvMapper? _holMapper;
+        static OriginShardRepository<Holiday>? _holRepo;
         static WorkPatternCsvMapper? _workPatternMapper;
         static ExpectedHoursService? _xhs;
-        static MergeDiskRepository<TimeLogEntry>? _repository;
+        static OriginShardRepository<TimeLogEntry>? _repository;
 
         static void Main(string[] args)
         {
@@ -45,9 +46,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<ConfigureSubOptions>(opts => Initialise(opts))
                 .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, Xhs))
                 .WithParsed<SetWfhOptions>(opts => SetWfh(opts, Xhs))
-                .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolMapper))
-                .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolMapper))
+                .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolidayRepository))
+                .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolidayRepository))
                 .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, Xhs, Repository))
+                // TODO: Why is HolMapper used here? Shouldn't be needed.
                 .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, Xhs, Repository, HolMapper))
                 .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, Xhs, Repository))
                 .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, Xhs, Repository))
@@ -57,23 +59,23 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<CommitOptions>(opts => CommitChanges(opts, Repository))
                 .WithParsed<ImportOptions>(opts => Import(opts, Repository))
                 .WithParsed<AddWorkPatternOptions>(opts => AddWorkPattern(opts, Xhs))
-                .WithParsed<DeleteWorkPatternOptions>(opts => DelWorkPattern(opts, WorkPatternMapper))
-                .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternMapper))
+                .WithParsed<DeleteWorkPatternOptions>(opts => DelWorkPattern(opts, WorkPatternRepository))
+                .WithParsed<SearchWorkPatternsOptions>(opts => SearchWorkPatterns(opts, WorkPatternRepository))
                 .WithParsed<UpdateWorkPatternOptions>(opts => UpdateWorkPattern(opts, Xhs))
                 .WithNotParsed(errs => HandleErrors(errs));
         }
 
-        private static void CheckForCommit(MergeDiskRepository<TimeLogEntry> repository)
+        private static void CheckForCommit(OriginShardRepository<TimeLogEntry> repository)
         {
             repository.FindAll();
-            var uncommitted = repository.GetPendingChanges().Count;
+            var uncommitted = repository.FindObsoleteRevisionIds().Count();
             if (uncommitted > 64)
             {
                 WriteLine("There are uncommitted changes. It's recommended to commit them now.");
                 var confirm = AnsiConsole.Confirm("Commit changes now?", false);
                 if (confirm)
                 {
-                    var committedCount = repository.CommitChanges();
+                    var committedCount = repository.Compress();
                     WriteLine($"{committedCount} change(s) committed.");
                 }
             }
@@ -88,10 +90,36 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 1;
         }
 
-        static HolidaysCsvMapper HolMapper => _holMapper ?? (_holMapper = new HolidaysCsvMapper(Settings.Default.FilePath));
-        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath));
-        static ExpectedHoursService Xhs => _xhs ?? (_xhs = new ExpectedHoursService(HolMapper, WorkPatternMapper));
-        static MergeDiskRepository<TimeLogEntry> Repository => _repository ?? (_repository = new MergeDiskRepository<TimeLogEntry>(new TimeLogCsvMapper(Path.Combine(Settings.Default.FilePath, "time.csv")), Settings.Default.FilePath));
+        private static IEnumerable<HolidaysCsvMapper> GetHolidayMappers()
+        {
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "holidays-*.csv"))
+            {
+                yield return new HolidaysCsvMapper(f);
+            }
+        }
+
+        private static IEnumerable<WorkPatternCsvMapper> GetWorkPatternMappers()
+        {
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "workPatterns-*.csv"))
+            {
+                yield return new WorkPatternCsvMapper(f);
+            }
+        }
+
+        private static IEnumerable<TimeLogCsvSource> GetTimeLogSources()
+        {
+            foreach (var f in Directory.GetFiles(Environment.ExpandEnvironmentVariables(Settings.Default.FilePath), "time-*.csv"))
+            {
+                yield return new TimeLogCsvSource(f);
+            }
+        }
+
+        static HolidaysCsvMapper HolMapper => _holMapper ?? (_holMapper = new HolidaysCsvMapper(Settings.Default.FilePath, $"holidays-{Environment.MachineName}.csv"));
+        static OriginShardRepository<Holiday> HolidayRepository = _holRepo ?? (_holRepo = new OriginShardRepository<Holiday>(HolMapper, GetHolidayMappers().ToArray()));
+        static WorkPatternCsvMapper WorkPatternMapper = _workPatternMapper ?? (_workPatternMapper = new WorkPatternCsvMapper(Settings.Default.FilePath, $"workPatterns-{Environment.MachineName}.csv"));
+        static OriginShardRepository<DefaultWorkPattern> WorkPatternRepository = new OriginShardRepository<DefaultWorkPattern>(WorkPatternMapper, GetWorkPatternMappers().ToArray());
+        static ExpectedHoursService Xhs => _xhs ?? (_xhs = new ExpectedHoursService(HolidayRepository, WorkPatternRepository));
+        static OriginShardRepository<TimeLogEntry> Repository => _repository ?? (_repository = new OriginShardRepository<TimeLogEntry>(new TimeLogCsvSource(Path.Combine(Settings.Default.FilePath, $"time-{Environment.MachineName}.csv")), GetTimeLogSources().ToArray()));
 
         public static int AddHoliday(AddHolidayOptions addHolOpts, ExpectedHoursService xhs)
         {
@@ -130,7 +158,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        private static int DeleteTimeLog(DeleteTimeLogOptions opts, MergeDiskRepository<TimeLogEntry> repository)
+        private static int DeleteTimeLog(DeleteTimeLogOptions opts, OriginShardRepository<TimeLogEntry> repository)
         {
             var spec = opts.GetSearchSpecification();
             var found = repository.FindAll().Where(t => spec.IsSatisfiedBy(t)).ToArray();
@@ -153,10 +181,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int DelHoliday(DeleteHolidayOptions delHolOpts, IMapper<Holiday> holMapper)
+        public static int DelHoliday(DeleteHolidayOptions delHolOpts, IRepository<Holiday> holMapper)
         {
             // Remove the holiday with the given ID.
-            var found = holMapper.LoadAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
+            var found = holMapper.FindAll().Where(h => delHolOpts != null && h.ID.ToString().ToLower().StartsWith(delHolOpts.ID.ToLower())).ToArray();
             // Only perform the deletion if it's a unique match.
             if (found.Count() == 1)
             {
@@ -166,9 +194,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int DelWorkPattern(DeleteWorkPatternOptions options, IMapper<DefaultWorkPattern> mapper)
+        public static int DelWorkPattern(DeleteWorkPatternOptions options, IRepository<DefaultWorkPattern> mapper)
         {
-            var found = mapper.LoadAll().Where(w => options != null && w.ID.ToString().ToLower().StartsWith(options.ID.ToLower()));
+            var found = mapper.FindAll().Where(w => options != null && w.ID.ToString().ToLower().StartsWith(options.ID.ToLower()));
             if (found.Count() == 1)
             {
                 mapper.Delete(found.First());
@@ -177,9 +205,9 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int SearchHolidays(SearchHolidayOptions schHolOpts, IMapper<Holiday> holMapper)
+        public static int SearchHolidays(SearchHolidayOptions schHolOpts, OriginShardRepository<Holiday> holMapper)
         {
-            var results = holMapper.LoadAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
+            var results = holMapper.FindAll().Where(h => schHolOpts != null && schHolOpts.SearchSpecification.IsSatisfiedBy(h));
             var t = new Table();
             t.AddColumns(
                 new TableColumn("ID"),
@@ -207,10 +235,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, IMapper<DefaultWorkPattern> workPatternMapper)
+        private static int SearchWorkPatterns(SearchWorkPatternsOptions opts, OriginShardRepository<DefaultWorkPattern> workPatternMapper)
         {
             if (opts == null) return 1;
-            var results = workPatternMapper.LoadAll().Where(p => opts.Specification.IsSatisfiedBy(p));
+            var results = workPatternMapper.FindAll().Where(p => opts.Specification.IsSatisfiedBy(p));
             foreach (var p in results.OrderBy(v => v.StartDate))
             {
                 WriteLine();
@@ -259,7 +287,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int ShowFlexTime(FlexOptions flexOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int ShowFlexTime(FlexOptions flexOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             // Don't count this week. The end of last week is "one".
             var endDay = DateTime.Today.GoBackTo(DayOfWeek.Sunday);
@@ -292,7 +320,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository, HolidaysCsvMapper holMapper)
+        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository, HolidaysCsvMapper holMapper)
         {
             var targetDay = DateTime.Today;
             // Read an argument from the command line and go back that number of weeks.
@@ -465,7 +493,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int MonthlyReport(MonthlySubOptions monthlyOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
@@ -539,7 +567,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             var vm = new ViewModel(repository, xhs);
             var qv = new QuarterlyView
@@ -553,7 +581,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int Search(SearchOptions so, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int Search(SearchOptions so, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             var vm = new ViewModel(repository, xhs);
             var sv = new SearchView
@@ -566,7 +594,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xhs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int YearlyReport(YearlySubOptions yearlyOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
@@ -629,17 +657,17 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int CommitChanges(CommitOptions argSubs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int CommitChanges(CommitOptions argSubs, OriginShardRepository<TimeLogEntry> repository)
         {
             // TODO: Check for conflicts.
             repository.FindAll();
-            var committedCount = repository.CommitChanges();
+            var committedCount = repository.Compress();
             WriteLine($"{committedCount} change(s) committed.");
             CheckPause(argSubs);
             return 0;
         }
 
-        public static int Import(ImportOptions argSubs, MergeDiskRepository<TimeLogEntry> repository)
+        public static int Import(ImportOptions argSubs, OriginShardRepository<TimeLogEntry> repository)
         {
             IDataImporter importer = argSubs.SourceType.ToLower() switch
             {

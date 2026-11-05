@@ -61,7 +61,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.DAL
                             StartTime = DateTime.Parse(tokens[9] + " " + tokens[10]),
                             EndTime = DateTime.Parse(tokens[11] + " " + tokens[12]),
                             ID = Guid.NewGuid(),
-                            ImportHash = line.CalculateHash(),
 
                             PrevRevision = null,
                             LastModified = DateTime.Now,

@@ -31,14 +31,6 @@ namespace AssimilationSoftware.TimeKeeper.Core
             return (date.DayOfYear + week0days) / 7;
         }
 
-        public static string[] ToCsv(this Holiday item)
-        {
-            return new[]
-            {
-                $"{item.Date.Date:yyyy-MM-dd},{item.Title},{item.ID},{item.WorkHours},{item.WorkedFromHome}"
-            };
-        }
-
         public static TimeSpan HoursToTimeSpan(this decimal f)
         {
             var hrs = (int)f;

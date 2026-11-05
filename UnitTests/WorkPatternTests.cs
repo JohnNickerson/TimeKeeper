@@ -11,24 +11,24 @@ public class WorkPatternTests
     public void TestWorkPatternUpdate()
     {
         // Arrange
-        Maroon.Interfaces.IMapper<Core.Model.Holiday> holidaysMapper = new MockHolidaysMapper();
-        Maroon.Interfaces.IMapper<Core.Model.DefaultWorkPattern> workPatternMapper = new MockWorkPatternMapper();
-        var expectedHoursService = new ExpectedHoursService(holidaysMapper, workPatternMapper);
+        Maroon.Interfaces.IDataSource<Core.Model.Holiday> holidaysMapper = new MockHolidaysMapper();
+        var workPatternRepo = new MockRepository<Core.Model.DefaultWorkPattern>();
+        var expectedHoursService = new ExpectedHoursService(new Maroon.Repositories.SingleShardRepository<Core.Model.Holiday>(holidaysMapper), workPatternRepo);
 
         Core.Model.DefaultWorkPattern item = new(DateTime.Today, null, "Test Work Pattern", 8, false);
-        workPatternMapper.Save(item);
+        workPatternRepo.Create(item);
 
         // Act
         DateTime endDay = DateTime.Today.AddDays(7);
-        expectedHoursService.UpdateWorkPattern(item.ID.ToString(), null, endDay, false, null, null, [true, false, true, true, true, false, true]);
+        expectedHoursService.UpdateWorkPattern(item.ID.ToString(), null, endDay, false, null, null, new bool[] { true, false, true, true, true, false, true });
 
         // Assert
-        var workPattern = workPatternMapper.Load(item.ID);
+        var workPattern = workPatternRepo.Find(item.ID);
         Assert.NotNull(workPattern);
         Assert.Equal("Test Work Pattern", workPattern.Name);
         Assert.Equal(endDay, workPattern.EndDate);
         var tuesday = Core.ExtensionMethods.GoForthTo(DateTime.Today, DayOfWeek.Tuesday);
-        Assert.True(expectedHoursService.GetExpectedWfh(tuesday));
+        Assert.True(workPattern.DefaultWfh[DayOfWeek.Tuesday]);
     }
 
     // TODO: Test with file system abstraction. I think the CLI is not saving its results after updates.
