@@ -19,7 +19,7 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
 
             var report = PeriodReport.Create(entries, new MonthlyPeriodSelection(2024, 5));
 
-            Assert.Equal(TimeSpan.FromHours(3), report.Total);
+            Assert.Equal(TimeSpan.FromHours(2), report.Total);
         }
 
         [Fact]

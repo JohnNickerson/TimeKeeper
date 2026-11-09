@@ -54,10 +54,9 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
             {
                 searchEndDate = searchEndDate.AddDays(1);
             }
-            var searchEndBoundary = searchEndDate.AddDays(1);
 
             var selectedEntries = entries
-                .Where(entry => entry.StartTime >= searchStartDate && entry.EndTime <= searchEndBoundary)
+                .Where(entry => entry.StartTime >= searchStartDate && entry.EndTime <= searchEndDate)
                 .ToArray();
             var periodLabels = selectedEntries
                 .Select(entry => entry.StartTime.WeekNumber())
