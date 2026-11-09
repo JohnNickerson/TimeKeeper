@@ -49,8 +49,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 .WithParsed<DeleteHolidayOptions>(opts => DelHoliday(opts, HolidayRepository))
                 .WithParsed<SearchHolidayOptions>(opts => SearchHolidays(opts, HolidayRepository))
                 .WithParsed<FlexOptions>(opts => ShowFlexTime(opts, Xhs, Repository))
-                // TODO: Why is HolMapper used here? Shouldn't be needed.
-                .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, Xhs, Repository, HolMapper))
+                .WithParsed<WeeklySubOptions>(opts => WeeklyReport(opts, Xhs, Repository))
                 .WithParsed<MonthlySubOptions>(opts => MonthlyReport(opts, Xhs, Repository))
                 .WithParsed<QuarterlyOptions>(opts => QuarterlyReport(opts, Xhs, Repository))
                 .WithParsed<SearchOptions>(opts => Search(opts, Xhs, Repository))
@@ -320,7 +319,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             return 0;
         }
 
-        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository, HolidaysCsvMapper holMapper)
+        public static int WeeklyReport(WeeklySubOptions weeklyOptions, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
             var targetDay = DateTime.Today;
             // Read an argument from the command line and go back that number of weeks.
