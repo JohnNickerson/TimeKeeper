@@ -14,6 +14,7 @@ using AssimilationSoftware.TimeKeeper.CLI.Views;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
+using AssimilationSoftware.TimeKeeper.Core.Reports;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
 using static System.Console;
@@ -496,50 +497,34 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
-            // Centre on a calendar month, specified as an option.
-            var searchStartDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, 1);
-            // Include the full week from the beginning of the month.
-            while (searchStartDate.WeekNumber() == searchStartDate.AddDays(-1).WeekNumber())
-            {
-                searchStartDate = searchStartDate.AddDays(-1);
-            }
-            var searchEndDate = new DateTime(monthlyOptions.Year, monthlyOptions.Month, DateTime.DaysInMonth(monthlyOptions.Year, monthlyOptions.Month));
-            // And include the full final week, too.
-            while (searchEndDate.WeekNumber() == searchEndDate.AddDays(1).WeekNumber())
-            {
-                searchEndDate = searchEndDate.AddDays(1);
-            }
+            var report = PeriodReport.Create(
+                allTimes.Find(_ => true),
+                new MonthlyPeriodSelection(monthlyOptions.Year, monthlyOptions.Month));
 
-            var monthData = allTimes.SearchByDateRange(searchStartDate, searchEndDate)
-                .GroupBy(c => new { c.Project, WeekNumber = c.StartTime.WeekNumber() })
-                .Select(g => new { g.Key.Project, Week = g.Key.WeekNumber, Duration = g.Sum(a => a.Duration().Ticks) })
-                .ToArray();
-
-            if (monthData.Any())
+            if (report.Projects.Count > 0)
             {
                 var tab = new Table();
                 tab.AddColumn("Project");
 
                 // Header row.
-                foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
+                foreach (var label in report.PeriodLabels)
                 {
-                    tab.AddColumn(new TableColumn(v.ToString()).RightAligned());
+                    tab.AddColumn(new TableColumn(label.ToString()).RightAligned());
                 }
                 tab.AddColumn(new TableColumn("Total").RightAligned());
 
                 // Table data.
-                foreach (var i in monthData.Select(v => v.Project).OrderBy(v => v).Distinct())
+                foreach (var project in report.Projects)
                 {
                     var projRow = new List<IRenderable>
                     {
-                        new Markup(i.EscapeMarkup())
+                        new Markup(project.Project.EscapeMarkup())
                     };
-                    foreach (var v in monthData.Select(k => k.Week).Distinct())
+                    foreach (var bucketTotal in project.BucketTotals)
                     {
-                        var d = monthData.Where(k => k.Project == i && k.Week == v).Select(k => k.Duration);
-                        projRow.Add(new Markup(new TimeSpan(d.Sum()).FormatLongTime(_fraction)));
+                        projRow.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
                     }
-                    projRow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    projRow.Add(new Markup(project.Total.FormatLongTime(_fraction)));
                     tab.Rows.Add(projRow);
                 }
 
@@ -549,11 +534,11 @@ namespace AssimilationSoftware.TimeKeeper.CLI
                 {
                     new Markup("Total")
                 };
-                foreach (var v in (from i in monthData select i.Week).Distinct().OrderBy(i => i))
+                foreach (var bucketTotal in report.BucketTotals)
                 {
-                    totalRow.Add(new Markup(new TimeSpan(monthData.Where(k => k.Week == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    totalRow.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
                 }
-                totalRow.Add(new Markup(new TimeSpan(monthData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                totalRow.Add(new Markup(report.Total.FormatLongTime(_fraction)));
                 tab.Rows.Add(totalRow);
                 AnsiConsole.Write(tab);
                 WriteLine();
