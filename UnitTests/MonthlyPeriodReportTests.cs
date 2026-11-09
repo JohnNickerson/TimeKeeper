@@ -70,6 +70,30 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
         }
 
         [Fact]
+        public void Create_GroupsAndOrdersProjectsAndQuartersWithAccurateTotals()
+        {
+            var entries = new[]
+            {
+                Entry("Zulu", new DateTime(2024, 2, 10), 2),
+                Entry("Alpha", new DateTime(2024, 3, 5), 3),
+                Entry("Zulu", new DateTime(2024, 6, 14), 1),
+                Entry("Alpha", new DateTime(2024, 9, 16), 4),
+                Entry("Alpha", new DateTime(2024, 10, 25), 5)
+            };
+
+            var report = PeriodReport.Create(entries, new YearlyPeriodSelection(2024));
+
+            Assert.Equal(new[] { 1, 2, 3, 4 }, report.PeriodLabels);
+            Assert.Equal(new[] { "Alpha", "Zulu" }, report.Projects.Select(project => project.Project));
+            Assert.Equal(new[] { TimeSpan.FromHours(3), TimeSpan.Zero, TimeSpan.FromHours(4), TimeSpan.FromHours(5) }, report.Projects[0].BucketTotals);
+            Assert.Equal(TimeSpan.FromHours(12), report.Projects[0].Total);
+            Assert.Equal(new[] { TimeSpan.FromHours(2), TimeSpan.FromHours(1), TimeSpan.Zero, TimeSpan.Zero }, report.Projects[1].BucketTotals);
+            Assert.Equal(TimeSpan.FromHours(3), report.Projects[1].Total);
+            Assert.Equal(new[] { TimeSpan.FromHours(5), TimeSpan.FromHours(1), TimeSpan.FromHours(4), TimeSpan.FromHours(5) }, report.BucketTotals);
+            Assert.Equal(TimeSpan.FromHours(15), report.Total);
+        }
+
+        [Fact]
         public void Create_ReturnsEmptyCollectionsAndZeroTotalsWhenNoEntriesMatch()
         {
             var report = PeriodReport.Create(
@@ -88,6 +112,19 @@ namespace AssimilationSoftware.TimeKeeper.UnitTests
             var report = PeriodReport.Create(
                 new[] { Entry("Outside", new DateTime(2024, 7, 3)) },
                 new QuarterlyPeriodSelection(2024, 2));
+
+            Assert.Empty(report.PeriodLabels);
+            Assert.Empty(report.Projects);
+            Assert.Empty(report.BucketTotals);
+            Assert.Equal(TimeSpan.Zero, report.Total);
+        }
+
+        [Fact]
+        public void Create_ReturnsEmptyCollectionsForYearOutsideRange()
+        {
+            var report = PeriodReport.Create(
+                new[] { Entry("Outside", new DateTime(2024, 7, 3)) },
+                new YearlyPeriodSelection(2025));
 
             Assert.Empty(report.PeriodLabels);
             Assert.Empty(report.Projects);

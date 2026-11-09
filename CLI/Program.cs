@@ -625,53 +625,45 @@ namespace AssimilationSoftware.TimeKeeper.CLI
         {
             var allTimes = new ViewModel(repository, xhs);
             allTimes.Refresh();
-            var searchStartDate = new DateTime(yearlyOptions.Year, 1, 1);
-            var searchEndDate = new DateTime(yearlyOptions.Year, 12, 31);
+            var report = PeriodReport.Create(
+                allTimes.Find(_ => true),
+                new YearlyPeriodSelection(yearlyOptions.Year));
 
-            // TODO: Summarise year by client or project, depending on an option.
-            var yearData = allTimes.SearchByDateRange(searchStartDate, searchEndDate)
-                .GroupBy(c => new { c.Project, Quarter = ((c.StartTime.Month - 1) / 3) + 1 })
-                .Select(g => new { g.Key.Project, g.Key.Quarter, Duration = g.Sum(a => a.Duration().Ticks) })
-                .ToArray();
-
-            if (yearData.Count() > 0)
+            if (report.Projects.Count > 0)
             {
                 var tab = new Table();
                 tab.AddColumn("Project");
-                // Header row.
-                foreach (var v in (from i in yearData select i.Quarter).Distinct().OrderBy(i => i))
+
+                foreach (var label in report.PeriodLabels)
                 {
-                    tab.AddColumn(new TableColumn(string.Format("Q{0}", v)).RightAligned());
+                    tab.AddColumn(new TableColumn($"Q{label}").RightAligned());
                 }
                 tab.AddColumn(new TableColumn("Total").RightAligned());
 
-                // Table data.
-                foreach (var i in yearData.Select(v => v.Project).OrderBy(v => v).Distinct())
+                foreach (var project in report.Projects)
                 {
                     var row = new List<IRenderable>
                     {
-                        new Markup(i.EscapeMarkup())
+                        new Markup(project.Project.EscapeMarkup())
                     };
-                    foreach (var v in yearData.Select(k => k.Quarter).Distinct())
+                    foreach (var bucketTotal in project.BucketTotals)
                     {
-                        var d = yearData.Where(k => k.Project == i && k.Quarter == v).Select(k => k.Duration);
-                        row.Add(new Markup(new TimeSpan(d.Sum()).FormatLongTime(_fraction)));
+                        row.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
                     }
-                    row.Add(new Markup(new TimeSpan(yearData.Where(k => k.Project == i).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    row.Add(new Markup(project.Total.FormatLongTime(_fraction)));
                     tab.Rows.Add(row);
                 }
 
-                // Total row.
                 tab.AddEmptyRow();
                 var totalRow = new List<IRenderable>
                 {
                     new Markup("Total")
                 };
-                foreach (var v in (from i in yearData select i.Quarter).Distinct().OrderBy(i => i))
+                foreach (var bucketTotal in report.BucketTotals)
                 {
-                    totalRow.Add(new Markup(new TimeSpan(yearData.Where(k => k.Quarter == v).Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                    totalRow.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
                 }
-                totalRow.Add(new Markup(new TimeSpan(yearData.Select(k => k.Duration).Sum()).FormatLongTime(_fraction)));
+                totalRow.Add(new Markup(report.Total.FormatLongTime(_fraction)));
                 tab.Rows.Add(totalRow);
                 AnsiConsole.Write(tab);
                 WriteLine();

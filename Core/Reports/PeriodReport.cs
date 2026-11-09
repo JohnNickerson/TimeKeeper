@@ -37,6 +37,17 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
         public int Quarter { get; }
     }
 
+    public sealed class YearlyPeriodSelection
+    {
+        public YearlyPeriodSelection(int year)
+        {
+            _ = new DateTime(year, 1, 1);
+            Year = year;
+        }
+
+        public int Year { get; }
+    }
+
     public sealed class PeriodReport
     {
         private PeriodReport(
@@ -160,6 +171,64 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
             var totalsByBucket = periodLabels
                 .Select(label => selectedEntries
                     .Where(entry => entry.StartTime.Month == label)
+                    .Select(entry => entry.EndTime - entry.StartTime)
+                    .Aggregate(TimeSpan.Zero, (total, duration) => total + duration))
+                .ToArray();
+
+            return new PeriodReport(
+                Array.AsReadOnly(periodLabels),
+                Array.AsReadOnly(projects),
+                Array.AsReadOnly(totalsByBucket),
+                totalsByBucket.Aggregate(TimeSpan.Zero, (total, duration) => total + duration));
+        }
+
+        public static PeriodReport Create(IEnumerable<TimeLogEntry> entries, YearlyPeriodSelection period)
+        {
+            ArgumentNullException.ThrowIfNull(entries);
+            ArgumentNullException.ThrowIfNull(period);
+
+            var searchStartDate = new DateTime(period.Year, 1, 1);
+            var searchEndDate = new DateTime(period.Year, 12, 31);
+
+            var selectedEntries = entries
+                .Where(entry => entry.StartTime >= searchStartDate && entry.EndTime <= searchEndDate)
+                .ToArray();
+            if (selectedEntries.Length == 0)
+            {
+                return new PeriodReport(
+                    Array.Empty<int>(),
+                    Array.Empty<ProjectPeriodTotal>(),
+                    Array.Empty<TimeSpan>(),
+                    TimeSpan.Zero);
+            }
+
+            var periodLabels = Enumerable.Range(1, 4).ToArray();
+            var projectNames = selectedEntries
+                .Select(entry => entry.Project)
+                .Distinct()
+                .OrderBy(project => project)
+                .ToArray();
+
+            var projects = projectNames
+                .Select(project =>
+                {
+                    var bucketTotals = periodLabels
+                        .Select(label => selectedEntries
+                            .Where(entry => entry.Project == project && ((entry.StartTime.Month - 1) / 3) + 1 == label)
+                            .Select(entry => entry.EndTime - entry.StartTime)
+                            .Aggregate(TimeSpan.Zero, (total, duration) => total + duration))
+                        .ToArray();
+
+                    return new ProjectPeriodTotal(
+                        project,
+                        Array.AsReadOnly(bucketTotals),
+                        bucketTotals.Aggregate(TimeSpan.Zero, (total, duration) => total + duration));
+                })
+                .ToArray();
+
+            var totalsByBucket = periodLabels
+                .Select(label => selectedEntries
+                    .Where(entry => ((entry.StartTime.Month - 1) / 3) + 1 == label)
                     .Select(entry => entry.EndTime - entry.StartTime)
                     .Aggregate(TimeSpan.Zero, (total, duration) => total + duration))
                 .ToArray();
