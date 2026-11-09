@@ -553,14 +553,57 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int QuarterlyReport(QuarterlyOptions qo, ExpectedHoursService xhs, OriginShardRepository<TimeLogEntry> repository)
         {
-            var vm = new ViewModel(repository, xhs);
-            var qv = new QuarterlyView
+            var allTimes = new ViewModel(repository, xhs);
+            allTimes.Refresh();
+            var report = PeriodReport.Create(
+                allTimes.Find(_ => true),
+                new QuarterlyPeriodSelection(qo.Year == 0 ? DateTime.Now.Year : qo.Year,
+                    qo.Quarter == 0 ? (DateTime.Now.Month - 1) / 3 + 1 : qo.Quarter));
+
+            if (report.Projects.Count > 0)
             {
-                Year = qo.Year,
-                Quarter = qo.Quarter,
-                VM = vm
-            };
-            qv.Run();
+                var tab = new Table();
+                tab.AddColumn("Project");
+
+                foreach (var label in report.PeriodLabels)
+                {
+                    tab.AddColumn(new TableColumn(new DateTime(DateTime.Now.Year, label, 1).ToString("MMM")).RightAligned());
+                }
+                tab.AddColumn(new TableColumn("Total").RightAligned());
+
+                foreach (var project in report.Projects)
+                {
+                    var projRow = new List<IRenderable>
+                    {
+                        new Markup(project.Project.EscapeMarkup())
+                    };
+                    foreach (var bucketTotal in project.BucketTotals)
+                    {
+                        projRow.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
+                    }
+                    projRow.Add(new Markup(project.Total.FormatLongTime(_fraction)));
+                    tab.Rows.Add(projRow);
+                }
+
+                tab.AddEmptyRow();
+                var totalRow = new List<IRenderable>
+                {
+                    new Markup("Total")
+                };
+                foreach (var bucketTotal in report.BucketTotals)
+                {
+                    totalRow.Add(new Markup(bucketTotal.FormatLongTime(_fraction)));
+                }
+                totalRow.Add(new Markup(report.Total.FormatLongTime(_fraction)));
+                tab.Rows.Add(totalRow);
+                AnsiConsole.Write(tab);
+                WriteLine();
+            }
+            else
+            {
+                WriteLine("No data to summarise.");
+            }
+
             CheckPause(qo);
             return 0;
         }
