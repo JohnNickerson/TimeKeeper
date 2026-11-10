@@ -13,3 +13,7 @@ The repo uses the default canonical triage labels: `needs-triage`, `needs-info`,
 ### Domain docs
 
 Single-context repo: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+## Git
+
+Use Conventional Commits format for every Git commit message you author in this repository, including merge and revert commits you create. Follow the standard without adding restrictions on types, scopes, bodies, or footers.
