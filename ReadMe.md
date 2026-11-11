@@ -182,3 +182,5 @@
 	- Remove UpgradeRequired setting.
 - 2026-11-03: Build 1.4.0.0
 	- Test build on Maroon 0.5.
+- 2026-11-11: Build 1.4.0.1
+	- Update to Maroon 0.5 with origin data shard strategy.
