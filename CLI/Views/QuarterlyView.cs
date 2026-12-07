@@ -35,7 +35,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Views
             // Display it.
             if (quarterdata.Count() > 0)
             {
-                var tab = new Table().LeftAligned();
+                var tab = new Table();
                 tab.AddColumn("Project");
                 // Header row.
                 foreach (var v in (from i in quarterdata select i.Month).Distinct().OrderBy(i => i))
