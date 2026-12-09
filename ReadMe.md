@@ -184,3 +184,5 @@
 	- Test build on Maroon 0.5.
 - 2026-11-11: Build 1.4.0.1
 	- Update to Maroon 0.5 with origin data shard strategy.
+- 2026-12-09: Build 1.4.1.0
+	- Update package references.
