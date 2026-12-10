@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.IO;
-using System.Linq;
-using System.Reflection;
+﻿using System.Reflection;
 using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.DataSources.Text;
 using AssimilationSoftware.Maroon.Model;
@@ -15,7 +10,6 @@ using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Reports;
-using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
 using static System.Console;
 using Spectre.Console;
@@ -43,7 +37,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
             // Process commands. Configuration is lazy-loaded as needed.
             var types = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.GetCustomAttribute<VerbAttribute>() != null).ToArray();
-            Parser.Default.ParseArguments(args, types)
+            var parser = new Parser(with => { with.CaseInsensitiveEnumValues = true; with.HelpWriter = Console.Error; });
+            parser.ParseArguments(args, types)
                 .WithParsed<ConfigureSubOptions>(opts => Initialise(opts))
                 .WithParsed<AddHolidayOptions>(opts => AddHoliday(opts, Xhs))
                 .WithParsed<SetWfhOptions>(opts => SetWfh(opts, Xhs))
@@ -688,11 +683,10 @@ namespace AssimilationSoftware.TimeKeeper.CLI
 
         public static int Import(ImportOptions argSubs, OriginShardRepository<TimeLogEntry> repository)
         {
-            IDataImporter importer = argSubs.SourceType.ToLower() switch
+            IDataImporter importer = argSubs.SourceType switch
             {
-                "clockify" => new ClockifyCsvImporter(argSubs.FileName),
-                "tk07" => new TkCsvImporter(argSubs.FileName),
-                "clockify-txt" => new ClockifyTxtImporter(argSubs.FileName),
+                ImportFormat.Clockify => new ClockifyCsvImporter(argSubs.FileName),
+                ImportFormat.ClockifyTxt => new ClockifyTxtImporter(argSubs.FileName),
                 _ => throw new ArgumentException($"Unknown source type: {argSubs.SourceType}")
             };
             Console.WriteLine($"Importing from {argSubs.FileName} as {argSubs.SourceType} format...");
@@ -734,7 +728,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI
             {
                 Settings.Default.FilePath = configOptions.DataFilePath;
             }
-            if (!string.IsNullOrEmpty(configOptions.DefaultImportType))
+            if (!configOptions.DefaultImportType.Equals(ImportFormat.None))
             {
                 Settings.Default.DefaultImportType = configOptions.DefaultImportType;
             }

@@ -60,8 +60,8 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Properties
             }
         }
 
-        private string _defaultImportType = "clockify";
-        public string DefaultImportType
+        private ImportFormat _defaultImportType = ImportFormat.Clockify;
+        public ImportFormat DefaultImportType
         {
             get
             {
