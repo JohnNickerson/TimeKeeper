@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using AssimilationSoftware.Maroon.DataSources.Text;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL
 {
+    // TODO: Reuse this class to import from the previous version of TimeKeeper
     public class TkCsvImporter : IDataImporter
     {
         /// <summary>

@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using AssimilationSoftware.TimeKeeper.Core.Annotations;
-using AssimilationSoftware.TimeKeeper.Core.Model;
-using AssimilationSoftware.TimeKeeper.Core.Search;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Reports
 {
@@ -61,7 +58,6 @@ namespace AssimilationSoftware.TimeKeeper.Core.Reports
         public TimeSpan TotalFlexTime => new TimeSpan(FlexTimes?.Sum(t => t.FlexTime.Ticks) ?? 0);
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        [NotifyPropertyChangedInvocator]
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

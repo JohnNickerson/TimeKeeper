@@ -1,3 +1,5 @@
+using CommandLine;
+
 namespace AssimilationSoftware.TimeKeeper.CLI.Options;
 
 [Verb("init", HelpText = "Reconfigure the file storage location")]

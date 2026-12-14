@@ -3,7 +3,6 @@ using AssimilationSoftware.TimeKeeper.Core.DAL;
 using UnitTests1;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-using Moq;
 using AssimilationSoftware.Maroon.Repositories;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests

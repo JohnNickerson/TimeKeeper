@@ -1,5 +1,4 @@
-﻿using System;
-using AssimilationSoftware.TimeKeeper.Core.Model;
+﻿using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;
 

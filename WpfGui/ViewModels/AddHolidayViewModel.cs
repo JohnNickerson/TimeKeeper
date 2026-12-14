@@ -1,6 +1,5 @@
 ﻿using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using AssimilationSoftware.TimeKeeper.Wpf.Views;
-using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 

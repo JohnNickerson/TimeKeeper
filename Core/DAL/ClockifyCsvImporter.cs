@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using System.IO.Abstractions;
-using System.Diagnostics.Contracts;
 using AssimilationSoftware.TimeKeeper.Core.Extensions;
 
 namespace AssimilationSoftware.TimeKeeper.Core.DAL

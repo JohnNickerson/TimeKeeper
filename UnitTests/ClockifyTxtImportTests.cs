@@ -1,7 +1,6 @@
 using System.Text;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using System.IO.Abstractions.TestingHelpers;
-using AssimilationSoftware.TimeKeeper.Core.Extensions;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests
 {

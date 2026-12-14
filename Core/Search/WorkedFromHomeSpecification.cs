@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AssimilationSoftware.Maroon.Model;
+﻿using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Search

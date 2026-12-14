@@ -1,10 +1,8 @@
-using System;
 using System.IO.Abstractions.TestingHelpers;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Model;
-using Moq;
 using UnitTests1;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests

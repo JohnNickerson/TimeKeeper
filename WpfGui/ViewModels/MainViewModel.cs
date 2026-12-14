@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -14,7 +12,6 @@ using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.Maroon.Repositories;
 using AssimilationSoftware.TimeKeeper.Core;
-using AssimilationSoftware.TimeKeeper.Core.Annotations;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
@@ -277,7 +274,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
             OnPropertyChanged(nameof(NoteHistory));
         }
 
-        [NotifyPropertyChangedInvocator]
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

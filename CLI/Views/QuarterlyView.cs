@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Text;
 using AssimilationSoftware.TimeKeeper.Core;
-using AssimilationSoftware.TimeKeeper.Core.Search;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using Spectre.Console;
 using Spectre.Console.Rendering;

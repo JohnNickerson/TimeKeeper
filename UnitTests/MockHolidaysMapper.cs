@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using AssimilationSoftware.Maroon.Interfaces;
+﻿using AssimilationSoftware.Maroon.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 
 namespace UnitTests1

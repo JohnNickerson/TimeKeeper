@@ -1,5 +1,4 @@
-﻿using System;
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using AssimilationSoftware.TimeKeeper.Wpf.Properties;
 using Microsoft.Win32;

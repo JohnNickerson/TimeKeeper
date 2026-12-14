@@ -1,5 +1,4 @@
-﻿using System;
-using CommandLine;
+﻿using CommandLine;
 
 namespace AssimilationSoftware.TimeKeeper.CLI.Options
 {

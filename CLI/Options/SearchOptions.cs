@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using AssimilationSoftware.Maroon.Model;
+﻿using AssimilationSoftware.Maroon.Model;
 using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.Search;
 using CommandLine;

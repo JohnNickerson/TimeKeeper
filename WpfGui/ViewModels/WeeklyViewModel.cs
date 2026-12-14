@@ -1,15 +1,8 @@
-﻿using AssimilationSoftware.Maroon.Interfaces;
-using AssimilationSoftware.TimeKeeper.Core;
+﻿using AssimilationSoftware.TimeKeeper.Core;
 using AssimilationSoftware.TimeKeeper.Core.Model;
 using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data.Common;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels

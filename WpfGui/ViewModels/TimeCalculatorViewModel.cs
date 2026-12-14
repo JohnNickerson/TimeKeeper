@@ -1,13 +1,7 @@
-﻿using AssimilationSoftware.TimeKeeper.Core.Annotations;
-using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
-using System;
-using System.Collections.Generic;
+﻿using AssimilationSoftware.TimeKeeper.Wpf.Helpers;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
@@ -42,7 +36,6 @@ namespace AssimilationSoftware.TimeKeeper.Wpf.ViewModels
         #endregion
 
         #region Methods
-        [NotifyPropertyChangedInvocator]
         protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

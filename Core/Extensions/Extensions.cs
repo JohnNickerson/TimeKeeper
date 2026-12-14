@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Security.Cryptography;
+﻿using System.Collections.Generic;
 using System.Text;
 
 namespace AssimilationSoftware.TimeKeeper.Core.Extensions

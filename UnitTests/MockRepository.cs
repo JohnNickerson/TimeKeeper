@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using AssimilationSoftware.Maroon.Interfaces;
-using AssimilationSoftware.Maroon.Model;
+﻿using AssimilationSoftware.Maroon.Interfaces;
 
 namespace UnitTests1
 {

@@ -1,6 +1,4 @@
-using Moq;
 using UnitTests1;
-using AssimilationSoftware.TimeKeeper.Core.Interfaces;
 using AssimilationSoftware.TimeKeeper.Core.DAL;
 
 namespace AssimilationSoftware.TimeKeeper.UnitTests;

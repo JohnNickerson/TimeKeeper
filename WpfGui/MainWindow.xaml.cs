@@ -1,6 +1,4 @@
-﻿using System;
-using System.Drawing;
-using System.Windows;
+﻿using System.Windows;
 using AssimilationSoftware.TimeKeeper.Wpf.ViewModels;
 
 namespace AssimilationSoftware.TimeKeeper.Wpf
