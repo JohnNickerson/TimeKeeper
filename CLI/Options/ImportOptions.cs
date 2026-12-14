@@ -14,7 +14,7 @@ namespace AssimilationSoftware.TimeKeeper.CLI.Options
         [Option('f', "file", HelpText = "The name of the file to import", Required = true)]
         public string FileName { get; set; }
 
-        [Option('t', "type", HelpText = "The format of the source file. Supported formats: 'clockify', 'clockify-txt'. If not specified, the configured default import type will be used.", Required = false)]
+        [Option('t', "type", HelpText = "The format of the source file. Supported formats: 'Clockify', 'ClockifyTxt'. If not specified, the configured default import type will be used.", Required = false)]
         public ImportFormat SourceType { get; set; } = Settings.Default.DefaultImportType;
     }
 }
